@@ -5,6 +5,3 @@
 #  https://avin.info
 # ────────────────────────────────────────────────────────────────────────────
 
-from avin.domain import Exchange
-
-__all__ = ("Exchange",)
