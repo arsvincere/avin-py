@@ -33,6 +33,7 @@ avin-gui = "avin.gui.app:run"
 [project.optional-dependencies]
 dev = [
     "mypy",
+    "pyright",
     "pytest",
     "pytest-asyncio",
     "pytest-cov>=7.1.0",
@@ -42,6 +43,10 @@ dev = [
 [build-system]
 requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
 
 [tool.mypy]
 python_version = "3.13"
