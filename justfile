@@ -46,7 +46,9 @@ install-dev: venv cache
 # Install T-Bank SDK from custom registry
 [group('Environment')]
 install-tbank: venv
-    uv pip install t-tech-investments==1.49.2 --extra-index-url \
+    uv pip install t-tech-investments==1.49.2 \
+        --allow-insecure-host opensource.tbank.ru \
+        --extra-index-url \
         https://opensource.tbank.ru/api/v4/projects/238/packages/pypi/simple
 
 # ----------------------------------------------------------------------------
