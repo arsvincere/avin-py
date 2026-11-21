@@ -5,9 +5,10 @@
 #  https://avin.info
 # ────────────────────────────────────────────────────────────────────────────
 
-from .instrument import Category, Exchange
+from .instrument import Category, Exchange, Ticker
 
 __all__ = (
-    "Exchange",
     "Category",
+    "Exchange",
+    "Ticker",
 )

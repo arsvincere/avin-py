@@ -8,7 +8,7 @@
 [project]
 name = "avin"
 version = "2.0.0"
-description = "Analytical trading platform"
+description = "Open source cross-platform trading system"
 authors = [{name = "Alex Avin", email = "mr.alexavin@gmail.com"}]
 license = "MIT"
 license-files = ["LICENSE"]

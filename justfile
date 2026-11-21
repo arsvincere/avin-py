@@ -190,4 +190,4 @@ archive:
 # Check development environment
 [group('Project')]
 doctor:
-    python3 scripts/doctor.py
+    python3 script/doctor.py

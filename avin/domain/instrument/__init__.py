@@ -7,8 +7,10 @@
 
 from .category import Category
 from .exchange import Exchange
+from .ticker import Ticker
 
 __all__ = (
-    "Exchange",
     "Category",
+    "Exchange",
+    "Ticker",
 )
