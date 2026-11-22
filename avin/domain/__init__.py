@@ -7,6 +7,7 @@
 
 from .chart import Bar, BarKind, Chart
 from .instrument import Category, Exchange, Ticker
+from .order import Side
 from .price import Price
 from .price_range import PriceRange
 from .quantity import Quantity
@@ -23,6 +24,7 @@ __all__ = (
     "Price",
     "PriceRange",
     "Quantity",
+    "Side",
     "Ticker",
     "Time",
     "TimeFrame",
