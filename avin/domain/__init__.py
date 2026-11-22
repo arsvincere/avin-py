@@ -6,6 +6,7 @@
 # ────────────────────────────────────────────────────────────────────────────
 
 from .chart import Bar, BarKind, Chart
+from .data import DataProvider, MarketData
 from .instrument import Category, Exchange, Ticker
 from .order import Side
 from .price import Price
@@ -20,7 +21,9 @@ __all__ = (
     "BarKind",
     "Category",
     "Chart",
+    "DataProvider",
     "Exchange",
+    "MarketData",
     "Price",
     "PriceRange",
     "Quantity",
