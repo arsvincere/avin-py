@@ -5,20 +5,26 @@
 #  https://avin.info
 # ────────────────────────────────────────────────────────────────────────────
 
+from .chart import Bar, BarKind, Chart
 from .instrument import Category, Exchange, Ticker
 from .price import Price
 from .price_range import PriceRange
 from .quantity import Quantity
 from .time import Time
 from .time_range import TimeRange
+from .timeframe import TimeFrame
 
 __all__ = (
+    "Bar",
+    "BarKind",
     "Category",
+    "Chart",
     "Exchange",
     "Price",
     "PriceRange",
     "Quantity",
     "Ticker",
     "Time",
+    "TimeFrame",
     "TimeRange",
 )
