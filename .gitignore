@@ -41,13 +41,13 @@ Session.vim*
 # Benchmark results
 /bench/results/*.csv
 
-# Project-local temporary/archive folders
+# Project-local temporary folders
 /.archive/
 /bak/
 /log/
 /tmp/
 /usr/
-/workspace
+/workspace/
 /workspace
 
 # Project-local temporary files
