@@ -32,7 +32,6 @@ avin-gui = "avin.gui.app:run"
 
 [project.optional-dependencies]
 dev = [
-    "mypy",
     "pyright",
     "pytest",
     "pytest-asyncio",
@@ -47,19 +46,14 @@ build-backend = "setuptools.build_meta"
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
-
-[tool.mypy]
-python_version = "3.13"
-files = ["avin"]
-check_untyped_defs = true
-warn_unused_ignores = true
-warn_redundant_casts = true
-warn_return_any = true
-no_implicit_optional = true
-strict_equality = true
-namespace_packages = false
-show_error_codes = true
-pretty = true
+pythonVersion = "3.13"
+typeCheckingMode = "basic"
+# Отключаем проверки, которые быстрее и лучше делает Ruff
+reportUnusedImport = "none"
+reportUnusedVariable = "none"
+reportUnusedClass = "none"
+reportUnusedFunction = "none"
+reportDuplicateImport = "none"
 
 [tool.ruff]
 target-version = "py313"
@@ -67,7 +61,7 @@ line-length = 78
 src = ["avin", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP"]
+select = ["E", "W", "F", "I", "UP", "B"]
 
 [tool.ruff.format]
 quote-style = "double"

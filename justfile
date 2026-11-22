@@ -70,10 +70,10 @@ fmt:
 lint:
     uv run ruff check avin tests
 
-# Run mypy type check
+# Run pyright type check
 [group('Code quality')]
 type:
-    uv run mypy avin
+    uv run pyright avin
 
 # ----------------------------------------------------------------------------
 # Tests
