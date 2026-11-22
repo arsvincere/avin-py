@@ -5,3 +5,9 @@
 #  https://avin.info
 # ────────────────────────────────────────────────────────────────────────────
 
+
+def bootstrap() -> None:
+    from avin.workspace import Workspace, setup_logging
+
+    ws = Workspace.get()
+    setup_logging(ws)
