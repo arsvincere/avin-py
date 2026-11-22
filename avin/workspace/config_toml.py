@@ -10,6 +10,8 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
+from avin.domain.data.data_provider import DataProvider
+
 _LOG_LEVELS = ("off", "critical", "error", "warning", "info", "debug")
 
 
@@ -37,7 +39,7 @@ class ConfigToml:
         return self._path
 
     @property
-    def data_provider(self) -> str:
+    def data_provider(self) -> DataProvider:
         return self._data_provider
 
     @property
@@ -67,7 +69,9 @@ class ConfigToml:
                 "Missing or invalid [default] section in config.toml"
             )
 
-        self._data_provider = _read_str(section, "default.data_provider")
+        raw_data_provider = _read_str(section, "default.data_provider")
+        self._data_provider = DataProvider.from_key(raw_data_provider)
+
         self._watchlist = _read_str(section, "default.watchlist")
         self._bars_count = _read_int(section, "default.bars_count", min_val=1)
         self._tick_days = _read_int(section, "default.tick_days", min_val=0)
