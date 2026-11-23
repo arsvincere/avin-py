@@ -163,6 +163,7 @@ pre-commit:
 # Remove caches
 [group('Project')]
 clean:
+    uv run ruff clean || true
     rm -rf *.egg-info
     rm -rf .cache
     rm -rf .coverage
@@ -174,7 +175,6 @@ clean:
     rm -rf htmlcov
     rm -rf build
     rm -rf dist
-    uv run ruff clean || true
 
 # Remove caches and .venv
 [group('Project')]
