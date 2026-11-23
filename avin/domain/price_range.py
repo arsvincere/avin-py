@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal
 
 from avin.domain.price import Price
 
@@ -25,7 +24,7 @@ class PriceRange:
         if not isinstance(self.high, Price):
             raise TypeError(f"Expected Price, got {type(self.high).__name__}")
 
-        if self.low.value > self.high.value:
+        if self.low > self.high:
             raise ValueError(
                 f"PriceRange low > high [{self.low}, {self.high}]"
             )
@@ -39,5 +38,5 @@ class PriceRange:
 
         return self.low <= p <= self.high
 
-    def width(self) -> Decimal:
+    def width(self) -> float:
         return self.high.value - self.low.value

@@ -83,23 +83,23 @@ class Bar:
         return self.o == self.c
 
     def range(self) -> PriceRange:
-        low = Price.from_float(self.l)
-        high = Price.from_float(self.h)
+        low = Price(self.l)
+        high = Price(self.h)
         return PriceRange(low, high)
 
     def body(self) -> PriceRange:
-        low = Price.from_float(min(self.o, self.c))
-        high = Price.from_float(max(self.o, self.c))
+        low = Price(min(self.o, self.c))
+        high = Price(max(self.o, self.c))
         return PriceRange(low, high)
 
     def lower(self) -> PriceRange:
-        low = Price.from_float(self.l)
-        high = Price.from_float(min(self.o, self.c))
+        low = Price(self.l)
+        high = Price(min(self.o, self.c))
         return PriceRange(low, high)
 
     def upper(self) -> PriceRange:
-        low = Price.from_float(max(self.o, self.c))
-        high = Price.from_float(self.h)
+        low = Price(max(self.o, self.c))
+        high = Price(self.h)
         return PriceRange(low, high)
 
     @classmethod

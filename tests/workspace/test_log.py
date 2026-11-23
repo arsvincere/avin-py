@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from avin.log import setup_logging
+from avin.workspace.log import setup_logging
 from avin.workspace.workspace import Workspace
 
 

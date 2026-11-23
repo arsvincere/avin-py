@@ -7,41 +7,28 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 
 @dataclass(frozen=True, slots=True, order=True)
 class Price:
-    value: Decimal
+    value: float
 
     def __post_init__(self) -> None:
-        if not isinstance(self.value, Decimal):
+        if not isinstance(self.value, int | float) or isinstance(
+            self.value, bool
+        ):
             raise TypeError(
-                f"Expected Decimal, got {type(self.value).__name__}"
+                f"Expected float or int, got {type(self.value).__name__}"
             )
 
-        if not self.value.is_finite():
+        val = float(self.value)
+        if not math.isfinite(val):
             raise ValueError(f"Price must be finite, got {self.value!r}")
 
+        object.__setattr__(self, "value", val)
+
     def __str__(self) -> str:
-        return format(self.value, "f")
-
-    @classmethod
-    def from_str(cls, s: str) -> Price:
-        if not isinstance(s, str):
-            raise TypeError(f"Expected str, got {type(s).__name__}")
-
-        try:
-            return cls(Decimal(s.strip()))
-        except InvalidOperation as e:
-            raise ValueError(f"Invalid price string '{s}'") from e
-
-    @classmethod
-    def from_float(cls, value: float | int) -> Price:
-        if not isinstance(value, (int, float)) or isinstance(value, bool):
-            raise TypeError(
-                f"Expected float or int, got {type(value).__name__}"
-            )
-
-        return cls(Decimal(str(value)))
+        return format(Decimal(str(self.value)), "f")

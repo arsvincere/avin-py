@@ -42,18 +42,10 @@ class TestBar:
         assert bar.is_bear() is False
         assert bar.is_neutral() is False
 
-        assert bar.range() == PriceRange(
-            Price.from_float(90.0), Price.from_float(115.0)
-        )
-        assert bar.body() == PriceRange(
-            Price.from_float(100.0), Price.from_float(110.0)
-        )
-        assert bar.lower() == PriceRange(
-            Price.from_float(90.0), Price.from_float(100.0)
-        )
-        assert bar.upper() == PriceRange(
-            Price.from_float(110.0), Price.from_float(115.0)
-        )
+        assert bar.range() == PriceRange(Price(90.0), Price(115.0))
+        assert bar.body() == PriceRange(Price(100.0), Price(110.0))
+        assert bar.lower() == PriceRange(Price(90.0), Price(100.0))
+        assert bar.upper() == PriceRange(Price(110.0), Price(115.0))
 
     def test_bear_bar_ranges_and_kind(self) -> None:
         t = Time.from_str("2026-01-01 10:00")
@@ -64,18 +56,10 @@ class TestBar:
         assert bar.is_bear() is True
         assert bar.is_neutral() is False
 
-        assert bar.range() == PriceRange(
-            Price.from_float(90.0), Price.from_float(115.0)
-        )
-        assert bar.body() == PriceRange(
-            Price.from_float(100.0), Price.from_float(110.0)
-        )
-        assert bar.lower() == PriceRange(
-            Price.from_float(90.0), Price.from_float(100.0)
-        )
-        assert bar.upper() == PriceRange(
-            Price.from_float(110.0), Price.from_float(115.0)
-        )
+        assert bar.range() == PriceRange(Price(90.0), Price(115.0))
+        assert bar.body() == PriceRange(Price(100.0), Price(110.0))
+        assert bar.lower() == PriceRange(Price(90.0), Price(100.0))
+        assert bar.upper() == PriceRange(Price(110.0), Price(115.0))
 
     def test_neutral_doji_bar(self) -> None:
         t = Time.from_str("2026-01-01 10:00")
@@ -86,18 +70,10 @@ class TestBar:
         assert bar.is_bear() is False
         assert bar.is_neutral() is True
 
-        assert bar.range() == PriceRange(
-            Price.from_float(95.0), Price.from_float(105.0)
-        )
-        assert bar.body() == PriceRange(
-            Price.from_float(100.0), Price.from_float(100.0)
-        )
-        assert bar.lower() == PriceRange(
-            Price.from_float(95.0), Price.from_float(100.0)
-        )
-        assert bar.upper() == PriceRange(
-            Price.from_float(100.0), Price.from_float(105.0)
-        )
+        assert bar.range() == PriceRange(Price(95.0), Price(105.0))
+        assert bar.body() == PriceRange(Price(100.0), Price(100.0))
+        assert bar.lower() == PriceRange(Price(95.0), Price(100.0))
+        assert bar.upper() == PriceRange(Price(100.0), Price(105.0))
 
     def test_contains_price(self) -> None:
         bar = Bar(t=Time(0), o=100.0, h=110.0, l=90.0, c=105.0, v=10.0)
