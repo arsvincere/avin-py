@@ -13,7 +13,7 @@ import enum
 class DataProvider(enum.Enum):
     BYBIT = "Bybit"
     TBANK = "T-Bank"
-    MOEXALGO = "MOEX ALGOPACK"
+    MOEXALGO = "MOEXALGO"
 
     def __str__(self) -> str:
         return self.value

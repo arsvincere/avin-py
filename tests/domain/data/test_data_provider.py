@@ -17,7 +17,7 @@ class TestDataProvider:
         [
             (DataProvider.BYBIT, "Bybit", "bybit"),
             (DataProvider.TBANK, "T-Bank", "tbank"),
-            (DataProvider.MOEXALGO, "MOEX ALGOPACK", "moexalgo"),
+            (DataProvider.MOEXALGO, "MOEXALGO", "moexalgo"),
         ],
     )
     def test_str_and_key(
