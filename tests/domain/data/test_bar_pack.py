@@ -1,0 +1,188 @@
+# ────────────────────────────────────────────────────────────────────────────
+#  AVIN
+#  Understand the market before trading it.
+#
+#  https://avin.info
+# ────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+import pytest
+from avin.domain.chart.bar import Bar
+from avin.domain.data.bar_pack import BarPack
+from avin.domain.data.data_provider import DataProvider
+from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.instrument.instrument_info import InstrumentInfo
+from avin.domain.price import Price
+from avin.domain.quantity import Quantity
+from avin.domain.time import Time
+from avin.domain.time_range import TimeRange
+from avin.domain.timeframe import TimeFrame
+
+
+def _make_instrument() -> InstrumentInfo:
+    return InstrumentInfo(
+        provider=DataProvider.TBANK,
+        iid=InstrumentId.parse("MOEX.SHARE.SBER"),
+        name="Сбер Банк",
+        currency="RUB",
+        price_step=Price(0.01),
+        quantity_step=Quantity(10),
+        raw_info={},
+    )
+
+
+def _make_bar(time_str: str) -> Bar:
+    return Bar(
+        t=Time.from_str(time_str),
+        o=10.0,
+        h=11.0,
+        l=9.0,
+        c=10.5,
+        v=100.0,
+    )
+
+
+def _make_range() -> TimeRange:
+    return TimeRange(
+        Time.from_str("2026-01-01 10:00"),
+        Time.from_str("2026-01-01 11:00"),
+    )
+
+
+class TestBarPack:
+    def test_valid_pack(self) -> None:
+        inst = _make_instrument()
+        tf = TimeFrame.M1
+        tr = _make_range()
+        bars = [
+            _make_bar("2026-01-01 10:00"),
+            _make_bar("2026-01-01 10:01"),
+            _make_bar("2026-01-01 10:02"),
+        ]
+
+        pack = BarPack(inst, tf, tr, bars)
+
+        assert pack.instrument == inst
+        assert pack.tf is TimeFrame.M1
+        assert pack.range == tr
+        assert len(pack) == 3
+        assert pack.is_empty is False
+        assert pack.bars == bars
+        assert list(pack) == bars
+        assert (
+            str(pack) == "BarPack(MOEX.SHARE.SBER, 1M, "
+            "[2026-01-01 10:00, 2026-01-01 11:00), len=3)"
+        )
+
+    def test_empty_pack_is_allowed(self) -> None:
+        pack = BarPack(_make_instrument(), TimeFrame.M1, _make_range(), [])
+
+        assert len(pack) == 0
+        assert pack.is_empty is True
+        assert pack.bars == []
+
+    def test_bars_returns_defensive_copy(self) -> None:
+        bars = [_make_bar("2026-01-01 10:00")]
+        pack = BarPack(_make_instrument(), TimeFrame.M1, _make_range(), bars)
+
+        copied = pack.bars
+        copied.clear()
+
+        assert len(pack) == 1
+
+    def test_reject_unsorted_bars(self) -> None:
+        bars = [
+            _make_bar("2026-01-01 10:00"),
+            _make_bar("2026-01-01 10:02"),
+            _make_bar("2026-01-01 10:01"),
+        ]
+
+        with pytest.raises(ValueError, match="Bars must be sorted by time"):
+            BarPack(_make_instrument(), TimeFrame.M1, _make_range(), bars)
+
+    def test_reject_duplicate_times(self) -> None:
+        bars = [
+            _make_bar("2026-01-01 10:00"),
+            _make_bar("2026-01-01 10:01"),
+            _make_bar("2026-01-01 10:01"),
+        ]
+
+        with pytest.raises(ValueError, match="Bars contain duplicate times"):
+            BarPack(_make_instrument(), TimeFrame.M1, _make_range(), bars)
+
+    def test_reject_outside_range_left(self) -> None:
+        bars = [
+            _make_bar("2026-01-01 09:59"),
+            _make_bar("2026-01-01 10:00"),
+        ]
+
+        with pytest.raises(ValueError, match="outside pack range"):
+            BarPack(_make_instrument(), TimeFrame.M1, _make_range(), bars)
+
+    def test_reject_outside_range_right(self) -> None:
+        # 11:00 исключено полуинтервалом [10:00, 11:00)
+        bars = [
+            _make_bar("2026-01-01 10:00"),
+            _make_bar("2026-01-01 11:00"),
+        ]
+
+        with pytest.raises(ValueError, match="outside pack range"):
+            BarPack(_make_instrument(), TimeFrame.M1, _make_range(), bars)
+
+    def test_reject_misaligned_time(self) -> None:
+        bars = [
+            _make_bar("2026-01-01 10:00"),
+            _make_bar("2026-01-01 10:01:30"),
+            _make_bar("2026-01-01 10:02"),
+        ]
+
+        with pytest.raises(ValueError, match="not aligned to timeframe"):
+            BarPack(_make_instrument(), TimeFrame.M1, _make_range(), bars)
+
+    @pytest.mark.parametrize(
+        ("kwargs", "expected_msg"),
+        [
+            (
+                {
+                    "instrument": "SBER",
+                    "tf": TimeFrame.M1,
+                    "time_range": _make_range(),
+                    "bars": [],
+                },
+                "Expected InstrumentInfo",
+            ),
+            (
+                {
+                    "instrument": _make_instrument(),
+                    "tf": "1M",
+                    "time_range": _make_range(),
+                    "bars": [],
+                },
+                "Expected TimeFrame",
+            ),
+            (
+                {
+                    "instrument": _make_instrument(),
+                    "tf": TimeFrame.M1,
+                    "time_range": "2026-01-01",
+                    "bars": [],
+                },
+                "Expected TimeRange",
+            ),
+            (
+                {
+                    "instrument": _make_instrument(),
+                    "tf": TimeFrame.M1,
+                    "time_range": _make_range(),
+                    "bars": ["not_a_bar"],
+                },
+                "Expected Bar",
+            ),
+        ],
+    )
+    def test_invalid_types_raise_type_error(
+        self, kwargs: dict[str, object], expected_msg: str
+    ) -> None:
+        with pytest.raises(TypeError, match=expected_msg):
+            BarPack(**kwargs)  # type: ignore[arg-type]
