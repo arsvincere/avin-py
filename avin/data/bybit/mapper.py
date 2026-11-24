@@ -63,10 +63,7 @@ def from_bybit_ms(ms: int | str) -> Time:
 
 
 def to_bar(item: list[str]) -> Bar:
-    # dbg
-    print(item)
-    input(1)
-    # dbg
+    # item = [ts_millisecond, o, h, l, c, vol, val]
     return Bar(
         t=from_bybit_ms(item[0]),
         o=float(item[1]),

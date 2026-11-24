@@ -11,35 +11,15 @@ import logging
 
 from pybit.unified_trading import HTTP
 
-from avin.domain.chart.bar import Bar
+import avin.data.bybit.mapper as mapper
 from avin.domain.data.bar_pack import BarPack
-from avin.domain.data.data_provider import DataProvider
-from avin.domain.instrument.category import Category
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
 
 log = logging.getLogger(__name__)
 
-_NANOS_PER_MS = 1_000_000
 _MAX_LIMIT = 1000
-
-_CATEGORY_MAP: dict[Category, str] = {
-    Category.CRYPTO: "spot",
-    Category.PERPETUAL: "linear",
-}
-
-_TF_MAP: dict[TimeFrame, str] = {
-    TimeFrame.M1: "1",
-    TimeFrame.M5: "5",
-    TimeFrame.M15: "15",
-    TimeFrame.H1: "60",
-    TimeFrame.H4: "240",
-    TimeFrame.DAY: "D",
-    TimeFrame.WEEK: "W",
-    TimeFrame.MONTH: "M",
-}
 
 
 class BybitBar:
@@ -49,32 +29,22 @@ class BybitBar:
     def fetch_bars(
         self, i: InstrumentInfo, tf: TimeFrame, tr: TimeRange
     ) -> BarPack:
-        if i.provider is not DataProvider.BYBIT:
-            raise ValueError(f"Expected BYBIT instrument, got {i.provider}")
+        log.debug(f"Bybit fetching {i.iid} {tf} bars {tr}")
 
-        bybit_category = _CATEGORY_MAP.get(i.category)
-        if bybit_category is None:
-            raise ValueError(f"Unsupported Bybit category: {i.category}")
-
-        interval = _TF_MAP.get(tf)
-        if interval is None:
-            raise ValueError(f"Unsupported Bybit timeframe: {tf}")
-
-        if tr.is_empty():
-            return BarPack(i, tf, tr, ())
-
-        raw_klines = self._fetch_raw_klines(
-            category=bybit_category,
+        raw_bars = self._fetch_raw_bars(
+            category=mapper.to_bybit_category(i.category),
             symbol=i.ticker.value,
-            interval=interval,
-            start_ms=tr.begin.ts // _NANOS_PER_MS,
-            end_ms=(tr.end.ts - 1) // _NANOS_PER_MS,
+            interval=mapper.to_bybit_interval(tf),
+            start_ms=mapper.to_bybit_ms(tr.begin),
+            end_ms=mapper.to_bybit_ms(tr.end) - 1,
         )
-        bars = _parse_raw_klines(raw_klines, tr)
 
-        return BarPack(i, tf, tr, bars)
+        bars = [mapper.to_bar(item) for item in raw_bars]
+        pack = BarPack(i, tf, tr, bars)
 
-    def _fetch_raw_klines(
+        return pack
+
+    def _fetch_raw_bars(
         self,
         category: str,
         symbol: str,
@@ -82,7 +52,7 @@ class BybitBar:
         start_ms: int,
         end_ms: int,
     ) -> list[list[str]]:
-        klines: list[list[str]] = []
+        raw_bars: list[list[str]] = []
         current_end = end_ms
 
         while current_end >= start_ms:
@@ -111,40 +81,15 @@ class BybitBar:
             if not batch:
                 break
 
-            klines.extend(batch)
+            raw_bars.extend(batch)
 
-            oldest_ms = int(batch[-1][0])
-            if oldest_ms <= start_ms or len(batch) < _MAX_LIMIT:
+            # oldest_raw_bar = [ts_millisecond, o, h, l, c, vol, val]
+            oldest_raw_bar = batch[-1]
+            oldest_ms = int(oldest_raw_bar[0])
+            if oldest_ms <= start_ms:
                 break
 
             current_end = oldest_ms - 1
 
-        klines.reverse()
-        return klines
-
-
-def _parse_raw_klines(
-    raw_klines: list[list[str]], tr: TimeRange
-) -> list[Bar]:
-    bars: list[Bar] = []
-
-    for item in raw_klines:
-        ts_ns = int(item[0]) * _NANOS_PER_MS
-        bar_time = Time(ts_ns)
-        if bar_time not in tr:
-            continue
-
-        if bars and bar_time == bars[-1].t:
-            continue
-
-        bar = Bar(
-            t=bar_time,
-            o=float(item[1]),
-            h=float(item[2]),
-            l=float(item[3]),
-            c=float(item[4]),
-            v=float(item[5]),
-        )
-        bars.append(bar)
-
-    return bars
+        raw_bars.reverse()
+        return raw_bars

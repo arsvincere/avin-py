@@ -35,16 +35,15 @@ class BybitProvider:
     def fetch_instruments(cls) -> list[InstrumentPack]:
         result: list[InstrumentPack] = []
         bybit = BybitInstrument()
-        fetch_methods = (
-            bybit.fetch_crypto,
-            bybit.fetch_perpetual,
+        tasks = (
+            ("fetch Bybit crypto instruments", bybit.fetch_crypto),
+            ("fetch Bybit perpetual instruments", bybit.fetch_perpetual),
         )
 
-        for fetch in fetch_methods:
-            pack = _fetch_with_retry(fetch)
-            if pack is not None:
-                result.append(pack)
-                log.debug(f"Received {pack}")
+        for task, fetch in tasks:
+            pack = _fetch_with_retry(task, fetch)
+            result.append(pack)
+            log.debug(f"Received {pack}")
 
         return result
 
@@ -59,19 +58,26 @@ class BybitProvider:
             return BarPack(i, tf, tr, ())
 
         bybit = BybitBar()
+        task = f"fetch Bybit {i.iid} {tf} bars {tr}"
+        pack = _fetch_with_retry(task, bybit.fetch_bars, i, tf, tr)
 
-        return bybit.fetch_bars(i, tf, tr)
+        return pack
 
 
-def _fetch_with_retry(
-    fetch: Callable[[], InstrumentPack | None],
-) -> InstrumentPack | None:
+def _fetch_with_retry[T, **P](
+    task: str,
+    fetch: Callable[P, T],
+    *args: P.args,
+    **kwargs: P.kwargs,
+) -> T:
     for attempt in range(1, _MAX_ATTEMPTS + 1):
         try:
-            return fetch()
+            return fetch(*args, **kwargs)
         except Exception as err:
-            log.error(f"Attempt {attempt}/{_MAX_ATTEMPTS} failed: {err}")
+            log.error(
+                f"Failed to {task} (attempt {attempt}/{_MAX_ATTEMPTS}): {err}"
+            )
             if attempt < _MAX_ATTEMPTS:
                 time.sleep(_RETRY_DELAY_SEC)
 
-    return None
+    raise RuntimeError(f"Failed to {task} after {_MAX_ATTEMPTS} attempts.")
