@@ -126,6 +126,16 @@ def test_save_requires_file_key(tmp_path: Path) -> None:
         storage.save(dir_key, [_instrument()])
 
 
+def test_save_empty_instruments_raises(tmp_path: Path) -> None:
+    storage = InstrumentStorage(tmp_path)
+    key = InstrumentKey(
+        DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
+    )
+
+    with pytest.raises(ValueError, match="Cannot save empty instruments"):
+        storage.save(key, [])
+
+
 def test_load_requires_file_key(tmp_path: Path) -> None:
     storage = InstrumentStorage(tmp_path)
     dir_key = InstrumentKey(DataProvider.BYBIT)

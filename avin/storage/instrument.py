@@ -58,7 +58,7 @@ class InstrumentKey:
 
     @property
     def is_dir(self) -> bool:
-        return self.exchange is None or self.category is None
+        return not self.is_file
 
     def path(self) -> Path:
         p = Path(self.provider.key())
@@ -85,8 +85,13 @@ class InstrumentStorage:
         if not key.is_file:
             raise ValueError(f"Expected file key for save, got '{key}'")
 
-        path = self._root / key.path()
         payload = [info.to_dict() for info in instruments]
+        if not payload:
+            raise ValueError(
+                f"Cannot save empty instruments list for '{key}'"
+            )
+
+        path = self._root / key.path()
 
         helper.atomic_write_json(payload, path)
 
