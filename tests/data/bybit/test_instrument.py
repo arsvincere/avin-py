@@ -72,7 +72,6 @@ def test_fetch_crypto_success(mock_session: MagicMock) -> None:
 
     pack = BybitInstrument().fetch_crypto()
 
-    assert pack is not None
     assert pack.provider is DataProvider.BYBIT
     assert pack.exchange is Exchange.BYBIT
     assert pack.category is Category.CRYPTO
@@ -88,13 +87,16 @@ def test_fetch_crypto_success(mock_session: MagicMock) -> None:
     mock_session.get_instruments_info.assert_called_once_with(category="spot")
 
 
-def test_fetch_crypto_empty_returns_none(mock_session: MagicMock) -> None:
+def test_fetch_crypto_empty_raises_value_error(
+    mock_session: MagicMock,
+) -> None:
     mock_session.get_instruments_info.return_value = {
         "retCode": 0,
         "result": {"list": [_spot_item(status="Closed")]},
     }
 
-    assert BybitInstrument().fetch_crypto() is None
+    with pytest.raises(ValueError, match="cannot be empty"):
+        BybitInstrument().fetch_crypto()
 
 
 def test_fetch_perpetual_pagination_and_filtering(
@@ -124,7 +126,6 @@ def test_fetch_perpetual_pagination_and_filtering(
 
     pack = BybitInstrument().fetch_perpetual()
 
-    assert pack is not None
     assert pack.provider is DataProvider.BYBIT
     assert pack.exchange is Exchange.BYBIT
     assert pack.category is Category.PERPETUAL
@@ -143,7 +144,7 @@ def test_fetch_perpetual_pagination_and_filtering(
     assert mock_session.get_instruments_info.call_count == 2
 
 
-def test_fetch_perpetual_empty_returns_none(
+def test_fetch_perpetual_empty_raises_value_error(
     mock_session: MagicMock,
 ) -> None:
     mock_session.get_instruments_info.return_value = {
@@ -154,7 +155,8 @@ def test_fetch_perpetual_empty_returns_none(
         },
     }
 
-    assert BybitInstrument().fetch_perpetual() is None
+    with pytest.raises(ValueError, match="cannot be empty"):
+        BybitInstrument().fetch_perpetual()
 
 
 @pytest.mark.parametrize("method_name", ["fetch_crypto", "fetch_perpetual"])

@@ -105,15 +105,11 @@ import logging
 
 from pybit.unified_trading import HTTP
 
+import avin.data.bybit.mapper as mapper
 from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
-from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.instrument.ticker import Ticker
-from avin.domain.price import Price
-from avin.domain.quantity import Quantity
 
 log = logging.getLogger(__name__)
 
@@ -122,28 +118,26 @@ class BybitInstrument:
     def __init__(self) -> None:
         self._session = HTTP(testnet=False)
 
-    def fetch_crypto(self) -> InstrumentPack | None:
+    def fetch_crypto(self) -> InstrumentPack:
+        log.debug("Bybit fetching cryptos")
+
         raw_cryptos = self._fetch_raw_crypto()
+        instruments = mapper.crypto_to_instrument(raw_cryptos)
 
-        instruments = _parse_raw_crypto(raw_cryptos)
-        if not instruments:
-            log.warning("No active crypto instruments fetched from Bybit")
-            return None
-
-        return InstrumentPack(
+        pack = InstrumentPack(
             provider=DataProvider.BYBIT,
             exchange=Exchange.BYBIT,
             category=Category.CRYPTO,
             instruments=instruments,
         )
 
-    def fetch_perpetual(self) -> InstrumentPack | None:
-        raw_perpetuals = self._fetch_raw_perpetual()
+        return pack
 
-        instruments = _parse_raw_perpetual(raw_perpetuals)
-        if not instruments:
-            log.warning("No active perpetual instruments fetched from Bybit")
-            return None
+    def fetch_perpetual(self) -> InstrumentPack:
+        log.debug("Bybit fetching perpetuals")
+
+        raw_perpetuals = self._fetch_raw_perpetual()
+        instruments = mapper.perpetual_to_instrument(raw_perpetuals)
 
         pack = InstrumentPack(
             provider=DataProvider.BYBIT,
@@ -157,7 +151,7 @@ class BybitInstrument:
     def _fetch_raw_crypto(self) -> list[dict]:
         cryptos = []
         params = {
-            "category": "spot",
+            "category": mapper.to_bybit_category(Category.CRYPTO),
         }
 
         response = self._session.get_instruments_info(**params)
@@ -182,7 +176,7 @@ class BybitInstrument:
     def _fetch_raw_perpetual(self) -> list[dict]:
         perpetuals = []
         params = {
-            "category": "linear",
+            "category": mapper.to_bybit_category(Category.PERPETUAL),
             "limit": 1000,
         }
         cursor = ""
@@ -215,55 +209,3 @@ class BybitInstrument:
                 break
 
         return perpetuals
-
-
-def _parse_raw_crypto(cryptos: list[dict]) -> list[InstrumentInfo]:
-    result = []
-
-    for item in cryptos:
-        ticker = Ticker(item["symbol"])
-        name = item["symbol"]
-        currency = item["quoteCoin"]
-        price_step = Price(float(item["priceFilter"]["tickSize"]))
-        quantity_step = Quantity(
-            float(item["lotSizeFilter"]["basePrecision"])
-        )
-
-        info = InstrumentInfo(
-            provider=DataProvider.BYBIT,
-            iid=InstrumentId(Exchange.BYBIT, Category.CRYPTO, ticker),
-            name=name,
-            currency=currency,
-            price_step=price_step,
-            quantity_step=quantity_step,
-            raw_info=item,
-        )
-
-        result.append(info)
-
-    return result
-
-
-def _parse_raw_perpetual(perpetuals: list[dict]) -> list[InstrumentInfo]:
-    result = []
-
-    for item in perpetuals:
-        ticker = Ticker(item["symbol"])
-        name = item["symbol"]
-        currency = item["quoteCoin"]
-        price_step = Price(float(item["priceFilter"]["tickSize"]))
-        quantity_step = Quantity(float(item["lotSizeFilter"]["qtyStep"]))
-
-        info = InstrumentInfo(
-            provider=DataProvider.BYBIT,
-            iid=InstrumentId(Exchange.BYBIT, Category.PERPETUAL, ticker),
-            name=name,
-            currency=currency,
-            price_step=price_step,
-            quantity_step=quantity_step,
-            raw_info=item,
-        )
-
-        result.append(info)
-
-    return result
