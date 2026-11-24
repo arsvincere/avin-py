@@ -5,6 +5,8 @@
 #  https://avin.info
 # ────────────────────────────────────────────────────────────────────────────
 
+from __future__ import annotations
+
 from pathlib import Path
 
 from avin.storage.instrument import InstrumentStorage
