@@ -15,6 +15,7 @@ from .quantity import Quantity
 from .time import Time
 from .time_range import TimeRange
 from .timeframe import TimeFrame
+from .year import Year
 
 __all__ = (
     "Bar",
@@ -32,4 +33,5 @@ __all__ = (
     "Time",
     "TimeFrame",
     "TimeRange",
+    "Year",
 )
