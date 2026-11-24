@@ -25,7 +25,7 @@ from avin.domain.year import Year
 class MarketDataKey:
     provider: DataProvider
     iid: InstrumentId | None = None
-    market_data: MarketData | None = None
+    md: MarketData | None = None
     year: Year | None = None
 
     def __post_init__(self) -> None:
@@ -39,21 +39,19 @@ class MarketDataKey:
                 f"Expected InstrumentId, got {type(self.iid).__name__}"
             )
 
-        if self.market_data is not None and not isinstance(
-            self.market_data, MarketData
-        ):
+        if self.md is not None and not isinstance(self.md, MarketData):
             raise TypeError(
-                f"Expected MarketData, got {type(self.market_data).__name__}"
+                f"Expected MarketData, got {type(self.md).__name__}"
             )
 
         if self.year is not None and not isinstance(self.year, Year):
             raise TypeError(f"Expected Year, got {type(self.year).__name__}")
 
-        if self.iid is None and self.market_data is not None:
-            raise ValueError("Cannot specify 'market_data' without 'iid'")
+        if self.iid is None and self.md is not None:
+            raise ValueError("Cannot specify 'md' without 'iid'")
 
-        if self.market_data is None and self.year is not None:
-            raise ValueError("Cannot specify 'year' without 'market_data'")
+        if self.md is None and self.year is not None:
+            raise ValueError("Cannot specify 'year' without 'md'")
 
     def __str__(self) -> str:
         return str(self.path())
@@ -62,7 +60,7 @@ class MarketDataKey:
     def is_file(self) -> bool:
         return (
             self.iid is not None
-            and self.market_data is not None
+            and self.md is not None
             and self.year is not None
         )
 
@@ -81,10 +79,10 @@ class MarketDataKey:
             / self.iid.category.key()
             / self.iid.ticker.key()
         )
-        if self.market_data is None:
+        if self.md is None:
             return p
 
-        p = p / self.market_data.key()
+        p = p / self.md.key()
         if self.year is None:
             return p
 
@@ -99,9 +97,9 @@ class MarketDataStorage:
         return (self._root / key.path()).exists()
 
     def available_years(self, key: MarketDataKey) -> list[Year]:
-        if key.market_data is None or key.year is not None:
+        if key.md is None or key.year is not None:
             raise ValueError(
-                f"Expected market_data directory key, got '{key}'"
+                f"Expected market data directory key, got '{key}'"
             )
 
         dir_path = self._root / key.path()
@@ -122,7 +120,7 @@ class MarketDataStorage:
         last_key = MarketDataKey(
             provider=key.provider,
             iid=key.iid,
-            market_data=key.market_data,
+            md=key.md,
             year=available_years[-1],
         )
         path = self._root / last_key.path()

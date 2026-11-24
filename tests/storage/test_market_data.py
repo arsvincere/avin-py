@@ -80,7 +80,7 @@ def test_market_data_key_path_and_flags(
         (
             {
                 "provider": DataProvider.TBANK,
-                "market_data": MarketData.BAR_1M,
+                "md": MarketData.BAR_1M,
             },
             "without 'iid'",
         ),
@@ -90,7 +90,7 @@ def test_market_data_key_path_and_flags(
                 "iid": _IID,
                 "year": Year(2025),
             },
-            "without 'market_data'",
+            "without 'md'",
         ),
     ],
 )
@@ -113,7 +113,7 @@ def test_market_data_key_invalid_hierarchy(
             {
                 "provider": DataProvider.TBANK,
                 "iid": _IID,
-                "market_data": "bar_1m",
+                "md": "bar_1m",
             },
             "Expected MarketData",
         ),
@@ -121,7 +121,7 @@ def test_market_data_key_invalid_hierarchy(
             {
                 "provider": DataProvider.TBANK,
                 "iid": _IID,
-                "market_data": MarketData.BAR_1M,
+                "md": MarketData.BAR_1M,
                 "year": 2025,
             },
             "Expected Year",
@@ -218,10 +218,10 @@ def test_available_years_invalid_key(tmp_path: Path) -> None:
         DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
     )
 
-    with pytest.raises(ValueError, match="Expected market_data directory"):
+    with pytest.raises(ValueError, match="Expected market data directory"):
         storage.available_years(iid_key)
 
-    with pytest.raises(ValueError, match="Expected market_data directory"):
+    with pytest.raises(ValueError, match="Expected market data directory"):
         storage.available_years(file_key)
 
 
