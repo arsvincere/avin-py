@@ -86,15 +86,9 @@ class InstrumentStorage:
             raise ValueError(f"Expected file key for save, got '{key}'")
 
         path = self._root / key.path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-
         payload = [info.to_dict() for info in instruments]
-        tmp_path = path.with_suffix(".tmp")
-        tmp_path.write_text(
-            json.dumps(payload, ensure_ascii=False),
-            encoding="utf-8",
-        )
-        tmp_path.replace(path)
+
+        helper.atomic_write_json(payload, path)
 
     def load(self, key: InstrumentKey) -> list[InstrumentInfo]:
         if not key.is_file:
