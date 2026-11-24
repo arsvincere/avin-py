@@ -29,7 +29,17 @@ _RETRY_DELAY_SEC = 10
 
 class BybitProvider:
     @classmethod
-    def available_market_data(cls) -> list[MarketData]: ...
+    def available_market_data(cls) -> list[MarketData]:
+        return [
+            MarketData.BAR_1M,
+            MarketData.BAR_5M,
+            MarketData.BAR_15M,
+            MarketData.BAR_1H,
+            MarketData.BAR_4H,
+            MarketData.BAR_DAY,
+            MarketData.BAR_WEEK,
+            MarketData.BAR_MONTH,
+        ]
 
     @classmethod
     def fetch_instruments(cls) -> list[InstrumentPack]:

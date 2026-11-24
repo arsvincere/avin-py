@@ -15,6 +15,7 @@ from avin.data.bybit.facade import BybitProvider
 from avin.domain.data.bar_pack import BarPack
 from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
+from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -56,6 +57,21 @@ def no_sleep(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     sleep_mock = MagicMock()
     monkeypatch.setattr(facade_mod.time, "sleep", sleep_mock)
     return sleep_mock
+
+
+def test_available_market_data() -> None:
+    data = BybitProvider.available_market_data()
+
+    assert data == [
+        MarketData.BAR_1M,
+        MarketData.BAR_5M,
+        MarketData.BAR_15M,
+        MarketData.BAR_1H,
+        MarketData.BAR_4H,
+        MarketData.BAR_DAY,
+        MarketData.BAR_WEEK,
+        MarketData.BAR_MONTH,
+    ]
 
 
 def test_fetch_instruments_success(monkeypatch: pytest.MonkeyPatch) -> None:
