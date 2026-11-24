@@ -119,6 +119,10 @@ cov-all:
     uv run pytest --cov=avin --cov-report=term-missing
 
 [group('Coverage')]
+cov-data:
+    uv run pytest tests/data --cov=avin.data --cov-report=term-missing
+
+[group('Coverage')]
 cov-domain:
     uv run pytest tests/domain --cov=avin.domain --cov-report=term-missing
 
@@ -131,12 +135,8 @@ cov-storage:
     uv run pytest tests/storage --cov=avin.storage --cov-report=term-missing
 
 [group('Coverage')]
-cov-system:
-    uv run pytest tests/system --cov=avin.system --cov-report=term-missing
-
-[group('Coverage')]
-cov-utils:
-    uv run pytest tests/utils --cov=avin.utils --cov-report=term-missing
+cov-workspace:
+    uv run pytest tests/workspace --cov=avin.workspace --cov-report=term-missing
 
 # ----------------------------------------------------------------------------
 # Benchmarks
