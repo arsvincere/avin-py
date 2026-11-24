@@ -5,3 +5,8 @@
 #  https://avin.info
 # ────────────────────────────────────────────────────────────────────────────
 
+from __future__ import annotations
+
+from avin.data.bybit import BybitProvider
+
+__all__ = ["BybitProvider"]
