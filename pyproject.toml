@@ -18,7 +18,7 @@ dependencies = [
     "PyQt6==6.11.0",
     "click>=8.1,<9",
     "polars[rtcompat]",
-    "pybit==5.17",
+    "pybit>=5.17",
 ]
 
 [project.urls]
@@ -74,8 +74,9 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope="session"
 addopts = [
     "-ra",
-    "--strict-markers",
+    "--import-mode=importlib",
     "--strict-config",
+    "--strict-markers",
 ]
 markers = [
     "integration: integration tests",
