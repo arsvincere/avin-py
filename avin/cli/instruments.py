@@ -34,6 +34,7 @@ def instruments() -> None:
 )
 def cache(provider: DataProvider | None) -> None:
     """Download and cache instruments from data providers."""
+
     providers = (
         [provider] if provider is not None else Workspace.get().data.providers
     )
@@ -73,6 +74,7 @@ def cache(provider: DataProvider | None) -> None:
 )
 def delete(provider: DataProvider | None, yes: bool) -> None:
     """Delete cached instruments."""
+
     providers = [provider] if provider is not None else list(DataProvider)
     target = str(provider) if provider is not None else "ALL providers"
     if not yes:
@@ -83,28 +85,15 @@ def delete(provider: DataProvider | None, yes: bool) -> None:
 
     service = Service.instrument()
     for item in providers:
-        service.delete(item)
-    click.echo(f"Deleted cached instruments for {target}.")
+        result = service.delete(item)
+        click.echo(result.report())
 
 
 @instruments.command("info")
-@click.option(
-    "-p",
-    "--provider",
-    type=PROVIDER,
-    default=None,
-    help="Filter summary by data provider.",
-)
-def info(provider: DataProvider | None) -> None:
+def info() -> None:
     """Show summary of cached instruments."""
-    providers = [provider] if provider is not None else list(DataProvider)
-    service = Service.instrument()
-    stats = [row for item in providers for row in service.info(item)]
-    if not stats:
-        click.echo("No cached instruments found.")
-        return
-
-    click.echo(render_instruments_info(stats))
+    result = Service.instrument().info()
+    click.echo(result.report())
 
 
 @instruments.command("list")

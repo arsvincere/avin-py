@@ -51,8 +51,9 @@ def format_table(
     all_rows: list[Sequence[str]] = [headers, *rows]
     widths = [max(len(row[i]) for row in all_rows) for i in range(cols)]
 
-    def rule(cross: str) -> str:
-        return cross.join("─" * (w + 2) for w in widths)
+    def rule(left: str, cross: str, right: str) -> str:
+        inner = cross.join("─" * (w + 2) for w in widths)
+        return f"{left}{inner}{right}"
 
     def fmt_row(row: Sequence[str]) -> str:
         cells: list[str] = []
@@ -62,21 +63,22 @@ def format_table(
                 f"{cell:>{w}}" if aligns[i] == "right" else f"{cell:<{w}}"
             )
             cells.append(f" {padded} ")
-        return "│".join(cells)
+        return f"│{'│'.join(cells)}│"
 
-    top = rule("┬")
-    mid = rule("┼")
-    bot = rule("┴")
+    top = rule("┌", "┬", "┐")
+    mid = rule("├", "┼", "┤")
 
     lines = [top, fmt_row(headers), mid]
     lines.extend(fmt_row(row) for row in rows)
-    lines.append(bot)
 
     if summary is not None:
+        lines.append(rule("├", "┴", "┤"))
         label, val = summary
-        total_width = len(bot)
-        gap = max(1, total_width - len(label) - len(val) - 2)
-        lines.append(f" {label}{' ' * gap}{val} ")
-        lines.append("─" * total_width)
+        inner_width = len(top) - 2
+        gap = max(1, inner_width - len(label) - len(val) - 2)
+        lines.append(f"│ {label}{' ' * gap}{val} │")
+        lines.append(f"└{'─' * inner_width}┘")
+    else:
+        lines.append(rule("└", "┴", "┘"))
 
     return "\n".join(lines)

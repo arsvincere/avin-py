@@ -71,3 +71,26 @@ class InstrumentCacheResult:
             alignments=aligns,
             summary=summary,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class InstrumentDeleteResult:
+    provider: DataProvider
+    deleted: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.provider, DataProvider):
+            raise TypeError(
+                f"Expected DataProvider, got {type(self.provider).__name__}"
+            )
+
+        if not isinstance(self.deleted, bool):
+            raise TypeError(
+                f"Expected bool for 'deleted', "
+                f"got {type(self.deleted).__name__}"
+            )
+
+    def report(self) -> str:
+        if self.deleted:
+            return f"Deleted cached instruments for {self.provider}."
+        return f"No cached instruments found for {self.provider}."
