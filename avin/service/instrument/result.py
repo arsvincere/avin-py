@@ -11,7 +11,8 @@ from dataclasses import dataclass
 
 from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
-from avin.service.format import Align, format_int, format_table
+from avin.service.format import Align, format_int, format_size, format_table
+from avin.storage.instrument_key import InstrumentKey
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,3 +95,77 @@ class InstrumentDeleteResult:
         if self.deleted:
             return f"Deleted cached instruments for {self.provider}."
         return f"No cached instruments found for {self.provider}."
+
+
+@dataclass(frozen=True, slots=True)
+class InstrumentInfoResult:
+    items: tuple[tuple[InstrumentKey, int, int], ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.items, tuple):
+            raise TypeError(
+                f"Expected tuple for 'items', got {type(self.items).__name__}"
+            )
+
+        for key, count, size in self.items:
+            if not isinstance(key, InstrumentKey):
+                raise TypeError(
+                    f"Expected InstrumentKey, got {type(key).__name__}"
+                )
+            if not key.is_file:
+                raise ValueError(f"Expected file InstrumentKey, got '{key}'")
+
+            if isinstance(count, bool) or not isinstance(count, int):
+                raise TypeError(
+                    f"Expected int for 'count', got {type(count).__name__}"
+                )
+            if count <= 0:
+                raise ValueError(f"'count' must be > 0, got {count}")
+
+            if isinstance(size, bool) or not isinstance(size, int):
+                raise TypeError(
+                    f"Expected int for 'size', got {type(size).__name__}"
+                )
+            if size < 0:
+                raise ValueError(f"'size' must be >= 0, got {size}")
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.items
+
+    @property
+    def total_count(self) -> int:
+        return sum(count for _, count, _ in self.items)
+
+    @property
+    def total_size(self) -> int:
+        return sum(size for _, _, size in self.items)
+
+    def report(self) -> str:
+        if self.is_empty:
+            return "No cached instruments found."
+
+        headers = ("Provider", "Exchange", "Category", "Instruments", "Size")
+        aligns: tuple[Align, ...] = ("left", "left", "left", "right", "right")
+        rows = [
+            (
+                str(key.provider),
+                str(key.exchange),
+                str(key.category),
+                format_int(count),
+                format_size(size),
+            )
+            for key, count, size in self.items
+        ]
+        summary = (
+            "Total:",
+            f"{format_int(self.total_count)} "
+            f"({format_size(self.total_size)})",
+        )
+
+        return format_table(
+            headers,
+            rows,
+            alignments=aligns,
+            summary=summary,
+        )

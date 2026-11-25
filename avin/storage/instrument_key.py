@@ -65,3 +65,24 @@ class InstrumentKey:
             return p
 
         return p / f"{self.category.key()}.json"
+
+    @classmethod
+    def from_path(cls, path: Path) -> InstrumentKey:
+        if not isinstance(path, Path):
+            raise TypeError(f"Expected Path, got {type(path).__name__}")
+
+        if path.is_absolute():
+            raise ValueError(f"Expected relative path, got '{path}'")
+
+        if len(path.parts) != 3 or path.suffix != ".json":
+            raise ValueError(
+                f"Invalid instrument key path '{path}'. "
+                "Expected '<provider>/<exchange>/<category>.json'"
+            )
+
+        p_key, e_key, c_file = path.parts
+        return cls(
+            provider=DataProvider.from_key(p_key),
+            exchange=Exchange.from_key(e_key),
+            category=Category.from_key(c_file.removesuffix(".json")),
+        )

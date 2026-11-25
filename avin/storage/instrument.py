@@ -24,6 +24,35 @@ class InstrumentStorage:
     def is_exist(self, key: InstrumentKey) -> bool:
         return (self._root / key.path()).exists()
 
+    def keys(
+        self, prefix: InstrumentKey | None = None
+    ) -> list[InstrumentKey]:
+        if prefix is not None and not prefix.is_dir:
+            raise ValueError(
+                f"Expected directory key for keys, got '{prefix}'"
+            )
+
+        base = self._root if prefix is None else self._root / prefix.path()
+        if not base.exists():
+            return []
+
+        result: list[InstrumentKey] = []
+        for path in sorted(base.rglob("*.json")):
+            rel = path.relative_to(self._root)
+            result.append(InstrumentKey.from_path(rel))
+
+        return result
+
+    def size(self, key: InstrumentKey) -> int:
+        target = self._root / key.path()
+        if not target.exists():
+            raise FileNotFoundError(f"Instruments path not found: {target}")
+
+        if key.is_file:
+            return target.stat().st_size
+
+        return sum(p.stat().st_size for p in target.rglob("*") if p.is_file())
+
     def save(
         self, key: InstrumentKey, instruments: Iterable[InstrumentInfo]
     ) -> None:
