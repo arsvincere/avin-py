@@ -61,47 +61,9 @@ def cache(provider: DataProvider | None) -> None:
 @instruments.command("info")
 def info() -> None:
     """Show summary of cached instruments."""
+
     result = Service.instrument().info()
     click.echo(result.report())
-
-
-@instruments.command("prune")
-def prune() -> None:
-    """Remove cached instruments for providers not listed in data.toml."""
-    allowed = Workspace.get().data.providers
-    result = Service.instrument().prune(allowed)
-    click.echo(result.report())
-
-
-@instruments.command("delete")
-@click.option(
-    "-p",
-    "--provider",
-    type=PROVIDER,
-    default=None,
-    help="Data provider name (if omitted, deletes cache for all providers).",
-)
-@click.option(
-    "-Y",
-    "--yes",
-    is_flag=True,
-    help="Confirm deletion without prompt.",
-)
-def delete(provider: DataProvider | None, yes: bool) -> None:
-    """Delete cached instruments."""
-
-    providers = [provider] if provider is not None else list(DataProvider)
-    target = str(provider) if provider is not None else "ALL providers"
-    if not yes:
-        click.confirm(
-            f"Delete cached instruments for {target}?",
-            abort=True,
-        )
-
-    service = Service.instrument()
-    for item in providers:
-        result = service.delete(item)
-        click.echo(result.report())
 
 
 @instruments.command("list")
@@ -146,8 +108,8 @@ def list_(
     found = service.get_list(provider, exchange=exchange, category=category)
     shown = found[:limit] if limit > 0 else found
 
-    for info_item in shown:
-        click.echo(str(info_item.iid))
+    for instrument in shown:
+        click.echo(str(instrument.iid))
 
     if len(shown) < len(found):
         click.echo(f"... ({len(shown)} of {len(found)})")
@@ -214,3 +176,44 @@ def search(
 
     if len(shown) < len(found):
         click.echo(f"... ({len(shown)} of {len(found)})")
+
+
+@instruments.command("prune")
+def prune() -> None:
+    """Remove cached instruments for providers not listed in data.toml."""
+
+    allowed = Workspace.get().data.providers
+    result = Service.instrument().prune(allowed)
+    click.echo(result.report())
+
+
+@instruments.command("delete")
+@click.option(
+    "-p",
+    "--provider",
+    type=PROVIDER,
+    default=None,
+    help="Data provider name (if omitted, deletes cache for all providers).",
+)
+@click.option(
+    "-Y",
+    "--yes",
+    is_flag=True,
+    help="Confirm deletion without prompt.",
+)
+def delete(provider: DataProvider | None, yes: bool) -> None:
+    """Delete cached instruments."""
+
+    providers = [provider] if provider is not None else list(DataProvider)
+    target = str(provider) if provider is not None else "ALL providers"
+
+    if not yes:
+        click.confirm(
+            f"Delete cached instruments for {target}?",
+            abort=True,
+        )
+
+    service = Service.instrument()
+    for item in providers:
+        result = service.delete(item)
+        click.echo(result.report())
