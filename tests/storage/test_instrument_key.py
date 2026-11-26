@@ -78,3 +78,67 @@ def test_instrument_key_invalid_types(
 ) -> None:
     with pytest.raises(TypeError, match=error_msg):
         InstrumentKey(**kwargs)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        (
+            Path("bybit/bybit/perpetual.json"),
+            InstrumentKey(
+                DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
+            ),
+        ),
+        (
+            Path("tbank/moex/share.json"),
+            InstrumentKey(DataProvider.TBANK, Exchange.MOEX, Category.SHARE),
+        ),
+    ],
+)
+def test_instrument_key_from_path_valid(
+    path: Path, expected: InstrumentKey
+) -> None:
+    assert InstrumentKey.from_path(path) == expected
+
+
+@pytest.mark.parametrize(
+    "invalid_arg", ["bybit/bybit/crypto.json", 123, None]
+)
+def test_instrument_key_from_path_invalid_type(invalid_arg: object) -> None:
+    with pytest.raises(TypeError, match="Expected Path"):
+        InstrumentKey.from_path(invalid_arg)  # type: ignore[arg-type]
+
+
+def test_instrument_key_from_path_absolute_raises() -> None:
+    with pytest.raises(ValueError, match="Expected relative path"):
+        InstrumentKey.from_path(Path("/bybit/bybit/crypto.json"))
+
+
+@pytest.mark.parametrize(
+    "bad_path",
+    [
+        Path("bybit"),
+        Path("bybit/bybit"),
+        Path("bybit/bybit/crypto/extra.json"),
+        Path("bybit/bybit/crypto.txt"),
+        Path("bybit/bybit/crypto"),
+    ],
+)
+def test_instrument_key_from_path_invalid_structure(bad_path: Path) -> None:
+    with pytest.raises(ValueError, match="Invalid instrument key path"):
+        InstrumentKey.from_path(bad_path)
+
+
+@pytest.mark.parametrize(
+    "unknown_path",
+    [
+        Path("unknown/bybit/crypto.json"),
+        Path("bybit/unknown/crypto.json"),
+        Path("bybit/bybit/unknown.json"),
+    ],
+)
+def test_instrument_key_from_path_unknown_domain_key(
+    unknown_path: Path,
+) -> None:
+    with pytest.raises(ValueError):
+        InstrumentKey.from_path(unknown_path)
