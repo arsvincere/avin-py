@@ -58,6 +58,21 @@ def cache(provider: DataProvider | None) -> None:
         sys.exit(1)
 
 
+@instruments.command("info")
+def info() -> None:
+    """Show summary of cached instruments."""
+    result = Service.instrument().info()
+    click.echo(result.report())
+
+
+@instruments.command("prune")
+def prune() -> None:
+    """Remove cached instruments for providers not listed in data.toml."""
+    allowed = Workspace.get().data.providers
+    result = Service.instrument().prune(allowed)
+    click.echo(result.report())
+
+
 @instruments.command("delete")
 @click.option(
     "-p",
@@ -87,13 +102,6 @@ def delete(provider: DataProvider | None, yes: bool) -> None:
     for item in providers:
         result = service.delete(item)
         click.echo(result.report())
-
-
-@instruments.command("info")
-def info() -> None:
-    """Show summary of cached instruments."""
-    result = Service.instrument().info()
-    click.echo(result.report())
 
 
 @instruments.command("list")
@@ -222,17 +230,3 @@ def search(
 
     shown = found[:limit] if limit > 0 else found
     click.echo(render_instruments_search(shown, total=len(found)))
-
-
-@instruments.command("prune")
-def prune() -> None:
-    """Remove cached instruments for providers not listed in data.toml."""
-    allowed = Workspace.get().data.providers
-    service = Service.instrument()
-    removed = service.prune(allowed)
-    if not removed:
-        click.echo("Nothing to prune.")
-        return
-
-    names = ", ".join(str(p) for p in removed)
-    click.echo(f"Pruned cached instruments for: {names}.")

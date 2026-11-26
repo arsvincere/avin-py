@@ -75,29 +75,6 @@ class InstrumentCacheResult:
 
 
 @dataclass(frozen=True, slots=True)
-class InstrumentDeleteResult:
-    provider: DataProvider
-    deleted: bool
-
-    def __post_init__(self) -> None:
-        if not isinstance(self.provider, DataProvider):
-            raise TypeError(
-                f"Expected DataProvider, got {type(self.provider).__name__}"
-            )
-
-        if not isinstance(self.deleted, bool):
-            raise TypeError(
-                f"Expected bool for 'deleted', "
-                f"got {type(self.deleted).__name__}"
-            )
-
-    def report(self) -> str:
-        if self.deleted:
-            return f"Deleted cached instruments for {self.provider}."
-        return f"No cached instruments found for {self.provider}."
-
-
-@dataclass(frozen=True, slots=True)
 class InstrumentInfoResult:
     items: tuple[tuple[InstrumentKey, int, int], ...]
 
@@ -169,3 +146,56 @@ class InstrumentInfoResult:
             alignments=aligns,
             summary=summary,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class InstrumentPruneResult:
+    removed: tuple[DataProvider, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.removed, tuple):
+            raise TypeError(
+                f"Expected tuple for 'removed', "
+                f"got {type(self.removed).__name__}"
+            )
+
+        for provider in self.removed:
+            if not isinstance(provider, DataProvider):
+                raise TypeError(
+                    f"Expected DataProvider in 'removed', "
+                    f"got {type(provider).__name__}"
+                )
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.removed
+
+    def report(self) -> str:
+        if self.is_empty:
+            return "Nothing to prune."
+
+        names = ", ".join(str(p) for p in self.removed)
+        return f"Pruned cached instruments for: {names}."
+
+
+@dataclass(frozen=True, slots=True)
+class InstrumentDeleteResult:
+    provider: DataProvider
+    deleted: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.provider, DataProvider):
+            raise TypeError(
+                f"Expected DataProvider, got {type(self.provider).__name__}"
+            )
+
+        if not isinstance(self.deleted, bool):
+            raise TypeError(
+                f"Expected bool for 'deleted', "
+                f"got {type(self.deleted).__name__}"
+            )
+
+    def report(self) -> str:
+        if self.deleted:
+            return f"Deleted cached instruments for {self.provider}."
+        return f"No cached instruments found for {self.provider}."
