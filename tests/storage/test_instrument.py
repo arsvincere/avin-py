@@ -89,6 +89,98 @@ def test_load_missing_file_raises(tmp_path: Path) -> None:
         storage.load(key)
 
 
+def test_keys_empty_storage_and_missing_prefix(tmp_path: Path) -> None:
+    storage = InstrumentStorage(tmp_path)
+
+    assert storage.keys() == []
+    assert storage.keys(InstrumentKey(DataProvider.BYBIT)) == []
+
+
+def test_keys_returns_sorted_keys_and_filters_by_prefix(
+    tmp_path: Path,
+) -> None:
+    storage = InstrumentStorage(tmp_path)
+    bybit_perp = InstrumentKey(
+        DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
+    )
+    bybit_crypto = InstrumentKey(
+        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+    )
+    tbank_share = InstrumentKey(
+        DataProvider.TBANK, Exchange.MOEX, Category.SHARE
+    )
+
+    storage.save(bybit_perp, [_instrument("BYBIT.PERPETUAL.BTCUSDT")])
+    storage.save(bybit_crypto, [_instrument("BYBIT.CRYPTO.BTCUSDT")])
+    storage.save(tbank_share, [_instrument("MOEX.SHARE.SBER", "Sber")])
+
+    assert storage.keys() == [bybit_crypto, bybit_perp, tbank_share]
+    assert storage.keys(InstrumentKey(DataProvider.BYBIT)) == [
+        bybit_crypto,
+        bybit_perp,
+    ]
+    assert storage.keys(InstrumentKey(DataProvider.TBANK, Exchange.MOEX)) == [
+        tbank_share
+    ]
+
+
+def test_keys_with_file_key_raises(tmp_path: Path) -> None:
+    storage = InstrumentStorage(tmp_path)
+    file_key = InstrumentKey(
+        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+    )
+
+    with pytest.raises(ValueError, match="Expected directory key"):
+        storage.keys(file_key)
+
+
+def test_size_file_and_directories(tmp_path: Path) -> None:
+    storage = InstrumentStorage(tmp_path)
+    crypto_key = InstrumentKey(
+        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+    )
+    perp_key = InstrumentKey(
+        DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
+    )
+    tbank_key = InstrumentKey(
+        DataProvider.TBANK, Exchange.MOEX, Category.SHARE
+    )
+
+    storage.save(crypto_key, [_instrument("BYBIT.CRYPTO.BTCUSDT")])
+    storage.save(perp_key, [_instrument("BYBIT.PERPETUAL.ETHUSDT")])
+    storage.save(tbank_key, [_instrument("MOEX.SHARE.SBER", "Sber")])
+
+    crypto_size = (tmp_path / crypto_key.path()).stat().st_size
+    perp_size = (tmp_path / perp_key.path()).stat().st_size
+    tbank_size = (tmp_path / tbank_key.path()).stat().st_size
+
+    assert storage.size(crypto_key) == crypto_size
+    assert storage.size(perp_key) == perp_size
+    assert (
+        storage.size(InstrumentKey(DataProvider.BYBIT, Exchange.BYBIT))
+        == crypto_size + perp_size
+    )
+    assert storage.size(InstrumentKey(DataProvider.BYBIT)) == (
+        crypto_size + perp_size
+    )
+    assert storage.size(InstrumentKey(DataProvider.TBANK)) == tbank_size
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        InstrumentKey(DataProvider.BYBIT),
+        InstrumentKey(DataProvider.BYBIT, Exchange.BYBIT),
+        InstrumentKey(DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO),
+    ],
+)
+def test_size_missing_path_raises(tmp_path: Path, key: InstrumentKey) -> None:
+    storage = InstrumentStorage(tmp_path)
+
+    with pytest.raises(FileNotFoundError, match="Instruments path not found"):
+        storage.size(key)
+
+
 def test_delete_file_prunes_empty_dirs(tmp_path: Path) -> None:
     storage = InstrumentStorage(tmp_path)
     crypto_key = InstrumentKey(
