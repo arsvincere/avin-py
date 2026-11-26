@@ -109,8 +109,8 @@ def delete(provider: DataProvider | None, yes: bool) -> None:
     "-p",
     "--provider",
     type=PROVIDER,
-    default=None,
-    help="Filter by data provider.",
+    required=True,
+    help="Data provider name.",
 )
 @click.option(
     "-e",
@@ -124,7 +124,7 @@ def delete(provider: DataProvider | None, yes: bool) -> None:
     "--category",
     type=CATEGORY,
     default=None,
-    help="Filter by instrument category.",
+    help="Filter by instrument category (requires --exchange).",
 )
 @click.option(
     "-l",
@@ -132,45 +132,25 @@ def delete(provider: DataProvider | None, yes: bool) -> None:
     type=click.IntRange(min=0),
     default=10,
     show_default=True,
-    help="Max instruments per provider (0 for all).",
-)
-@click.option(
-    "-s",
-    "--short",
-    is_flag=True,
-    help="Show only InstrumentId values.",
+    help="Max instruments to show (0 for all).",
 )
 def list_(
-    provider: DataProvider | None,
+    provider: DataProvider,
     exchange: Exchange | None,
     category: Category | None,
     limit: int,
-    short: bool,
 ) -> None:
-    """List cached instruments grouped by provider."""
-    providers = [provider] if provider is not None else list(DataProvider)
+    """List cached instrument IDs."""
+
     service = Service.instrument()
+    found = service.get_list(provider, exchange=exchange, category=category)
+    shown = found[:limit] if limit > 0 else found
 
-    blocks: list[str] = []
-    for item in providers:
-        found = service.list(item, exchange=exchange, category=category)
-        if not found:
-            continue
-        shown = found[:limit] if limit > 0 else found
-        blocks.append(
-            render_instruments_group(
-                item,
-                shown,
-                total=len(found),
-                short=short,
-            )
-        )
+    for info_item in shown:
+        click.echo(str(info_item.iid))
 
-    if not blocks:
-        click.echo("No cached instruments found.")
-        return
-
-    click.echo("\n\n".join(blocks))
+    if len(shown) < len(found):
+        click.echo(f"... ({len(shown)} of {len(found)})")
 
 
 @instruments.command("search")
@@ -200,7 +180,7 @@ def list_(
     "-l",
     "--limit",
     type=click.IntRange(min=0),
-    default=50,
+    default=10,
     show_default=True,
     help="Max instruments to show (0 for all).",
 )
@@ -229,4 +209,8 @@ def search(
         return
 
     shown = found[:limit] if limit > 0 else found
-    click.echo(render_instruments_search(shown, total=len(found)))
+    for i in shown:
+        click.echo(f"{i.provider}: {i.iid}")
+
+    if len(shown) < len(found):
+        click.echo(f"... ({len(shown)} of {len(found)})")
