@@ -62,7 +62,7 @@ class BybitProvider:
         if i.category is Category.PERPETUAL:
             launch_ms = i.raw_info.get("launchTime")
             if launch_ms is not None and int(launch_ms) > 0:
-                return mapper.from_bybit_ms(launch_ms)
+                return mapper.from_bybit_time(launch_ms)
             return _BYBIT_LAUNCH_TIME
 
         return _BYBIT_SPOT_LAUNCH_TIME

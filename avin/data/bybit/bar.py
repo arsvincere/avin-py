@@ -34,12 +34,12 @@ class BybitBar:
         raw_bars = self._fetch_raw_bars(
             category=mapper.to_bybit_category(i.category),
             symbol=i.ticker.value,
-            interval=mapper.to_bybit_interval(tf),
-            start_ms=mapper.to_bybit_ms(tr.begin),
-            end_ms=mapper.to_bybit_ms(tr.end) - 1,
+            interval=mapper.to_bybit_tf(tf),
+            start_ms=mapper.to_bybit_time(tr.begin),
+            end_ms=mapper.to_bybit_time(tr.end) - 1,
         )
 
-        bars = [mapper.to_bar(item) for item in raw_bars]
+        bars = [mapper.from_bybit_bar(b) for b in raw_bars]
         pack = BarPack(i, tf, tr, bars)
 
         return pack

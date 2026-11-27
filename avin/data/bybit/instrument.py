@@ -122,7 +122,7 @@ class BybitInstrument:
         log.debug("Bybit fetching cryptos")
 
         raw_cryptos = self._fetch_raw_crypto()
-        instruments = mapper.crypto_to_instrument(raw_cryptos)
+        instruments = mapper.from_bybit_crypto(raw_cryptos)
 
         pack = InstrumentPack(
             provider=DataProvider.BYBIT,
@@ -137,7 +137,7 @@ class BybitInstrument:
         log.debug("Bybit fetching perpetuals")
 
         raw_perpetuals = self._fetch_raw_perpetual()
-        instruments = mapper.perpetual_to_instrument(raw_perpetuals)
+        instruments = mapper.from_bybit_perpetual(raw_perpetuals)
 
         pack = InstrumentPack(
             provider=DataProvider.BYBIT,

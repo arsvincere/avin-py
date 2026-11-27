@@ -46,7 +46,7 @@ def to_bybit_category(category: Category) -> str:
     return bybit_cat
 
 
-def to_bybit_interval(tf: TimeFrame) -> str:
+def to_bybit_tf(tf: TimeFrame) -> str:
     interval = _BYBIT_TF.get(tf)
     if interval is None:
         raise ValueError(f"Unsupported Bybit timeframe: {tf}")
@@ -54,18 +54,18 @@ def to_bybit_interval(tf: TimeFrame) -> str:
     return interval
 
 
-def to_bybit_ms(time: Time) -> int:
+def to_bybit_time(time: Time) -> int:
     return time.ts // _NANOS_PER_MS
 
 
-def from_bybit_ms(ms: int | str) -> Time:
+def from_bybit_time(ms: int | str) -> Time:
     return Time(int(ms) * _NANOS_PER_MS)
 
 
-def to_bar(item: list[str]) -> Bar:
+def from_bybit_bar(item: list[str]) -> Bar:
     # item = [ts_millisecond, o, h, l, c, vol, val]
     return Bar(
-        t=from_bybit_ms(item[0]),
+        t=from_bybit_time(item[0]),
         o=float(item[1]),
         h=float(item[2]),
         l=float(item[3]),
@@ -74,7 +74,7 @@ def to_bar(item: list[str]) -> Bar:
     )
 
 
-def crypto_to_instrument(cryptos: list[dict]) -> list[InstrumentInfo]:
+def from_bybit_crypto(cryptos: list[dict]) -> list[InstrumentInfo]:
     result = []
 
     for item in cryptos:
@@ -101,7 +101,7 @@ def crypto_to_instrument(cryptos: list[dict]) -> list[InstrumentInfo]:
     return result
 
 
-def perpetual_to_instrument(perpetuals: list[dict]) -> list[InstrumentInfo]:
+def from_bybit_perpetual(perpetuals: list[dict]) -> list[InstrumentInfo]:
     result = []
 
     for item in perpetuals:

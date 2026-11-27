@@ -49,27 +49,27 @@ def test_to_bybit_category_unsupported() -> None:
         (TimeFrame.MONTH, "M"),
     ],
 )
-def test_to_bybit_interval(tf: TimeFrame, expected: str) -> None:
-    assert mapper.to_bybit_interval(tf) == expected
+def test_to_bybit_tf(tf: TimeFrame, expected: str) -> None:
+    assert mapper.to_bybit_tf(tf) == expected
 
 
-def test_to_bybit_interval_unsupported() -> None:
+def test_to_bybit_tf_unsupported() -> None:
     with pytest.raises(ValueError, match="Unsupported Bybit timeframe"):
-        mapper.to_bybit_interval(TimeFrame.M10)
+        mapper.to_bybit_tf(TimeFrame.M10)
 
 
 def test_time_ms_conversion() -> None:
     t = Time.from_str("2026-01-15 12:30:00")
-    ms = mapper.to_bybit_ms(t)
+    ms = mapper.to_bybit_time(t)
 
-    assert mapper.from_bybit_ms(ms) == t
-    assert mapper.from_bybit_ms(str(ms)) == t
+    assert mapper.from_bybit_time(ms) == t
+    assert mapper.from_bybit_time(str(ms)) == t
 
 
-def test_to_bar() -> None:
+def test_from_bybit_bar() -> None:
     t = Time.from_str("2026-01-15 12:00:00")
     raw = [
-        str(mapper.to_bybit_ms(t)),
+        str(mapper.to_bybit_time(t)),
         "100.0",
         "110.5",
         "95.0",
@@ -78,12 +78,12 @@ def test_to_bar() -> None:
         "4300.0",
     ]
 
-    bar = mapper.to_bar(raw)
+    bar = mapper.from_bybit_bar(raw)
 
     assert bar == Bar(t=t, o=100.0, h=110.5, l=95.0, c=105.2, v=42.5)
 
 
-def test_crypto_to_instrument() -> None:
+def test_from_bybit_crypto() -> None:
     raw = [
         {
             "symbol": "ETHUSDT",
@@ -93,7 +93,7 @@ def test_crypto_to_instrument() -> None:
         }
     ]
 
-    result = mapper.crypto_to_instrument(raw)
+    result = mapper.from_bybit_crypto(raw)
 
     assert len(result) == 1
     info = result[0]
@@ -105,7 +105,7 @@ def test_crypto_to_instrument() -> None:
     assert info.quantity_step == Quantity(0.0001)
 
 
-def test_perpetual_to_instrument() -> None:
+def test_from_bybit_perpetual() -> None:
     raw = [
         {
             "symbol": "BTCUSDT",
@@ -115,7 +115,7 @@ def test_perpetual_to_instrument() -> None:
         }
     ]
 
-    result = mapper.perpetual_to_instrument(raw)
+    result = mapper.from_bybit_perpetual(raw)
 
     assert len(result) == 1
     info = result[0]

@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -30,6 +31,7 @@ from avin.domain.timeframe import TimeFrame
 def _instrument(
     provider: DataProvider = DataProvider.BYBIT,
     iid: str = "BYBIT.PERPETUAL.BTCUSDT",
+    raw_info: dict[str, Any] | None = None,
 ) -> InstrumentInfo:
     return InstrumentInfo(
         provider=provider,
@@ -38,7 +40,7 @@ def _instrument(
         currency="USDT",
         price_step=Price(0.1),
         quantity_step=Quantity(0.001),
-        raw_info={},
+        raw_info={} if raw_info is None else raw_info,
     )
 
 
@@ -72,6 +74,72 @@ def test_available_market_data() -> None:
         MarketData.BAR_WEEK,
         MarketData.BAR_MONTH,
     ]
+
+
+def test_first_available_time_perpetual_with_launch_time() -> None:
+    inst = _instrument(
+        iid="BYBIT.PERPETUAL.BTCUSDT",
+        raw_info={"launchTime": "1584230400000"},
+    )
+
+    t = BybitProvider.first_available_time(inst, MarketData.BAR_1M)
+
+    assert t == Time.from_str("2020-03-15")
+
+
+def test_first_available_time_perpetual_fallback() -> None:
+    inst = _instrument(iid="BYBIT.PERPETUAL.BTCUSDT", raw_info={})
+
+    t = BybitProvider.first_available_time(inst, MarketData.BAR_DAY)
+
+    assert t == Time.from_str("2018-03-01")
+
+
+def test_first_available_time_crypto() -> None:
+    inst = _instrument(iid="BYBIT.CRYPTO.ETHUSDT", raw_info={})
+
+    t = BybitProvider.first_available_time(inst, MarketData.BAR_1H)
+
+    assert t == Time.from_str("2021-07-01")
+
+
+@pytest.mark.parametrize(
+    ("args", "exc_type", "match"),
+    [
+        (
+            ("BTCUSDT", MarketData.BAR_1M),
+            TypeError,
+            "Expected InstrumentInfo",
+        ),
+        (
+            (
+                _instrument(
+                    provider=DataProvider.TBANK, iid="MOEX.SHARE.SBER"
+                ),
+                MarketData.BAR_1M,
+            ),
+            ValueError,
+            "Expected BYBIT instrument",
+        ),
+        (
+            (_instrument(), "bar_1m"),
+            TypeError,
+            "Expected MarketData",
+        ),
+        (
+            (_instrument(), MarketData.BAR_10M),
+            ValueError,
+            "Unsupported Bybit market data",
+        ),
+    ],
+)
+def test_first_available_time_invalid_args(
+    args: tuple[object, object],
+    exc_type: type[Exception],
+    match: str,
+) -> None:
+    with pytest.raises(exc_type, match=match):
+        BybitProvider.first_available_time(*args)  # type: ignore[arg-type]
 
 
 def test_fetch_instruments_success(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -165,9 +233,11 @@ def test_fetch_bars_empty_range(monkeypatch: pytest.MonkeyPatch) -> None:
     bar_cls = MagicMock()
     monkeypatch.setattr(facade_mod, "BybitBar", bar_cls)
 
-    pack = BybitProvider.fetch_bars(inst, TimeFrame.H1, tr)
+    with pytest.raises(
+        ValueError, match="Cannot fetch bars for empty time range"
+    ):
+        BybitProvider.fetch_bars(inst, TimeFrame.H1, tr)
 
-    assert pack.is_empty
     bar_cls.assert_not_called()
 
 
