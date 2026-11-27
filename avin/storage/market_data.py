@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import logging
 import shutil
 from pathlib import Path
 
@@ -16,6 +17,8 @@ import avin.storage.helper as helper
 from avin.domain.time import Time
 from avin.domain.year import Year
 from avin.storage.market_data_key import MarketDataKey
+
+log = logging.getLogger(__name__)
 
 
 class MarketDataStorage:
@@ -77,6 +80,8 @@ class MarketDataStorage:
 
         path = self._root / key.path()
         helper.atomic_write_parquet(df, path)
+
+        log.debug(f"Saved {path}")
 
     def load(self, key: MarketDataKey) -> pl.DataFrame:
         if not key.is_file:

@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import shutil
 from collections.abc import Iterable
 from pathlib import Path
@@ -15,6 +16,8 @@ from pathlib import Path
 import avin.storage.helper as helper
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.storage.instrument_key import InstrumentKey
+
+log = logging.getLogger(__name__)
 
 
 class InstrumentStorage:
@@ -66,8 +69,9 @@ class InstrumentStorage:
             )
 
         path = self._root / key.path()
-
         helper.atomic_write_json(payload, path)
+
+        log.debug(f"Saved {path}")
 
     def load(self, key: InstrumentKey) -> list[InstrumentInfo]:
         if not key.is_file:
