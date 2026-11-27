@@ -29,6 +29,26 @@ class TimeFrame(enum.Enum):
     def __str__(self) -> str:
         return self.value
 
+    def __lt__(self, other: object) -> bool:
+        if not isinstance(other, TimeFrame):
+            return NotImplemented
+        return _ORDER[self] < _ORDER[other]
+
+    def __le__(self, other: object) -> bool:
+        if not isinstance(other, TimeFrame):
+            return NotImplemented
+        return _ORDER[self] <= _ORDER[other]
+
+    def __gt__(self, other: object) -> bool:
+        if not isinstance(other, TimeFrame):
+            return NotImplemented
+        return _ORDER[self] > _ORDER[other]
+
+    def __ge__(self, other: object) -> bool:
+        if not isinstance(other, TimeFrame):
+            return NotImplemented
+        return _ORDER[self] >= _ORDER[other]
+
     @property
     def timedelta(self) -> TimeDelta:
         match self:
@@ -109,3 +129,16 @@ class TimeFrame(enum.Enum):
             f"Unknown TimeFrame '{key}'. "
             f"Available: {', '.join(tf.value for tf in cls)}"
         )
+
+
+_ORDER: dict[TimeFrame, int] = {
+    TimeFrame.M1: 1,
+    TimeFrame.M5: 2,
+    TimeFrame.M10: 3,
+    TimeFrame.M15: 4,
+    TimeFrame.H1: 5,
+    TimeFrame.H4: 6,
+    TimeFrame.DAY: 7,
+    TimeFrame.WEEK: 8,
+    TimeFrame.MONTH: 9,
+}
