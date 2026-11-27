@@ -16,6 +16,7 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.year import Year
 from avin.service.facade import Service
 from avin.storage.market_data_key import MarketDataKey
+from avin.workspace.workspace import Workspace
 
 
 @click.group()
@@ -78,6 +79,15 @@ def download(
 
     click.echo(f"Downloading {md} for {instrument} ({provider})...")
     result = Service.data().download(provider, instrument, md, year)
+    click.echo(result.report())
+
+
+@data.command("prune")
+def prune() -> None:
+    """Remove cached market data not listed in data.toml."""
+
+    manifest = Workspace.get().data
+    result = Service.data().prune(manifest)
     click.echo(result.report())
 
 

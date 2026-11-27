@@ -23,6 +23,9 @@ log = logging.getLogger(__name__)
 
 class MarketDataStorage:
     def __init__(self, root: Path) -> None:
+        if not isinstance(root, Path):
+            raise TypeError(f"Expected Path, got {type(root).__name__}")
+
         self._root = root
 
     def is_exist(self, key: MarketDataKey) -> bool:

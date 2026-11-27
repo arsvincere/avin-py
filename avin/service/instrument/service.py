@@ -30,6 +30,11 @@ _cache: dict[InstrumentKey, dict[InstrumentId, InstrumentInfo]] = {}
 
 class InstrumentService:
     def __init__(self, storage: InstrumentStorage) -> None:
+        if not isinstance(storage, InstrumentStorage):
+            raise TypeError(
+                f"Expected InstrumentStorage, got {type(storage).__name__}"
+            )
+
         self._storage = storage
 
     def get_instrument(

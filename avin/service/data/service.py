@@ -24,24 +24,14 @@ from avin.service.data.result import (
     DataDeleteResult,
     DataDownloadResult,
     DataInfoResult,
+    DataPruneResult,
 )
 from avin.service.instrument.service import InstrumentService
 from avin.storage.market_data import MarketDataStorage
 from avin.storage.market_data_key import MarketDataKey
+from avin.workspace.data_toml import DataToml
 
 log = logging.getLogger(__name__)
-
-_MD_TO_TF: dict[MarketData, TimeFrame] = {
-    MarketData.BAR_1M: TimeFrame.M1,
-    MarketData.BAR_5M: TimeFrame.M5,
-    MarketData.BAR_10M: TimeFrame.M10,
-    MarketData.BAR_15M: TimeFrame.M15,
-    MarketData.BAR_1H: TimeFrame.H1,
-    MarketData.BAR_4H: TimeFrame.H4,
-    MarketData.BAR_DAY: TimeFrame.DAY,
-    MarketData.BAR_WEEK: TimeFrame.WEEK,
-    MarketData.BAR_MONTH: TimeFrame.MONTH,
-}
 
 
 class DataService:
@@ -50,6 +40,16 @@ class DataService:
         storage: MarketDataStorage,
         instrument_service: InstrumentService,
     ) -> None:
+        if not isinstance(storage, MarketDataStorage):
+            raise TypeError(
+                f"Expected MarketDataStorage, got {type(storage).__name__}"
+            )
+        if not isinstance(instrument_service, InstrumentService):
+            raise TypeError(
+                f"Expected InstrumentService, "
+                f"got {type(instrument_service).__name__}"
+            )
+
         self._storage = storage
         self._instrument_service = instrument_service
 
@@ -112,6 +112,33 @@ class DataService:
                     f"Download for {md} is not implemented"
                 )
 
+        if md.is_bar:
+            return self._download_bars(i, md, year)
+        if md.is_tick:
+            return self._download_ticks(i, md, year)
+
+        raise NotImplementedError(f"Download for {md} is not implemented")
+
+    def prune(self, manifest: DataToml) -> DataPruneResult:
+        if not isinstance(manifest, DataToml):
+            raise TypeError(
+                f"Expected DataToml, got {type(manifest).__name__}"
+            )
+
+        removed: list[tuple[MarketDataKey, int]] = []
+        for key in self._storage.keys():
+            assert key.iid is not None
+            assert key.md is not None
+            assert key.year is not None
+            if manifest.is_allowed(key.provider, key.iid, key.md, key.year):
+                continue
+
+            file_size = self._storage.size(key)
+            self._storage.delete(key)
+            removed.append((key, file_size))
+
+        return DataPruneResult(tuple(removed))
+
     def delete(self, key: MarketDataKey) -> DataDeleteResult:
         if not isinstance(key, MarketDataKey):
             raise TypeError(
@@ -131,7 +158,7 @@ class DataService:
         year: Year | None,
     ) -> DataDownloadResult:
         provider = i.provider
-        tf = _MD_TO_TF[md]
+        tf = md.to_tf()
         begin = _first_available_time(provider, i, md)
         end = tf.begin_frame(Time.now())
 

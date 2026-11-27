@@ -12,8 +12,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.time import Time
 from avin.domain.timeframe import TimeFrame
+from avin.domain.year import Year
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,6 +93,48 @@ class DataToml:
                 return s
 
         return None
+
+    def is_allowed(
+        self,
+        provider: DataProvider,
+        iid: InstrumentId,
+        md: MarketData,
+        year: Year,
+    ) -> bool:
+        if not isinstance(provider, DataProvider):
+            raise TypeError(
+                f"Expected DataProvider, got {type(provider).__name__}"
+            )
+        if not isinstance(iid, InstrumentId):
+            raise TypeError(
+                f"Expected InstrumentId, got {type(iid).__name__}"
+            )
+        if not isinstance(md, MarketData):
+            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
+        if not isinstance(year, Year):
+            raise TypeError(f"Expected Year, got {type(year).__name__}")
+
+        pset = self.get_set(provider)
+        if pset is None or iid not in pset.instruments:
+            return False
+
+        current_year = Year.from_time(Time.now()).value
+        if md.is_bar:
+            if (
+                md.to_tf() not in pset.bar_timeframes
+                or pset.bar_history_years <= 0
+            ):
+                return False
+            min_year = current_year - pset.bar_history_years + 1
+            return year.value >= min_year
+
+        if md is MarketData.TICK:
+            if pset.tick_history_years <= 0:
+                return False
+            min_year = current_year - pset.tick_history_years + 1
+            return year.value >= min_year
+
+        return False
 
     def _parse_sets(self, data: dict[str, object]) -> list[DataProviderSet]:
         result: list[DataProviderSet] = []

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import enum
 
+from avin.domain.timeframe import TimeFrame
+
 
 class MarketData(enum.Enum):
     BAR_1M = "Bar 1M"
@@ -30,8 +32,23 @@ class MarketData(enum.Enum):
     def __str__(self) -> str:
         return self.value
 
+    @property
+    def is_bar(self) -> bool:
+        return self in _BAR_TIMEFRAMES
+
+    @property
+    def is_tick(self) -> bool:
+        return self is MarketData.TICK
+
     def key(self) -> str:
         return self.name.lower()
+
+    def to_tf(self) -> TimeFrame:
+        tf = _BAR_TIMEFRAMES.get(self)
+        if tf is None:
+            raise ValueError(f"{self} is not a bar market data type")
+
+        return tf
 
     @classmethod
     def from_key(cls, key: str) -> MarketData:
@@ -48,3 +65,16 @@ class MarketData(enum.Enum):
             f"Unknown MarketData '{key}'. "
             f"Available: {', '.join(cls._member_names_)}"
         )
+
+
+_BAR_TIMEFRAMES: dict[MarketData, TimeFrame] = {
+    MarketData.BAR_1M: TimeFrame.M1,
+    MarketData.BAR_5M: TimeFrame.M5,
+    MarketData.BAR_10M: TimeFrame.M10,
+    MarketData.BAR_15M: TimeFrame.M15,
+    MarketData.BAR_1H: TimeFrame.H1,
+    MarketData.BAR_4H: TimeFrame.H4,
+    MarketData.BAR_DAY: TimeFrame.DAY,
+    MarketData.BAR_WEEK: TimeFrame.WEEK,
+    MarketData.BAR_MONTH: TimeFrame.MONTH,
+}

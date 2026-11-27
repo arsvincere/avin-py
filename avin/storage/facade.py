@@ -11,20 +11,13 @@ from pathlib import Path
 
 from avin.storage.instrument import InstrumentStorage
 from avin.storage.market_data import MarketDataStorage
-from avin.workspace import Workspace
 
 
 class Storage:
     @classmethod
-    def instrument(cls, root: Path | None = None) -> InstrumentStorage:
-        if root is None:
-            root = Workspace.get().dirs.instruments
-
+    def instrument(cls, root: Path) -> InstrumentStorage:
         return InstrumentStorage(root)
 
     @classmethod
-    def market_data(cls, root: Path | None = None) -> MarketDataStorage:
-        if root is None:
-            root = Workspace.get().dirs.market_data
-
+    def market_data(cls, root: Path) -> MarketDataStorage:
         return MarketDataStorage(root)

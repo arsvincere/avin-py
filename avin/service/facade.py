@@ -12,6 +12,7 @@ from avin.service.instrument.service import InstrumentService
 from avin.storage.facade import Storage
 from avin.storage.instrument import InstrumentStorage
 from avin.storage.market_data import MarketDataStorage
+from avin.workspace.workspace import Workspace
 
 
 class Service:
@@ -20,7 +21,7 @@ class Service:
         cls, storage: InstrumentStorage | None = None
     ) -> InstrumentService:
         if storage is None:
-            storage = Storage.instrument()
+            storage = Storage.instrument(Workspace.get().dirs.instruments)
 
         return InstrumentService(storage)
 
@@ -31,7 +32,7 @@ class Service:
         instrument_service: InstrumentService | None = None,
     ) -> DataService:
         if storage is None:
-            storage = Storage.market_data()
+            storage = Storage.market_data(Workspace.get().dirs.market_data)
         if instrument_service is None:
             instrument_service = cls.instrument()
 

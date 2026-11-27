@@ -175,6 +175,89 @@ class DataDownloadResult:
 
 
 @dataclass(frozen=True, slots=True)
+class DataPruneResult:
+    removed: tuple[tuple[MarketDataKey, int], ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.removed, tuple):
+            raise TypeError(
+                f"Expected tuple for 'removed', "
+                f"got {type(self.removed).__name__}"
+            )
+
+        for key, size in self.removed:
+            if not isinstance(key, MarketDataKey):
+                raise TypeError(
+                    f"Expected MarketDataKey, got {type(key).__name__}"
+                )
+            if not key.is_file:
+                raise ValueError(f"Expected file MarketDataKey, got '{key}'")
+
+            if isinstance(size, bool) or not isinstance(size, int):
+                raise TypeError(
+                    f"Expected int for 'size', got {type(size).__name__}"
+                )
+            if size < 0:
+                raise ValueError(f"'size' must be >= 0, got {size}")
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.removed
+
+    @property
+    def total_files(self) -> int:
+        return len(self.removed)
+
+    @property
+    def total_size(self) -> int:
+        return sum(size for _, size in self.removed)
+
+    def report(self) -> str:
+        if self.is_empty:
+            return "Nothing to prune."
+
+        grouped: dict[
+            tuple[DataProvider, InstrumentId, MarketData],
+            list[tuple[Year, int]],
+        ] = {}
+        for key, size in self.removed:
+            assert key.iid is not None
+            assert key.md is not None
+            assert key.year is not None
+            group_key = (key.provider, key.iid, key.md)
+            grouped.setdefault(group_key, []).append((key.year, size))
+
+        headers = ("Provider", "Instrument", "Data", "Years", "Size")
+        aligns: tuple[Align, ...] = ("left", "left", "left", "left", "right")
+        rows: list[tuple[str, str, str, str, str]] = []
+        for (provider, iid, md), entries in grouped.items():
+            years = [y.value for y, _ in entries]
+            group_size = sum(s for _, s in entries)
+            rows.append(
+                (
+                    str(provider),
+                    str(iid),
+                    str(md),
+                    format_years(years),
+                    format_size(group_size),
+                )
+            )
+
+        summary = (
+            "Total removed:",
+            f"{format_int(self.total_files)} files "
+            f"({format_size(self.total_size)})",
+        )
+
+        return format_table(
+            headers,
+            rows,
+            alignments=aligns,
+            summary=summary,
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class DataDeleteResult:
     key: MarketDataKey
     deleted: bool
