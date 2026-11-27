@@ -11,8 +11,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time import Time
 from avin.domain.timeframe import TimeFrame
@@ -21,7 +21,7 @@ from avin.domain.year import Year
 
 @dataclass(frozen=True, slots=True)
 class DataProviderSet:
-    provider: DataProvider
+    provider: Provider
     instruments: list[InstrumentId]
 
     bar_history_years: int
@@ -35,7 +35,7 @@ class DataProviderSet:
     value_footprints: list[int]
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, DataProvider):
+        if not isinstance(self.provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(self.provider).__name__}"
             )
@@ -79,11 +79,11 @@ class DataToml:
         return list(self._sets)
 
     @property
-    def providers(self) -> list[DataProvider]:
+    def providers(self) -> list[Provider]:
         return [s.provider for s in self._sets]
 
-    def get_set(self, provider: DataProvider) -> DataProviderSet | None:
-        if not isinstance(provider, DataProvider):
+    def get_set(self, provider: Provider) -> DataProviderSet | None:
+        if not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
@@ -96,12 +96,12 @@ class DataToml:
 
     def is_allowed(
         self,
-        provider: DataProvider,
+        provider: Provider,
         iid: InstrumentId,
         md: MarketData,
         year: Year,
     ) -> bool:
-        if not isinstance(provider, DataProvider):
+        if not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
@@ -154,7 +154,7 @@ class DataToml:
         key: str,
         section: dict[str, object],
     ) -> DataProviderSet:
-        provider = DataProvider.from_key(key)
+        provider = Provider.from_key(key)
         instruments = _parse_instruments(key, section)
         bar_history_years = _parse_bar_history_years(key, section)
         bar_timeframes = _parse_bar_timeframes(key, section)

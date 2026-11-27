@@ -10,7 +10,7 @@ from __future__ import annotations
 import enum
 
 
-class DataProvider(enum.Enum):
+class Provider(enum.Enum):
     BYBIT = "Bybit"
     TBANK = "T-Bank"
     MOEXALGO = "MOEXALGO"
@@ -22,7 +22,7 @@ class DataProvider(enum.Enum):
         return self.name.lower()
 
     @classmethod
-    def from_key(cls, key: str) -> DataProvider:
+    def from_key(cls, key: str) -> Provider:
         if not isinstance(key, str):
             raise TypeError(f"Expected str, got {type(key).__name__}")
 

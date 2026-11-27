@@ -12,7 +12,7 @@ from unittest.mock import MagicMock
 import pytest
 from avin.data.bybit import bar as bar_mod
 from avin.data.bybit.bar import BybitBar
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.price import Price
@@ -24,7 +24,7 @@ from avin.domain.timeframe import TimeFrame
 
 def _instrument(iid: str = "BYBIT.PERPETUAL.BTCUSDT") -> InstrumentInfo:
     return InstrumentInfo(
-        provider=DataProvider.BYBIT,
+        provider=Provider.BYBIT,
         iid=InstrumentId.parse(iid),
         name="BTCUSDT",
         currency="USDT",

@@ -12,8 +12,8 @@ from typing import Protocol, Self, cast
 
 import click
 
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -82,7 +82,7 @@ class YearType(click.ParamType):
             self.fail(str(exc), param, ctx)
 
 
-PROVIDER = EnumKeyChoice(DataProvider)
+PROVIDER = EnumKeyChoice(Provider)
 EXCHANGE = EnumKeyChoice(Exchange)
 CATEGORY = EnumKeyChoice(Category)
 MARKET_DATA = EnumKeyChoice(MarketData)

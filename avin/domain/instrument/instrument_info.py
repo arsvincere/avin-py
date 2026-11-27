@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from typing import Any
 
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -22,7 +22,7 @@ from avin.domain.quantity import Quantity
 
 @dataclass(frozen=True, slots=True)
 class InstrumentInfo:
-    provider: DataProvider
+    provider: Provider
     iid: InstrumentId
     name: str
     currency: str
@@ -31,7 +31,7 @@ class InstrumentInfo:
     raw_info: dict[str, Any] = field(compare=False)
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, DataProvider):
+        if not isinstance(self.provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(self.provider).__name__}"
             )
@@ -122,7 +122,7 @@ class InstrumentInfo:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> InstrumentInfo:
         return cls(
-            provider=DataProvider.from_key(data["provider"]),
+            provider=Provider.from_key(data["provider"]),
             iid=InstrumentId.parse(data["iid"]),
             name=data["name"],
             currency=data["currency"],

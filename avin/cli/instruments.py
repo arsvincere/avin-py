@@ -12,7 +12,7 @@ import sys
 import click
 
 from avin.cli.types import CATEGORY, EXCHANGE, PROVIDER
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.service.facade import Service
@@ -32,7 +32,7 @@ def instruments() -> None:
     default=None,
     help="Data provider name (defaults to all providers in data.toml).",
 )
-def cache(provider: DataProvider | None) -> None:
+def cache(provider: Provider | None) -> None:
     """Download and cache instruments from data providers."""
 
     providers = (
@@ -97,7 +97,7 @@ def info() -> None:
     help="Max instruments to show (0 for all).",
 )
 def list_(
-    provider: DataProvider,
+    provider: Provider,
     exchange: Exchange | None,
     category: Category | None,
     limit: int,
@@ -148,7 +148,7 @@ def list_(
 )
 def search(
     query: str,
-    provider: DataProvider | None,
+    provider: Provider | None,
     exchange: Exchange | None,
     category: Category | None,
     limit: int,
@@ -201,10 +201,10 @@ def prune() -> None:
     is_flag=True,
     help="Confirm deletion without prompt.",
 )
-def delete(provider: DataProvider | None, yes: bool) -> None:
+def delete(provider: Provider | None, yes: bool) -> None:
     """Delete cached instruments."""
 
-    providers = [provider] if provider is not None else list(DataProvider)
+    providers = [provider] if provider is not None else list(Provider)
     target = str(provider) if provider is not None else "ALL providers"
 
     if not yes:

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_info import InstrumentInfo
@@ -18,12 +18,12 @@ from avin.domain.instrument.instrument_info import InstrumentInfo
 class InstrumentPack:
     def __init__(
         self,
-        provider: DataProvider,
+        provider: Provider,
         exchange: Exchange,
         category: Category,
         instruments: Iterable[InstrumentInfo],
     ) -> None:
-        if not isinstance(provider, DataProvider):
+        if not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
@@ -67,7 +67,7 @@ class InstrumentPack:
         return f"InstrumentPack[{p}-{e}-{c}, len={n}]"
 
     @property
-    def provider(self) -> DataProvider:
+    def provider(self) -> Provider:
         return self._provider
 
     @property

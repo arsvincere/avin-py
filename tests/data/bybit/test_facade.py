@@ -14,9 +14,9 @@ import pytest
 from avin.data.bybit import facade as facade_mod
 from avin.data.bybit.facade import BybitProvider
 from avin.domain.data.bar_pack import BarPack
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -29,7 +29,7 @@ from avin.domain.timeframe import TimeFrame
 
 
 def _instrument(
-    provider: DataProvider = DataProvider.BYBIT,
+    provider: Provider = Provider.BYBIT,
     iid: str = "BYBIT.PERPETUAL.BTCUSDT",
     raw_info: dict[str, Any] | None = None,
 ) -> InstrumentInfo:
@@ -47,7 +47,7 @@ def _instrument(
 def _pack(category: Category) -> InstrumentPack:
     iid = f"BYBIT.{category.key().upper()}.BTCUSDT"
     return InstrumentPack(
-        provider=DataProvider.BYBIT,
+        provider=Provider.BYBIT,
         exchange=Exchange.BYBIT,
         category=category,
         instruments=[_instrument(iid=iid)],
@@ -113,9 +113,7 @@ def test_first_available_time_crypto() -> None:
         ),
         (
             (
-                _instrument(
-                    provider=DataProvider.TBANK, iid="MOEX.SHARE.SBER"
-                ),
+                _instrument(provider=Provider.TBANK, iid="MOEX.SHARE.SBER"),
                 MarketData.BAR_1M,
             ),
             ValueError,
@@ -215,7 +213,7 @@ def test_fetch_bars_success(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_fetch_bars_wrong_provider() -> None:
-    inst = _instrument(provider=DataProvider.TBANK)
+    inst = _instrument(provider=Provider.TBANK)
     tr = TimeRange(
         begin=Time.from_str("2026-01-10 00:00"),
         end=Time.from_str("2026-01-10 01:00"),

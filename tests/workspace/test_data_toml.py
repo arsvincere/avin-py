@@ -11,7 +11,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.timeframe import TimeFrame
 from avin.workspace.data_toml import DataProviderSet, DataToml
@@ -47,7 +47,7 @@ _FULL_DATA_TOML = """
 class TestDataProviderSet:
     def test_valid_creation(self) -> None:
         dps = DataProviderSet(
-            provider=DataProvider.BYBIT,
+            provider=Provider.BYBIT,
             instruments=[InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")],
             bar_history_years=2,
             bar_timeframes=[TimeFrame.M1, TimeFrame.H1],
@@ -57,7 +57,7 @@ class TestDataProviderSet:
             volume_footprints=[1000],
             value_footprints=[100_000],
         )
-        assert dps.provider is DataProvider.BYBIT
+        assert dps.provider is Provider.BYBIT
         assert dps.bar_history_years == 2
         assert dps.tick_footprints == [100, 500]
 
@@ -129,7 +129,7 @@ class TestDataProviderSet:
         match_msg: str,
     ) -> None:
         base_kwargs: dict[str, object] = {
-            "provider": DataProvider.BYBIT,
+            "provider": Provider.BYBIT,
             "instruments": [],
             "bar_history_years": 0,
             "bar_timeframes": [],
@@ -156,11 +156,11 @@ class TestDataToml:
 
         assert manifest.path == toml_file.resolve()
         assert str(manifest) == str(toml_file.resolve())
-        assert manifest.providers == [DataProvider.BYBIT, DataProvider.TBANK]
+        assert manifest.providers == [Provider.BYBIT, Provider.TBANK]
         assert len(manifest.sets) == 2
 
         # Полная секция [bybit]
-        bybit = manifest.get_set(DataProvider.BYBIT)
+        bybit = manifest.get_set(Provider.BYBIT)
         assert bybit is not None
         assert bybit.instruments == [
             InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT"),
@@ -181,7 +181,7 @@ class TestDataToml:
 
         # Минимальная секция [tbank]
         # (без bars/ticks/footprints -> безопасные дефолты)
-        tbank = manifest.get_set(DataProvider.TBANK)
+        tbank = manifest.get_set(Provider.TBANK)
         assert tbank is not None
         assert tbank.instruments == [
             InstrumentId.parse("MOEX.SHARE.SBER"),
@@ -196,7 +196,7 @@ class TestDataToml:
         assert tbank.value_footprints == []
 
         # Отсутствующий провайдер
-        assert manifest.get_set(DataProvider.MOEXALGO) is None
+        assert manifest.get_set(Provider.MOEXALGO) is None
 
     def test_sets_returns_defensive_copy(self, tmp_path: Path) -> None:
         toml_file = tmp_path / "data.toml"

@@ -11,7 +11,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.workspace.workspace import Workspace  # поправь путь импорта
 
 _AVIN_TOML = """
@@ -81,8 +81,8 @@ class TestWorkspace:
         assert ws1 is ws2
         assert str(ws1) == f"Workspace({tmp_path.resolve()})"
         assert ws1.dirs.root == tmp_path.resolve()
-        assert ws1.cfg.data_provider == DataProvider.TBANK
-        assert ws1.data.providers == [DataProvider.TBANK]
+        assert ws1.cfg.data_provider == Provider.TBANK
+        assert ws1.data.providers == [Provider.TBANK]
         assert ws1.secret.tbank_token == "test_token"
 
     def test_load_from_env_var_directory_path(

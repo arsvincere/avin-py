@@ -12,8 +12,8 @@ from pathlib import Path
 import avin.service.instrument.service as service_mod
 import pytest
 from avin.data.bybit.facade import BybitProvider
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -31,7 +31,7 @@ def _clear_cache(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _instrument(
-    provider: DataProvider = DataProvider.BYBIT,
+    provider: Provider = Provider.BYBIT,
     iid: str = "BYBIT.PERPETUAL.BTCUSDT",
     name: str = "BTCUSDT",
 ) -> InstrumentInfo:
@@ -47,7 +47,7 @@ def _instrument(
 
 
 def _pack(
-    provider: DataProvider = DataProvider.BYBIT,
+    provider: Provider = Provider.BYBIT,
     exchange: Exchange = Exchange.BYBIT,
     category: Category = Category.PERPETUAL,
     items: list[InstrumentInfo] | None = None,
@@ -82,15 +82,15 @@ def test_cache_bybit_saves_and_populates_memory_cache(
 
     storage = InstrumentStorage(tmp_path)
     service = InstrumentService(storage)
-    res = service.cache(DataProvider.BYBIT)
+    res = service.cache(Provider.BYBIT)
 
-    assert res.provider is DataProvider.BYBIT
+    assert res.provider is Provider.BYBIT
     assert res.total == 3
     assert storage.is_exist(
-        InstrumentKey(DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+        InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
     )
     assert storage.is_exist(
-        InstrumentKey(DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
+        InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
     )
 
     monkeypatch.setattr(
@@ -99,16 +99,14 @@ def test_cache_bybit_saves_and_populates_memory_cache(
         lambda key: (_ for _ in ()).throw(AssertionError("Disk hit")),
     )
     info = service.get_instrument(
-        DataProvider.BYBIT, InstrumentId.parse("BYBIT.PERPETUAL.ETHUSDT")
+        Provider.BYBIT, InstrumentId.parse("BYBIT.PERPETUAL.ETHUSDT")
     )
     assert info.name == "Ethereum Perp"
 
 
-@pytest.mark.parametrize(
-    "provider", [DataProvider.TBANK, DataProvider.MOEXALGO]
-)
+@pytest.mark.parametrize("provider", [Provider.TBANK, Provider.MOEXALGO])
 def test_cache_unimplemented_providers_raise(
-    tmp_path: Path, provider: DataProvider
+    tmp_path: Path, provider: Provider
 ) -> None:
     service = InstrumentService(InstrumentStorage(tmp_path))
 
@@ -130,22 +128,20 @@ def test_delete_existing_and_missing_evicts_memory_cache(
     tmp_path: Path,
 ) -> None:
     storage = InstrumentStorage(tmp_path)
-    key = InstrumentKey(
-        DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
-    )
+    key = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
     btc = _instrument()
     storage.save(key, [btc])
 
     service = InstrumentService(storage)
-    assert service.get_instrument(DataProvider.BYBIT, btc.iid) == btc
+    assert service.get_instrument(Provider.BYBIT, btc.iid) == btc
     assert key in service_mod._cache
 
-    res = service.delete(DataProvider.BYBIT)
+    res = service.delete(Provider.BYBIT)
     assert res.deleted is True
     assert not storage.is_exist(key)
     assert key not in service_mod._cache
 
-    res_again = service.delete(DataProvider.BYBIT)
+    res_again = service.delete(Provider.BYBIT)
     assert res_again.deleted is False
 
 
@@ -159,26 +155,24 @@ def test_delete_invalid_type(tmp_path: Path) -> None:
 def test_prune_removes_disallowed_and_evicts_cache(tmp_path: Path) -> None:
     storage = InstrumentStorage(tmp_path)
     bybit_key = InstrumentKey(
-        DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
+        Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     )
-    tbank_key = InstrumentKey(
-        DataProvider.TBANK, Exchange.MOEX, Category.SHARE
-    )
-    sber = _instrument(DataProvider.TBANK, "MOEX.SHARE.SBER", "Sberbank")
+    tbank_key = InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
+    sber = _instrument(Provider.TBANK, "MOEX.SHARE.SBER", "Sberbank")
     storage.save(bybit_key, [_instrument()])
     storage.save(tbank_key, [sber])
 
     service = InstrumentService(storage)
-    service.get_instrument(DataProvider.TBANK, sber.iid)
+    service.get_instrument(Provider.TBANK, sber.iid)
     assert tbank_key in service_mod._cache
 
-    res = service.prune([DataProvider.BYBIT])
-    assert res.removed == (DataProvider.TBANK,)
+    res = service.prune([Provider.BYBIT])
+    assert res.removed == (Provider.TBANK,)
     assert storage.is_exist(bybit_key)
     assert not storage.is_exist(tbank_key)
     assert tbank_key not in service_mod._cache
 
-    res_noop = service.prune([DataProvider.BYBIT])
+    res_noop = service.prune([Provider.BYBIT])
     assert res_noop.is_empty
 
 
@@ -198,14 +192,14 @@ def test_info_empty_and_populated(tmp_path: Path) -> None:
 
     assert service.info().is_empty
 
-    k1 = InstrumentKey(DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
-    k2 = InstrumentKey(DataProvider.TBANK, Exchange.MOEX, Category.SHARE)
+    k1 = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    k2 = InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     storage.save(k1, [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")])
     storage.save(
         k2,
         [
-            _instrument(DataProvider.TBANK, "MOEX.SHARE.SBER", "Sber"),
-            _instrument(DataProvider.TBANK, "MOEX.SHARE.GAZP", "Gazprom"),
+            _instrument(Provider.TBANK, "MOEX.SHARE.SBER", "Sber"),
+            _instrument(Provider.TBANK, "MOEX.SHARE.GAZP", "Gazprom"),
         ],
     )
 
@@ -220,24 +214,22 @@ def test_info_empty_and_populated(tmp_path: Path) -> None:
 
 def test_get_instrument_success_and_errors(tmp_path: Path) -> None:
     storage = InstrumentStorage(tmp_path)
-    key = InstrumentKey(
-        DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
-    )
+    key = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
     btc = _instrument()
     storage.save(key, [btc])
 
     service = InstrumentService(storage)
-    assert service.get_instrument(DataProvider.BYBIT, btc.iid) == btc
+    assert service.get_instrument(Provider.BYBIT, btc.iid) == btc
 
     with pytest.raises(LookupError, match="not found"):
         service.get_instrument(
-            DataProvider.BYBIT,
+            Provider.BYBIT,
             InstrumentId.parse("BYBIT.PERPETUAL.UNKNOWN"),
         )
 
     with pytest.raises(FileNotFoundError):
         service.get_instrument(
-            DataProvider.BYBIT,
+            Provider.BYBIT,
             InstrumentId.parse("BYBIT.CRYPTO.BTCUSDT"),
         )
 
@@ -250,7 +242,7 @@ def test_get_instrument_success_and_errors(tmp_path: Path) -> None:
             "Expected DataProvider",
         ),
         (
-            (DataProvider.BYBIT, "BYBIT.CRYPTO.BTCUSDT"),
+            (Provider.BYBIT, "BYBIT.CRYPTO.BTCUSDT"),
             "Expected InstrumentId",
         ),
     ],
@@ -270,10 +262,10 @@ def test_get_instrument_invalid_types(
 def test_get_list_filters_and_missing_raises(tmp_path: Path) -> None:
     storage = InstrumentStorage(tmp_path)
     crypto_key = InstrumentKey(
-        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
     )
     perp_key = InstrumentKey(
-        DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
+        Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     )
     btc_spot = _instrument(iid="BYBIT.CRYPTO.BTCUSDT")
     btc_perp = _instrument(iid="BYBIT.PERPETUAL.BTCUSDT")
@@ -281,18 +273,18 @@ def test_get_list_filters_and_missing_raises(tmp_path: Path) -> None:
     storage.save(perp_key, [btc_perp])
 
     service = InstrumentService(storage)
-    assert service.get_list(DataProvider.BYBIT) == [btc_spot, btc_perp]
+    assert service.get_list(Provider.BYBIT) == [btc_spot, btc_perp]
     assert service.get_list(
-        DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
+        Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     ) == [btc_perp]
 
     with pytest.raises(
         FileNotFoundError, match="No cached instruments found"
     ):
-        service.get_list(DataProvider.TBANK)
+        service.get_list(Provider.TBANK)
 
     with pytest.raises(FileNotFoundError):
-        service.get_list(DataProvider.BYBIT, Exchange.BYBIT, Category.FUTURE)
+        service.get_list(Provider.BYBIT, Exchange.BYBIT, Category.FUTURE)
 
 
 # ── search ─────────────────────────────────────────────────────────────────
@@ -300,19 +292,13 @@ def test_get_list_filters_and_missing_raises(tmp_path: Path) -> None:
 
 def test_search_ranking_and_filters(tmp_path: Path) -> None:
     storage = InstrumentStorage(tmp_path)
-    tbank_key = InstrumentKey(
-        DataProvider.TBANK, Exchange.MOEX, Category.SHARE
-    )
-    bybit_key = InstrumentKey(
-        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
-    )
+    tbank_key = InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
+    bybit_key = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
     name_match = _instrument(
-        DataProvider.TBANK, "MOEX.SHARE.SBER", "Wrapped BTC ETF"
+        Provider.TBANK, "MOEX.SHARE.SBER", "Wrapped BTC ETF"
     )
-    id_match = _instrument(
-        DataProvider.BYBIT, "BYBIT.CRYPTO.BTCUSDT", "Bitcoin"
-    )
-    other = _instrument(DataProvider.TBANK, "MOEX.SHARE.GAZP", "Gazprom")
+    id_match = _instrument(Provider.BYBIT, "BYBIT.CRYPTO.BTCUSDT", "Bitcoin")
+    other = _instrument(Provider.TBANK, "MOEX.SHARE.GAZP", "Gazprom")
 
     storage.save(tbank_key, [name_match, other])
     storage.save(bybit_key, [id_match])
@@ -321,7 +307,7 @@ def test_search_ranking_and_filters(tmp_path: Path) -> None:
 
     assert service.search("  BTC ") == [id_match, name_match]
     assert service.search(
-        "", provider=DataProvider.TBANK, category=Category.SHARE
+        "", provider=Provider.TBANK, category=Category.SHARE
     ) == [name_match, other]
     assert service.search("nonexistent") == []
 

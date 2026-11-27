@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time import Time
@@ -18,7 +18,7 @@ from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
 from avin.service.data.converter import Converter
 from avin.service.instrument.service import InstrumentService
-from avin.service.provider import Provider
+from avin.service.provider import DataProvider
 from avin.storage.market_data_key import MarketDataKey
 from avin.workspace.data_toml import DataProviderSet, DataToml
 
@@ -76,7 +76,7 @@ class ManifestTargets:
         self, manifest: DataToml, prefix: MarketDataKey | None
     ) -> None:
         for pset in _filter_sets(manifest, prefix):
-            available = Provider.available_market_data(pset.provider)
+            available = DataProvider.available_market_data(pset.provider)
 
             if (
                 pset.tick_history_years > 0
@@ -102,7 +102,7 @@ class ManifestTargets:
         result: list[NativeTarget] = []
 
         for pset in _filter_sets(manifest, prefix):
-            available = Provider.available_market_data(pset.provider)
+            available = DataProvider.available_market_data(pset.provider)
             native_bars, _ = _split_bars(pset, available)
             items = _native_items(pset, native_bars, prefix)
 
@@ -112,7 +112,7 @@ class ManifestTargets:
                 )
                 for md, history_years in items:
                     end = md.to_tf().begin_frame(now) if md.is_bar else now
-                    first_t = Provider.first_available_time(
+                    first_t = DataProvider.first_available_time(
                         pset.provider, info, md
                     )
                     if first_t >= end:
@@ -138,7 +138,7 @@ class ManifestTargets:
             if pset.bar_history_years == 0:
                 continue
 
-            available = Provider.available_market_data(pset.provider)
+            available = DataProvider.available_market_data(pset.provider)
             native_bars, derived_bars = _split_bars(pset, available)
             sources = _resolve_sources(
                 pset.provider, native_bars, derived_bars
@@ -155,7 +155,7 @@ class ManifestTargets:
                 )
                 for target_md, source_md in items:
                     end = target_md.to_tf().begin_frame(now)
-                    first_t = Provider.first_available_time(
+                    first_t = DataProvider.first_available_time(
                         pset.provider, info, source_md
                     )
                     if first_t >= end:
@@ -233,7 +233,7 @@ def _split_bars(
 
 
 def _resolve_sources(
-    provider: DataProvider,
+    provider: Provider,
     native_bars: list[MarketData],
     derived_bars: list[MarketData],
 ) -> dict[MarketData, MarketData]:

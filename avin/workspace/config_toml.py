@@ -10,7 +10,7 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 
 _LOG_LEVELS = ("off", "critical", "error", "warning", "info", "debug")
 
@@ -39,7 +39,7 @@ class ConfigToml:
         return self._path
 
     @property
-    def data_provider(self) -> DataProvider:
+    def data_provider(self) -> Provider:
         return self._data_provider
 
     @property
@@ -70,7 +70,7 @@ class ConfigToml:
             )
 
         raw_data_provider = _read_str(section, "default.data_provider")
-        self._data_provider = DataProvider.from_key(raw_data_provider)
+        self._data_provider = Provider.from_key(raw_data_provider)
 
         self._watchlist = _read_str(section, "default.watchlist")
         self._bars_count = _read_int(section, "default.bars_count", min_val=1)

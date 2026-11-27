@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -20,7 +20,7 @@ from avin.service.instrument.result import (
     InstrumentInfoResult,
     InstrumentPruneResult,
 )
-from avin.service.provider import Provider
+from avin.service.provider import DataProvider
 from avin.storage.instrument import InstrumentStorage
 from avin.storage.instrument_key import InstrumentKey
 
@@ -37,9 +37,9 @@ class InstrumentService:
         self._storage = storage
 
     def get_instrument(
-        self, provider: DataProvider, iid: InstrumentId
+        self, provider: Provider, iid: InstrumentId
     ) -> InstrumentInfo:
-        if not isinstance(provider, DataProvider):
+        if not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
@@ -58,7 +58,7 @@ class InstrumentService:
 
     def get_list(
         self,
-        provider: DataProvider,
+        provider: Provider,
         exchange: Exchange | None = None,
         category: Category | None = None,
     ) -> list[InstrumentInfo]:
@@ -80,13 +80,13 @@ class InstrumentService:
     def search(
         self,
         query: str = "",
-        provider: DataProvider | None = None,
+        provider: Provider | None = None,
         exchange: Exchange | None = None,
         category: Category | None = None,
     ) -> list[InstrumentInfo]:
         if not isinstance(query, str):
             raise TypeError(f"Expected str, got {type(query).__name__}")
-        if provider is not None and not isinstance(provider, DataProvider):
+        if provider is not None and not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
@@ -127,13 +127,13 @@ class InstrumentService:
 
         return [*by_id, *by_name]
 
-    def cache(self, provider: DataProvider) -> InstrumentCacheResult:
-        if not isinstance(provider, DataProvider):
+    def cache(self, provider: Provider) -> InstrumentCacheResult:
+        if not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
 
-        packs = Provider.fetch_instruments(provider)
+        packs = DataProvider.fetch_instruments(provider)
         _evict_provider(provider)
 
         for pack in packs:
@@ -152,18 +152,18 @@ class InstrumentService:
         return InstrumentInfoResult(items)
 
     def prune(
-        self, allowed_providers: Iterable[DataProvider]
+        self, allowed_providers: Iterable[Provider]
     ) -> InstrumentPruneResult:
-        allowed: set[DataProvider] = set()
+        allowed: set[Provider] = set()
         for provider in allowed_providers:
-            if not isinstance(provider, DataProvider):
+            if not isinstance(provider, Provider):
                 raise TypeError(
                     f"Expected DataProvider, got {type(provider).__name__}"
                 )
             allowed.add(provider)
 
         cached = {key.provider for key in self._storage.keys()}
-        remove = [p for p in DataProvider if p in cached and p not in allowed]
+        remove = [p for p in Provider if p in cached and p not in allowed]
 
         for provider in remove:
             self._storage.delete(InstrumentKey(provider))
@@ -171,8 +171,8 @@ class InstrumentService:
 
         return InstrumentPruneResult(tuple(remove))
 
-    def delete(self, provider: DataProvider) -> InstrumentDeleteResult:
-        if not isinstance(provider, DataProvider):
+    def delete(self, provider: Provider) -> InstrumentDeleteResult:
+        if not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
@@ -198,7 +198,7 @@ def _get_bucket(
     return bucket
 
 
-def _evict_provider(provider: DataProvider) -> None:
+def _evict_provider(provider: Provider) -> None:
     stale = [key for key in _cache if key.provider is provider]
     for key in stale:
         del _cache[key]

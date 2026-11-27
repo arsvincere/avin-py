@@ -10,8 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.year import Year
 from avin.storage.market_data_key import MarketDataKey
@@ -23,23 +23,23 @@ _IID = InstrumentId.parse("MOEX.SHARE.SBER")
     ("key", "expected_path", "is_file"),
     [
         (
-            MarketDataKey(DataProvider.TBANK),
+            MarketDataKey(Provider.TBANK),
             Path("tbank"),
             False,
         ),
         (
-            MarketDataKey(DataProvider.TBANK, _IID),
+            MarketDataKey(Provider.TBANK, _IID),
             Path("tbank/moex/share/sber"),
             False,
         ),
         (
-            MarketDataKey(DataProvider.TBANK, _IID, MarketData.BAR_1M),
+            MarketDataKey(Provider.TBANK, _IID, MarketData.BAR_1M),
             Path("tbank/moex/share/sber/bar_1m"),
             False,
         ),
         (
             MarketDataKey(
-                DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
+                Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
             ),
             Path("tbank/moex/share/sber/bar_1m/2025.parquet"),
             True,
@@ -60,14 +60,14 @@ def test_market_data_key_path_and_flags(
     [
         (
             {
-                "provider": DataProvider.TBANK,
+                "provider": Provider.TBANK,
                 "md": MarketData.BAR_1M,
             },
             "without 'iid'",
         ),
         (
             {
-                "provider": DataProvider.TBANK,
+                "provider": Provider.TBANK,
                 "iid": _IID,
                 "year": Year(2025),
             },
@@ -87,12 +87,12 @@ def test_market_data_key_invalid_hierarchy(
     [
         ({"provider": "tbank"}, "Expected DataProvider"),
         (
-            {"provider": DataProvider.TBANK, "iid": "MOEX.SHARE.SBER"},
+            {"provider": Provider.TBANK, "iid": "MOEX.SHARE.SBER"},
             "Expected InstrumentId",
         ),
         (
             {
-                "provider": DataProvider.TBANK,
+                "provider": Provider.TBANK,
                 "iid": _IID,
                 "md": "bar_1m",
             },
@@ -100,7 +100,7 @@ def test_market_data_key_invalid_hierarchy(
         ),
         (
             {
-                "provider": DataProvider.TBANK,
+                "provider": Provider.TBANK,
                 "iid": _IID,
                 "md": MarketData.BAR_1M,
                 "year": 2025,

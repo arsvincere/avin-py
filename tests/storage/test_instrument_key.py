@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.storage.instrument_key import InstrumentKey
@@ -20,21 +20,19 @@ from avin.storage.instrument_key import InstrumentKey
     ("key", "expected_path", "is_file", "is_dir"),
     [
         (
-            InstrumentKey(DataProvider.BYBIT),
+            InstrumentKey(Provider.BYBIT),
             Path("bybit"),
             False,
             True,
         ),
         (
-            InstrumentKey(DataProvider.BYBIT, Exchange.BYBIT),
+            InstrumentKey(Provider.BYBIT, Exchange.BYBIT),
             Path("bybit/bybit"),
             False,
             True,
         ),
         (
-            InstrumentKey(
-                DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
-            ),
+            InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL),
             Path("bybit/bybit/perpetual.json"),
             True,
             False,
@@ -52,7 +50,7 @@ def test_instrument_key_path_and_flags(
 
 def test_instrument_key_category_without_exchange() -> None:
     with pytest.raises(ValueError, match="without 'exchange'"):
-        InstrumentKey(DataProvider.BYBIT, category=Category.CRYPTO)
+        InstrumentKey(Provider.BYBIT, category=Category.CRYPTO)
 
 
 @pytest.mark.parametrize(
@@ -60,12 +58,12 @@ def test_instrument_key_category_without_exchange() -> None:
     [
         ({"provider": "bybit"}, "Expected DataProvider"),
         (
-            {"provider": DataProvider.BYBIT, "exchange": "bybit"},
+            {"provider": Provider.BYBIT, "exchange": "bybit"},
             "Expected Exchange",
         ),
         (
             {
-                "provider": DataProvider.BYBIT,
+                "provider": Provider.BYBIT,
                 "exchange": Exchange.BYBIT,
                 "category": "crypto",
             },
@@ -85,13 +83,11 @@ def test_instrument_key_invalid_types(
     [
         (
             Path("bybit/bybit/perpetual.json"),
-            InstrumentKey(
-                DataProvider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
-            ),
+            InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL),
         ),
         (
             Path("tbank/moex/share.json"),
-            InstrumentKey(DataProvider.TBANK, Exchange.MOEX, Category.SHARE),
+            InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE),
         ),
     ],
 )

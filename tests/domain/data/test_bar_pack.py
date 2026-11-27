@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 from avin.domain.chart.bar import Bar
 from avin.domain.data.bar_pack import BarPack
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.price import Price
@@ -23,7 +23,7 @@ from avin.domain.year import Year
 
 def _make_instrument() -> InstrumentInfo:
     return InstrumentInfo(
-        provider=DataProvider.TBANK,
+        provider=Provider.TBANK,
         iid=InstrumentId.parse("MOEX.SHARE.SBER"),
         name="Сбер Банк",
         currency="RUB",

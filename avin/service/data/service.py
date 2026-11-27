@@ -12,8 +12,8 @@ import logging
 import polars as pl
 
 from avin.domain.data.bar_pack import BarPack
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time import Time
@@ -32,7 +32,7 @@ from avin.service.data.result import (
 )
 from avin.service.data.syncer.syncer import DataSyncer
 from avin.service.instrument.service import InstrumentService
-from avin.service.provider import Provider
+from avin.service.provider import DataProvider
 from avin.storage.market_data import MarketDataStorage
 from avin.storage.market_data_key import MarketDataKey
 from avin.workspace.data_toml import DataToml
@@ -59,8 +59,8 @@ class DataService:
         self._storage = storage
         self._instrument_service = instrument_service
 
-    def info(self, provider: DataProvider | None = None) -> DataInfoResult:
-        if provider is not None and not isinstance(provider, DataProvider):
+    def info(self, provider: Provider | None = None) -> DataInfoResult:
+        if provider is not None and not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
@@ -75,12 +75,12 @@ class DataService:
 
     def download(
         self,
-        provider: DataProvider,
+        provider: Provider,
         iid: InstrumentId,
         md: MarketData,
         year: Year | None = None,
     ) -> DataDownloadResult:
-        if not isinstance(provider, DataProvider):
+        if not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
@@ -93,7 +93,7 @@ class DataService:
         if year is not None and not isinstance(year, Year):
             raise TypeError(f"Expected Year, got {type(year).__name__}")
 
-        if md not in Provider.available_market_data(provider):
+        if md not in DataProvider.available_market_data(provider):
             raise ValueError(f"{provider} does not support {md}")
 
         i = self._instrument_service.get_instrument(provider, iid)
@@ -107,13 +107,13 @@ class DataService:
 
     def convert(
         self,
-        provider: DataProvider,
+        provider: Provider,
         iid: InstrumentId,
         source: MarketData,
         target: MarketData,
         year: Year | None = None,
     ) -> DataConvertResult:
-        if not isinstance(provider, DataProvider):
+        if not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
@@ -183,7 +183,7 @@ class DataService:
             iid = md_key.iid
             md = md_key.md
 
-            if md not in Provider.available_market_data(provider):
+            if md not in DataProvider.available_market_data(provider):
                 log.warning(
                     f"Skipped update for {provider} {iid} {md}: "
                     "not supported directly by provider"
@@ -256,7 +256,7 @@ class DataService:
     ) -> DataDownloadResult:
         provider = i.provider
         tf = md.to_tf()
-        begin = Provider.first_available_time(provider, i, md)
+        begin = DataProvider.first_available_time(provider, i, md)
         end = tf.begin_frame(Time.now())
 
         if year is not None:
@@ -275,7 +275,7 @@ class DataService:
                 continue
 
             tr = TimeRange(b, e)
-            pack = Provider.fetch_bars(provider, i, tf, tr)
+            pack = DataProvider.fetch_bars(provider, i, tf, tr)
             if pack.is_empty:
                 log.warning(f"No data for {provider} {i} {tf} {tr}")
                 continue
@@ -356,7 +356,7 @@ class DataService:
                 continue
 
             tr = TimeRange(b, e)
-            pack = Provider.fetch_bars(provider, i, tf, tr)
+            pack = DataProvider.fetch_bars(provider, i, tf, tr)
             if pack.is_empty:
                 log.warning(f"No new data for {provider} {i} {tf} {tr}")
                 continue

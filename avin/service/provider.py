@@ -9,20 +9,20 @@ from __future__ import annotations
 
 from avin.data.bybit.facade import BybitProvider
 from avin.domain.data.bar_pack import BarPack
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
 
 
-class Provider:
+class DataProvider:
     @classmethod
-    def available_market_data(cls, provider: DataProvider) -> set[MarketData]:
+    def available_market_data(cls, provider: Provider) -> set[MarketData]:
         match provider:
-            case DataProvider.BYBIT:
+            case Provider.BYBIT:
                 return BybitProvider.available_market_data()
 
         raise NotImplementedError(
@@ -31,10 +31,10 @@ class Provider:
 
     @classmethod
     def first_available_time(
-        cls, provider: DataProvider, i: InstrumentInfo, md: MarketData
+        cls, provider: Provider, i: InstrumentInfo, md: MarketData
     ) -> Time:
         match provider:
-            case DataProvider.BYBIT:
+            case Provider.BYBIT:
                 return BybitProvider.first_available_time(i, md)
 
         raise NotImplementedError(
@@ -42,11 +42,9 @@ class Provider:
         )
 
     @classmethod
-    def fetch_instruments(
-        cls, provider: DataProvider
-    ) -> list[InstrumentPack]:
+    def fetch_instruments(cls, provider: Provider) -> list[InstrumentPack]:
         match provider:
-            case DataProvider.BYBIT:
+            case Provider.BYBIT:
                 return BybitProvider.fetch_instruments()
 
         raise NotImplementedError(
@@ -56,13 +54,13 @@ class Provider:
     @classmethod
     def fetch_bars(
         cls,
-        provider: DataProvider,
+        provider: Provider,
         i: InstrumentInfo,
         tf: TimeFrame,
         tr: TimeRange,
     ) -> BarPack:
         match provider:
-            case DataProvider.BYBIT:
+            case Provider.BYBIT:
                 return BybitProvider.fetch_bars(i, tf, tr)
 
         raise NotImplementedError(

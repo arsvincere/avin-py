@@ -10,19 +10,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 
 
 @dataclass(frozen=True, slots=True)
 class InstrumentKey:
-    provider: DataProvider
+    provider: Provider
     exchange: Exchange | None = None
     category: Category | None = None
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, DataProvider):
+        if not isinstance(self.provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(self.provider).__name__}"
             )
@@ -81,7 +81,7 @@ class InstrumentKey:
 
         p_key, e_key, c_file = path.parts
         return cls(
-            provider=DataProvider.from_key(p_key),
+            provider=Provider.from_key(p_key),
             exchange=Exchange.from_key(e_key),
             category=Category.from_key(c_file.removesuffix(".json")),
         )

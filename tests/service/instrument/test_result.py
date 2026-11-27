@@ -8,8 +8,8 @@
 from __future__ import annotations
 
 import pytest
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -26,7 +26,7 @@ from avin.storage.instrument_key import InstrumentKey
 
 
 def _instrument(
-    provider: DataProvider = DataProvider.BYBIT,
+    provider: Provider = Provider.BYBIT,
     iid: str = "BYBIT.PERPETUAL.BTCUSDT",
     name: str = "BTCUSDT",
 ) -> InstrumentInfo:
@@ -42,7 +42,7 @@ def _instrument(
 
 
 def _pack(
-    provider: DataProvider = DataProvider.BYBIT,
+    provider: Provider = Provider.BYBIT,
     exchange: Exchange = Exchange.BYBIT,
     category: Category = Category.PERPETUAL,
     iids: tuple[str, ...] = ("BYBIT.PERPETUAL.BTCUSDT",),
@@ -63,7 +63,7 @@ def test_cache_result_valid_and_report() -> None:
         category=Category.PERPETUAL,
         iids=("BYBIT.PERPETUAL.BTCUSDT", "BYBIT.PERPETUAL.ETHUSDT"),
     )
-    res = InstrumentCacheResult(DataProvider.BYBIT, (p1, p2))
+    res = InstrumentCacheResult(Provider.BYBIT, (p1, p2))
 
     assert res.total == 3
     report = res.report()
@@ -78,19 +78,19 @@ def test_cache_result_valid_and_report() -> None:
     ("args", "exc_type", "match"),
     [
         (("bybit", (_pack(),)), TypeError, "Expected DataProvider"),
-        ((DataProvider.BYBIT, [_pack()]), TypeError, "Expected tuple"),
-        ((DataProvider.BYBIT, ()), ValueError, "packs cannot be empty"),
+        ((Provider.BYBIT, [_pack()]), TypeError, "Expected tuple"),
+        ((Provider.BYBIT, ()), ValueError, "packs cannot be empty"),
         (
-            (DataProvider.BYBIT, ("not_a_pack",)),
+            (Provider.BYBIT, ("not_a_pack",)),
             TypeError,
             "Expected InstrumentPack",
         ),
         (
             (
-                DataProvider.BYBIT,
+                Provider.BYBIT,
                 (
                     _pack(
-                        provider=DataProvider.TBANK,
+                        provider=Provider.TBANK,
                         exchange=Exchange.MOEX,
                         category=Category.SHARE,
                         iids=("MOEX.SHARE.SBER",),
@@ -124,8 +124,8 @@ def test_info_result_empty() -> None:
 
 
 def test_info_result_valid_and_report() -> None:
-    k1 = InstrumentKey(DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
-    k2 = InstrumentKey(DataProvider.TBANK, Exchange.MOEX, Category.SHARE)
+    k1 = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    k2 = InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     res = InstrumentInfoResult(((k1, 500, 1024), (k2, 1000, 2048)))
 
     assert not res.is_empty
@@ -145,7 +145,7 @@ def test_info_result_valid_and_report() -> None:
         ([], TypeError, "Expected tuple"),
         ((("bybit", 10, 100),), TypeError, "Expected InstrumentKey"),
         (
-            ((InstrumentKey(DataProvider.BYBIT), 10, 100),),
+            ((InstrumentKey(Provider.BYBIT), 10, 100),),
             ValueError,
             "Expected file InstrumentKey",
         ),
@@ -153,7 +153,7 @@ def test_info_result_valid_and_report() -> None:
             (
                 (
                     InstrumentKey(
-                        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+                        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
                     ),
                     True,
                     100,
@@ -166,7 +166,7 @@ def test_info_result_valid_and_report() -> None:
             (
                 (
                     InstrumentKey(
-                        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+                        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
                     ),
                     0,
                     100,
@@ -179,7 +179,7 @@ def test_info_result_valid_and_report() -> None:
             (
                 (
                     InstrumentKey(
-                        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+                        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
                     ),
                     10,
                     False,
@@ -192,7 +192,7 @@ def test_info_result_valid_and_report() -> None:
             (
                 (
                     InstrumentKey(
-                        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+                        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
                     ),
                     10,
                     -1,
@@ -223,7 +223,7 @@ def test_prune_result_empty() -> None:
 
 
 def test_prune_result_non_empty() -> None:
-    res = InstrumentPruneResult((DataProvider.BYBIT, DataProvider.TBANK))
+    res = InstrumentPruneResult((Provider.BYBIT, Provider.TBANK))
 
     assert not res.is_empty
     assert res.report() == "Pruned cached instruments for: Bybit, T-Bank."
@@ -232,7 +232,7 @@ def test_prune_result_non_empty() -> None:
 @pytest.mark.parametrize(
     ("removed", "exc_type", "match"),
     [
-        ([DataProvider.BYBIT], TypeError, "Expected tuple"),
+        ([Provider.BYBIT], TypeError, "Expected tuple"),
         (("bybit",), TypeError, "Expected DataProvider"),
     ],
 )
@@ -256,7 +256,7 @@ def test_prune_result_validation(
     ],
 )
 def test_delete_result_report(deleted: bool, expected: str) -> None:
-    res = InstrumentDeleteResult(DataProvider.BYBIT, deleted)
+    res = InstrumentDeleteResult(Provider.BYBIT, deleted)
     assert res.report() == expected
 
 
@@ -264,7 +264,7 @@ def test_delete_result_report(deleted: bool, expected: str) -> None:
     ("args", "match"),
     [
         (("bybit", True), "Expected DataProvider"),
-        ((DataProvider.BYBIT, 1), "Expected bool for 'deleted'"),
+        ((Provider.BYBIT, 1), "Expected bool for 'deleted'"),
     ],
 )
 def test_delete_result_validation(

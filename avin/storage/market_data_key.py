@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -21,13 +21,13 @@ from avin.domain.year import Year
 
 @dataclass(frozen=True, slots=True)
 class MarketDataKey:
-    provider: DataProvider
+    provider: Provider
     iid: InstrumentId | None = None
     md: MarketData | None = None
     year: Year | None = None
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, DataProvider):
+        if not isinstance(self.provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(self.provider).__name__}"
             )
@@ -103,7 +103,7 @@ class MarketDataKey:
             ticker=Ticker(t_key),
         )
         return cls(
-            provider=DataProvider.from_key(p_key),
+            provider=Provider.from_key(p_key),
             iid=iid,
             md=MarketData.from_key(md_key),
             year=Year.from_key(y_file.removesuffix(".parquet")),

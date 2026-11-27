@@ -106,8 +106,8 @@ import logging
 from pybit.unified_trading import HTTP
 
 import avin.data.bybit.mapper as mapper
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 
@@ -125,7 +125,7 @@ class BybitInstrument:
         instruments = mapper.from_bybit_crypto(raw_cryptos)
 
         pack = InstrumentPack(
-            provider=DataProvider.BYBIT,
+            provider=Provider.BYBIT,
             exchange=Exchange.BYBIT,
             category=Category.CRYPTO,
             instruments=instruments,
@@ -140,7 +140,7 @@ class BybitInstrument:
         instruments = mapper.from_bybit_perpetual(raw_perpetuals)
 
         pack = InstrumentPack(
-            provider=DataProvider.BYBIT,
+            provider=Provider.BYBIT,
             exchange=Exchange.BYBIT,
             category=Category.PERPETUAL,
             instruments=instruments,

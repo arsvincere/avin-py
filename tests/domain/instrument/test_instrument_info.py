@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import FrozenInstanceError
 
 import pytest
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -22,7 +22,7 @@ from avin.domain.quantity import Quantity
 
 def _make_btc_info() -> InstrumentInfo:
     return InstrumentInfo(
-        provider=DataProvider.BYBIT,
+        provider=Provider.BYBIT,
         iid=InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT"),
         name="Bitcoin",
         currency="USDT",
@@ -34,7 +34,7 @@ def _make_btc_info() -> InstrumentInfo:
 
 def _make_sber_info() -> InstrumentInfo:
     return InstrumentInfo(
-        provider=DataProvider.TBANK,
+        provider=Provider.TBANK,
         iid=InstrumentId.parse("MOEX.SHARE.SBER"),
         name="Сбер Банк",
         currency="RUB",
@@ -48,7 +48,7 @@ class TestInstrumentInfo:
     def test_creation_and_properties(self) -> None:
         info = _make_btc_info()
 
-        assert info.provider is DataProvider.BYBIT
+        assert info.provider is Provider.BYBIT
         assert info.iid == InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
         assert info.exchange is Exchange.BYBIT
         assert info.category is Category.PERPETUAL
@@ -62,7 +62,7 @@ class TestInstrumentInfo:
 
     def test_compare_ignores_raw_info_and_immutability(self) -> None:
         info1 = InstrumentInfo(
-            provider=DataProvider.BYBIT,
+            provider=Provider.BYBIT,
             iid=InstrumentId.parse("BYBIT.PERPETUAL.ETHUSDT"),
             name="Ethereum",
             currency="USDT",
@@ -71,7 +71,7 @@ class TestInstrumentInfo:
             raw_info={"symbol": "ETHUSDT", "v": 1},
         )
         info2 = InstrumentInfo(
-            provider=DataProvider.BYBIT,
+            provider=Provider.BYBIT,
             iid=InstrumentId.parse("BYBIT.PERPETUAL.ETHUSDT"),
             name="Ethereum",
             currency="USDT",
@@ -196,7 +196,7 @@ class TestInstrumentInfo:
         match_msg: str,
     ) -> None:
         base: dict[str, object] = {
-            "provider": DataProvider.BYBIT,
+            "provider": Provider.BYBIT,
             "iid": InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT"),
             "name": "Bitcoin",
             "currency": "USDT",

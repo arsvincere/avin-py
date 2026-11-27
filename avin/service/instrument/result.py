@@ -9,19 +9,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
+from avin.domain.data.provider import Provider
 from avin.service.format import Align, format_int, format_size, format_table
 from avin.storage.instrument_key import InstrumentKey
 
 
 @dataclass(frozen=True, slots=True)
 class InstrumentCacheResult:
-    provider: DataProvider
+    provider: Provider
     packs: tuple[InstrumentPack, ...]
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, DataProvider):
+        if not isinstance(self.provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(self.provider).__name__}"
             )
@@ -150,7 +150,7 @@ class InstrumentInfoResult:
 
 @dataclass(frozen=True, slots=True)
 class InstrumentPruneResult:
-    removed: tuple[DataProvider, ...]
+    removed: tuple[Provider, ...]
 
     def __post_init__(self) -> None:
         if not isinstance(self.removed, tuple):
@@ -160,7 +160,7 @@ class InstrumentPruneResult:
             )
 
         for provider in self.removed:
-            if not isinstance(provider, DataProvider):
+            if not isinstance(provider, Provider):
                 raise TypeError(
                     f"Expected DataProvider in 'removed', "
                     f"got {type(provider).__name__}"
@@ -180,11 +180,11 @@ class InstrumentPruneResult:
 
 @dataclass(frozen=True, slots=True)
 class InstrumentDeleteResult:
-    provider: DataProvider
+    provider: Provider
     deleted: bool
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, DataProvider):
+        if not isinstance(self.provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(self.provider).__name__}"
             )

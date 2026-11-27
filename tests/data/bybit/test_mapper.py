@@ -10,7 +10,7 @@ from __future__ import annotations
 import avin.data.bybit.mapper as mapper
 import pytest
 from avin.domain.chart.bar import Bar
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -97,7 +97,7 @@ def test_from_bybit_crypto() -> None:
 
     assert len(result) == 1
     info = result[0]
-    assert info.provider is DataProvider.BYBIT
+    assert info.provider is Provider.BYBIT
     assert info.iid == InstrumentId.parse("BYBIT.CRYPTO.ETHUSDT")
     assert info.name == "ETHUSDT"
     assert info.currency == "USDT"
@@ -119,7 +119,7 @@ def test_from_bybit_perpetual() -> None:
 
     assert len(result) == 1
     info = result[0]
-    assert info.provider is DataProvider.BYBIT
+    assert info.provider is Provider.BYBIT
     assert info.iid == InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
     assert info.exchange is Exchange.BYBIT
     assert info.price_step == Price(0.1)

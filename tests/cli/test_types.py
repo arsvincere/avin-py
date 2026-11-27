@@ -10,7 +10,7 @@ from __future__ import annotations
 import click
 import pytest
 from avin.cli.types import CATEGORY, EXCHANGE, INSTRUMENT_ID, PROVIDER
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -19,14 +19,14 @@ from avin.domain.instrument.instrument_id import InstrumentId
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("bybit", DataProvider.BYBIT),
-        ("BYBIT", DataProvider.BYBIT),
-        ("tbank", DataProvider.TBANK),
-        ("moexalgo", DataProvider.MOEXALGO),
-        (DataProvider.BYBIT, DataProvider.BYBIT),
+        ("bybit", Provider.BYBIT),
+        ("BYBIT", Provider.BYBIT),
+        ("tbank", Provider.TBANK),
+        ("moexalgo", Provider.MOEXALGO),
+        (Provider.BYBIT, Provider.BYBIT),
     ],
 )
-def test_provider_choice_valid(raw: object, expected: DataProvider) -> None:
+def test_provider_choice_valid(raw: object, expected: Provider) -> None:
     assert PROVIDER.convert(raw, None, None) is expected
 
 

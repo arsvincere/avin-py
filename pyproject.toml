@@ -29,9 +29,9 @@ Repository = "https://github.com/arsvincere/avin-prototype"
 avin = "avin.cli.main:main"
 avin-gui = "avin.gui.app:run"
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
-    "pyright",
+    "basedpyright>=1.40.2",
     "pytest",
     "pytest-asyncio",
     "pytest-cov>=7.1.0",
@@ -42,7 +42,7 @@ dev = [
 requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
-[tool.pyright]
+[tool.basedpyright]
 venvPath = "."
 venv = ".venv"
 pythonVersion = "3.13"

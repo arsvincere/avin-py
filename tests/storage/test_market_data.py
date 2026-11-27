@@ -11,8 +11,8 @@ from pathlib import Path
 
 import polars as pl
 import pytest
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time import Time
 from avin.domain.year import Year
@@ -41,9 +41,7 @@ def _sample_df(timestamps: list[int]) -> pl.DataFrame:
 
 def test_save_load_and_is_exist(tmp_path: Path) -> None:
     storage = MarketDataStorage(tmp_path)
-    key = MarketDataKey(
-        DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
-    )
+    key = MarketDataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
     t1 = Time.from_str("2025-01-10 10:00:00")
     t2 = Time.from_str("2025-01-10 10:01:00")
     df = _sample_df([t1.ts, t2.ts])
@@ -53,16 +51,16 @@ def test_save_load_and_is_exist(tmp_path: Path) -> None:
     storage.save(key, df)
 
     assert storage.is_exist(key)
-    assert storage.is_exist(MarketDataKey(DataProvider.TBANK))
+    assert storage.is_exist(MarketDataKey(Provider.TBANK))
     loaded = storage.load(key)
     assert loaded.equals(df)
 
 
 def test_save_validation_errors(tmp_path: Path) -> None:
     storage = MarketDataStorage(tmp_path)
-    dir_key = MarketDataKey(DataProvider.TBANK, _IID, MarketData.BAR_1M)
+    dir_key = MarketDataKey(Provider.TBANK, _IID, MarketData.BAR_1M)
     file_key = MarketDataKey(
-        DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
+        Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
     )
 
     with pytest.raises(ValueError, match="Expected file key"):
@@ -78,9 +76,9 @@ def test_save_validation_errors(tmp_path: Path) -> None:
 
 def test_load_validation_errors(tmp_path: Path) -> None:
     storage = MarketDataStorage(tmp_path)
-    dir_key = MarketDataKey(DataProvider.TBANK, _IID)
+    dir_key = MarketDataKey(Provider.TBANK, _IID)
     file_key = MarketDataKey(
-        DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
+        Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
     )
 
     with pytest.raises(ValueError, match="Expected file key"):
@@ -92,17 +90,13 @@ def test_load_validation_errors(tmp_path: Path) -> None:
 
 def test_available_years_and_last_time(tmp_path: Path) -> None:
     storage = MarketDataStorage(tmp_path)
-    dir_key = MarketDataKey(DataProvider.TBANK, _IID, MarketData.BAR_1M)
+    dir_key = MarketDataKey(Provider.TBANK, _IID, MarketData.BAR_1M)
 
     assert storage.available_years(dir_key) == []
     assert storage.last_time(dir_key) is None
 
-    k2026 = MarketDataKey(
-        DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2026)
-    )
-    k2024 = MarketDataKey(
-        DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2024)
-    )
+    k2026 = MarketDataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2026))
+    k2024 = MarketDataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2024))
 
     t_2024 = Time.from_str("2024-12-31 18:00:00")
     t_2026_first = Time.from_str("2026-01-05 10:00:00")
@@ -117,9 +111,9 @@ def test_available_years_and_last_time(tmp_path: Path) -> None:
 
 def test_available_years_invalid_key(tmp_path: Path) -> None:
     storage = MarketDataStorage(tmp_path)
-    iid_key = MarketDataKey(DataProvider.TBANK, _IID)
+    iid_key = MarketDataKey(Provider.TBANK, _IID)
     file_key = MarketDataKey(
-        DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
+        Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
     )
 
     with pytest.raises(ValueError, match="Expected market data directory"):
@@ -131,9 +125,9 @@ def test_available_years_invalid_key(tmp_path: Path) -> None:
 
 def test_last_time_corrupted_empty_parquet_raises(tmp_path: Path) -> None:
     storage = MarketDataStorage(tmp_path)
-    dir_key = MarketDataKey(DataProvider.TBANK, _IID, MarketData.BAR_1M)
+    dir_key = MarketDataKey(Provider.TBANK, _IID, MarketData.BAR_1M)
     file_key = MarketDataKey(
-        DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
+        Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
     )
 
     path = tmp_path / file_key.path()
@@ -146,12 +140,8 @@ def test_last_time_corrupted_empty_parquet_raises(tmp_path: Path) -> None:
 
 def test_delete_file_and_dir_prunes_empty_dirs(tmp_path: Path) -> None:
     storage = MarketDataStorage(tmp_path)
-    k2024 = MarketDataKey(
-        DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2024)
-    )
-    k2025 = MarketDataKey(
-        DataProvider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
-    )
+    k2024 = MarketDataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2024))
+    k2025 = MarketDataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
     ts = Time.from_str("2025-01-10 10:00:00").ts
 
     storage.save(k2024, _sample_df([ts]))
@@ -161,7 +151,7 @@ def test_delete_file_and_dir_prunes_empty_dirs(tmp_path: Path) -> None:
     assert not storage.is_exist(k2024)
     assert storage.is_exist(k2025)
 
-    storage.delete(MarketDataKey(DataProvider.TBANK, _IID))
+    storage.delete(MarketDataKey(Provider.TBANK, _IID))
     assert not storage.is_exist(k2025)
-    assert not storage.is_exist(MarketDataKey(DataProvider.TBANK))
+    assert not storage.is_exist(MarketDataKey(Provider.TBANK))
     assert list(tmp_path.iterdir()) == []

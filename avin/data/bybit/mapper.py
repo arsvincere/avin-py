@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 from avin.domain.chart.bar import Bar
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -87,7 +87,7 @@ def from_bybit_crypto(cryptos: list[dict]) -> list[InstrumentInfo]:
         )
 
         info = InstrumentInfo(
-            provider=DataProvider.BYBIT,
+            provider=Provider.BYBIT,
             iid=InstrumentId(Exchange.BYBIT, Category.CRYPTO, ticker),
             name=name,
             currency=currency,
@@ -112,7 +112,7 @@ def from_bybit_perpetual(perpetuals: list[dict]) -> list[InstrumentInfo]:
         quantity_step = Quantity(float(item["lotSizeFilter"]["qtyStep"]))
 
         info = InstrumentInfo(
-            provider=DataProvider.BYBIT,
+            provider=Provider.BYBIT,
             iid=InstrumentId(Exchange.BYBIT, Category.PERPETUAL, ticker),
             name=name,
             currency=currency,

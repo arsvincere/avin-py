@@ -15,9 +15,9 @@ import avin.data.bybit.mapper as mapper
 from avin.data.bybit.bar import BybitBar
 from avin.data.bybit.instrument import BybitInstrument
 from avin.domain.data.bar_pack import BarPack
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time import Time
@@ -52,7 +52,7 @@ class BybitProvider:
             raise TypeError(
                 f"Expected InstrumentInfo, got {type(i).__name__}"
             )
-        if i.provider is not DataProvider.BYBIT:
+        if i.provider is not Provider.BYBIT:
             raise ValueError(f"Expected BYBIT instrument, got {i.provider}")
         if not isinstance(md, MarketData):
             raise TypeError(f"Expected MarketData, got {type(md).__name__}")
@@ -87,7 +87,7 @@ class BybitProvider:
     def fetch_bars(
         cls, i: InstrumentInfo, tf: TimeFrame, tr: TimeRange
     ) -> BarPack:
-        if i.provider is not DataProvider.BYBIT:
+        if i.provider is not Provider.BYBIT:
             raise ValueError(f"Expected BYBIT instrument, got {i.provider}")
 
         if tr.is_empty():

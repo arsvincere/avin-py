@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from avin.domain.data.bar_pack import BarPack
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.year import Year
@@ -67,7 +67,7 @@ class DataInfoResult:
             return "No market data found."
 
         grouped: dict[
-            tuple[DataProvider, InstrumentId, MarketData],
+            tuple[Provider, InstrumentId, MarketData],
             list[tuple[Year, int]],
         ] = {}
         for key, size in self.items:
@@ -350,7 +350,7 @@ class DataPruneResult:
             return "Nothing to prune."
 
         grouped: dict[
-            tuple[DataProvider, InstrumentId, MarketData],
+            tuple[Provider, InstrumentId, MarketData],
             list[tuple[Year, int]],
         ] = {}
         for key, size in self.removed:

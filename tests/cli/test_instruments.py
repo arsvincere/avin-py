@@ -15,8 +15,8 @@ import avin.service.instrument.service as service_mod
 import pytest
 from avin.cli.instruments import instruments
 from avin.data.bybit.facade import BybitProvider
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -32,7 +32,7 @@ from click.testing import CliRunner
 
 @dataclass(frozen=True, slots=True)
 class _FakeDataCfg:
-    providers: list[DataProvider]
+    providers: list[Provider]
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,7 +41,7 @@ class _FakeWorkspace:
 
 
 def _instrument(
-    provider: DataProvider = DataProvider.BYBIT,
+    provider: Provider = Provider.BYBIT,
     iid: str = "BYBIT.PERPETUAL.BTCUSDT",
     name: str = "BTCUSDT",
 ) -> InstrumentInfo:
@@ -59,10 +59,10 @@ def _instrument(
 @pytest.fixture
 def env(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> tuple[CliRunner, InstrumentStorage, list[DataProvider]]:
+) -> tuple[CliRunner, InstrumentStorage, list[Provider]]:
     monkeypatch.setattr(service_mod, "_cache", {})
     storage = InstrumentStorage(tmp_path)
-    configured = [DataProvider.BYBIT]
+    configured = [Provider.BYBIT]
 
     monkeypatch.setattr(
         instruments_cli.Service,
@@ -80,12 +80,12 @@ def env(
 
 
 def test_cache_single_provider_and_empty_config(
-    env: tuple[CliRunner, InstrumentStorage, list[DataProvider]],
+    env: tuple[CliRunner, InstrumentStorage, list[Provider]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     runner, storage, configured = env
     pack = InstrumentPack(
-        DataProvider.BYBIT,
+        Provider.BYBIT,
         Exchange.BYBIT,
         Category.CRYPTO,
         [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")],
@@ -101,7 +101,7 @@ def test_cache_single_provider_and_empty_config(
     assert "Caching instruments for Bybit..." in res.output
     assert "Total cached:" in res.output
     assert storage.is_exist(
-        InstrumentKey(DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+        InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
     )
 
     configured.clear()
@@ -111,13 +111,13 @@ def test_cache_single_provider_and_empty_config(
 
 
 def test_cache_batch_continues_on_error_and_exits_one(
-    env: tuple[CliRunner, InstrumentStorage, list[DataProvider]],
+    env: tuple[CliRunner, InstrumentStorage, list[Provider]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     runner, _, configured = env
-    configured[:] = [DataProvider.TBANK, DataProvider.BYBIT]
+    configured[:] = [Provider.TBANK, Provider.BYBIT]
     pack = InstrumentPack(
-        DataProvider.BYBIT,
+        Provider.BYBIT,
         Exchange.BYBIT,
         Category.CRYPTO,
         [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")],
@@ -136,23 +136,19 @@ def test_cache_batch_continues_on_error_and_exits_one(
 
 
 def test_info_and_prune(
-    env: tuple[CliRunner, InstrumentStorage, list[DataProvider]],
+    env: tuple[CliRunner, InstrumentStorage, list[Provider]],
 ) -> None:
     runner, storage, configured = env
     res_empty = runner.invoke(instruments, ["info"])
     assert res_empty.exit_code == 0
     assert "No cached instruments found." in res_empty.output
 
-    bybit_key = InstrumentKey(
-        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
-    )
-    tbank_key = InstrumentKey(
-        DataProvider.TBANK, Exchange.MOEX, Category.SHARE
-    )
+    bybit_key = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    tbank_key = InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     storage.save(bybit_key, [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")])
     storage.save(
         tbank_key,
-        [_instrument(DataProvider.TBANK, "MOEX.SHARE.SBER", "Sber")],
+        [_instrument(Provider.TBANK, "MOEX.SHARE.SBER", "Sber")],
     )
 
     res_info = runner.invoke(instruments, ["info"])
@@ -160,7 +156,7 @@ def test_info_and_prune(
     assert "Bybit" in res_info.output
     assert "T-Bank" in res_info.output
 
-    configured[:] = [DataProvider.BYBIT]
+    configured[:] = [Provider.BYBIT]
     res_prune = runner.invoke(instruments, ["prune"])
     assert res_prune.exit_code == 0
     assert "Pruned cached instruments for: T-Bank." in res_prune.output
@@ -169,10 +165,10 @@ def test_info_and_prune(
 
 
 def test_delete_confirmation_and_force(
-    env: tuple[CliRunner, InstrumentStorage, list[DataProvider]],
+    env: tuple[CliRunner, InstrumentStorage, list[Provider]],
 ) -> None:
     runner, storage, _ = env
-    key = InstrumentKey(DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    key = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
     storage.save(key, [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")])
 
     res_abort = runner.invoke(
@@ -188,15 +184,11 @@ def test_delete_confirmation_and_force(
 
 
 def test_list_and_search(
-    env: tuple[CliRunner, InstrumentStorage, list[DataProvider]],
+    env: tuple[CliRunner, InstrumentStorage, list[Provider]],
 ) -> None:
     runner, storage, _ = env
-    bybit_key = InstrumentKey(
-        DataProvider.BYBIT, Exchange.BYBIT, Category.CRYPTO
-    )
-    tbank_key = InstrumentKey(
-        DataProvider.TBANK, Exchange.MOEX, Category.SHARE
-    )
+    bybit_key = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    tbank_key = InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     storage.save(
         bybit_key,
         [
@@ -206,7 +198,7 @@ def test_list_and_search(
     )
     storage.save(
         tbank_key,
-        [_instrument(DataProvider.TBANK, "MOEX.SHARE.SBER", "Sberbank")],
+        [_instrument(Provider.TBANK, "MOEX.SHARE.SBER", "Sberbank")],
     )
 
     res_list = runner.invoke(instruments, ["list", "-p", "bybit", "-l", "1"])

@@ -10,8 +10,8 @@ from __future__ import annotations
 import click
 
 from avin.cli.types import INSTRUMENT_ID, MARKET_DATA, PROVIDER, YEAR
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.market_data import MarketData
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.year import Year
 from avin.service.facade import Service
@@ -32,7 +32,7 @@ def data() -> None:
     default=None,
     help="Filter by data provider.",
 )
-def info(provider: DataProvider | None) -> None:
+def info(provider: Provider | None) -> None:
     """Show summary of cached market data."""
 
     result = Service.data().info(provider)
@@ -70,7 +70,7 @@ def info(provider: DataProvider | None) -> None:
     help="Year to download (defaults to all available history).",
 )
 def download(
-    provider: DataProvider,
+    provider: Provider,
     instrument: InstrumentId,
     md: MarketData,
     year: Year | None,
@@ -120,7 +120,7 @@ def download(
     help="Year to convert (defaults to all available years).",
 )
 def convert(
-    provider: DataProvider,
+    provider: Provider,
     instrument: InstrumentId,
     source: MarketData,
     target: MarketData,
@@ -160,7 +160,7 @@ def convert(
     help="Filter by market data type (requires --instrument).",
 )
 def update(
-    provider: DataProvider | None,
+    provider: Provider | None,
     instrument: InstrumentId | None,
     md: MarketData | None,
 ) -> None:
@@ -221,7 +221,7 @@ def update(
     help="Confirm deletion without prompt.",
 )
 def delete(
-    provider: DataProvider | None,
+    provider: Provider | None,
     instrument: InstrumentId | None,
     md: MarketData | None,
     year: Year | None,
@@ -254,7 +254,7 @@ def delete(
         click.confirm("Delete market data for ALL providers?", abort=True)
 
     service = Service.data()
-    for item in DataProvider:
+    for item in Provider:
         result = service.delete(MarketDataKey(item))
         click.echo(result.report())
 
@@ -302,7 +302,7 @@ def delete(
     help="Show sync plan without making any changes.",
 )
 def sync(
-    provider: DataProvider | None,
+    provider: Provider | None,
     instrument: InstrumentId | None,
     md: MarketData | None,
     year: Year | None,

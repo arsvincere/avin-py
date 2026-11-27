@@ -11,7 +11,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.workspace.config_toml import ConfigToml
 
 _VALID_CONFIG_TOML = """
@@ -36,7 +36,7 @@ class TestConfigToml:
 
         assert cfg.path == cfg_file.resolve()
         assert str(cfg) == str(cfg_file.resolve())
-        assert cfg.data_provider == DataProvider.TBANK
+        assert cfg.data_provider == Provider.TBANK
         assert cfg.watchlist == "trio"
         assert cfg.bars_count == 5000
         assert cfg.tick_days == 7

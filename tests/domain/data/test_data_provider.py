@@ -8,44 +8,44 @@
 from __future__ import annotations
 
 import pytest
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 
 
 class TestDataProvider:
     @pytest.mark.parametrize(
         ("member", "expected_str", "expected_key"),
         [
-            (DataProvider.BYBIT, "Bybit", "bybit"),
-            (DataProvider.TBANK, "T-Bank", "tbank"),
-            (DataProvider.MOEXALGO, "MOEXALGO", "moexalgo"),
+            (Provider.BYBIT, "Bybit", "bybit"),
+            (Provider.TBANK, "T-Bank", "tbank"),
+            (Provider.MOEXALGO, "MOEXALGO", "moexalgo"),
         ],
     )
     def test_str_and_key(
-        self, member: DataProvider, expected_str: str, expected_key: str
+        self, member: Provider, expected_str: str, expected_key: str
     ) -> None:
         assert str(member) == expected_str
         assert member.key() == expected_key
 
     def test_all_members_covered(self) -> None:
-        assert len(DataProvider) == 3
+        assert len(Provider) == 3
 
-    @pytest.mark.parametrize("member", list(DataProvider))
-    def test_roundtrip_key(self, member: DataProvider) -> None:
-        assert DataProvider.from_key(member.key()) is member
+    @pytest.mark.parametrize("member", list(Provider))
+    def test_roundtrip_key(self, member: Provider) -> None:
+        assert Provider.from_key(member.key()) is member
 
     @pytest.mark.parametrize(
         ("raw", "expected"),
         [
-            ("bybit", DataProvider.BYBIT),
-            ("BYBIT", DataProvider.BYBIT),
-            ("tbank", DataProvider.TBANK),
-            ("  TBANK \n\t ", DataProvider.TBANK),
-            ("moexalgo", DataProvider.MOEXALGO),
-            ("MoExAlGo", DataProvider.MOEXALGO),
+            ("bybit", Provider.BYBIT),
+            ("BYBIT", Provider.BYBIT),
+            ("tbank", Provider.TBANK),
+            ("  TBANK \n\t ", Provider.TBANK),
+            ("moexalgo", Provider.MOEXALGO),
+            ("MoExAlGo", Provider.MOEXALGO),
         ],
     )
-    def test_from_key_valid(self, raw: str, expected: DataProvider) -> None:
-        assert DataProvider.from_key(raw) is expected
+    def test_from_key_valid(self, raw: str, expected: Provider) -> None:
+        assert Provider.from_key(raw) is expected
 
     @pytest.mark.parametrize(
         "invalid_key", ["", "   ", "t-bank", "moex_", "unknown"]
@@ -56,16 +56,16 @@ class TestDataProvider:
         with pytest.raises(
             ValueError, match=f"Unknown DataProvider '{invalid_key}'"
         ):
-            DataProvider.from_key(invalid_key)
+            Provider.from_key(invalid_key)
 
     def test_from_key_error_lists_available_members(self) -> None:
         with pytest.raises(
             ValueError, match="Available: BYBIT, TBANK, MOEXALGO"
         ):
-            DataProvider.from_key("invalid")
+            Provider.from_key("invalid")
 
     @pytest.mark.parametrize(
-        "non_str", [None, 123, ["tbank"], DataProvider.TBANK]
+        "non_str", [None, 123, ["tbank"], Provider.TBANK]
     )
     def test_from_key_non_str_raises_type_error(
         self, non_str: object
@@ -74,4 +74,4 @@ class TestDataProvider:
         with pytest.raises(
             TypeError, match=f"Expected str, got {expected_type}"
         ):
-            DataProvider.from_key(non_str)  # type: ignore[arg-type]
+            Provider.from_key(non_str)  # type: ignore[arg-type]

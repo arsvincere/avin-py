@@ -13,7 +13,7 @@ from unittest.mock import MagicMock
 import pytest
 from avin.data.bybit import instrument as bybit_mod
 from avin.data.bybit.instrument import BybitInstrument
-from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -72,7 +72,7 @@ def test_fetch_crypto_success(mock_session: MagicMock) -> None:
 
     pack = BybitInstrument().fetch_crypto()
 
-    assert pack.provider is DataProvider.BYBIT
+    assert pack.provider is Provider.BYBIT
     assert pack.exchange is Exchange.BYBIT
     assert pack.category is Category.CRYPTO
     assert len(pack) == 1
@@ -126,7 +126,7 @@ def test_fetch_perpetual_pagination_and_filtering(
 
     pack = BybitInstrument().fetch_perpetual()
 
-    assert pack.provider is DataProvider.BYBIT
+    assert pack.provider is Provider.BYBIT
     assert pack.exchange is Exchange.BYBIT
     assert pack.category is Category.PERPETUAL
     assert len(pack) == 2

@@ -8,8 +8,8 @@
 from __future__ import annotations
 
 import pytest
-from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
+from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -20,7 +20,7 @@ from avin.domain.quantity import Quantity
 
 
 def _make_instrument(
-    provider: DataProvider = DataProvider.TBANK,
+    provider: Provider = Provider.TBANK,
     exchange: Exchange = Exchange.MOEX,
     category: Category = Category.SHARE,
     ticker: str = "SBER",
@@ -42,13 +42,13 @@ class TestInstrumentPack:
         inst2 = _make_instrument(ticker="GAZP")
 
         pack = InstrumentPack(
-            provider=DataProvider.TBANK,
+            provider=Provider.TBANK,
             exchange=Exchange.MOEX,
             category=Category.SHARE,
             instruments=[inst1, inst2],
         )
 
-        assert pack.provider is DataProvider.TBANK
+        assert pack.provider is Provider.TBANK
         assert pack.exchange is Exchange.MOEX
         assert pack.category is Category.SHARE
         assert len(pack) == 2
@@ -59,7 +59,7 @@ class TestInstrumentPack:
     def test_instruments_returns_defensive_copy(self) -> None:
         inst = _make_instrument()
         pack = InstrumentPack(
-            DataProvider.TBANK, Exchange.MOEX, Category.SHARE, [inst]
+            Provider.TBANK, Exchange.MOEX, Category.SHARE, [inst]
         )
 
         copied = pack.instruments
@@ -73,7 +73,7 @@ class TestInstrumentPack:
         inst3 = _make_instrument(ticker="LKOH")
 
         pack = InstrumentPack(
-            DataProvider.TBANK, Exchange.MOEX, Category.SHARE, [inst1, inst2]
+            Provider.TBANK, Exchange.MOEX, Category.SHARE, [inst1, inst2]
         )
         pack.add(inst3)
 
@@ -85,16 +85,14 @@ class TestInstrumentPack:
             ValueError,
             match="InstrumentPack \\[T-Bank MOEX Share\\] cannot be empty",
         ):
-            InstrumentPack(
-                DataProvider.TBANK, Exchange.MOEX, Category.SHARE, []
-            )
+            InstrumentPack(Provider.TBANK, Exchange.MOEX, Category.SHARE, [])
 
     def test_provider_mismatch_raises_value_error(self) -> None:
-        wrong = _make_instrument(provider=DataProvider.MOEXALGO)
+        wrong = _make_instrument(provider=Provider.MOEXALGO)
 
         with pytest.raises(ValueError, match="Instrument provider mismatch"):
             InstrumentPack(
-                DataProvider.TBANK, Exchange.MOEX, Category.SHARE, [wrong]
+                Provider.TBANK, Exchange.MOEX, Category.SHARE, [wrong]
             )
 
     def test_exchange_mismatch_raises_value_error(self) -> None:
@@ -102,7 +100,7 @@ class TestInstrumentPack:
 
         with pytest.raises(ValueError, match="Instrument exchange mismatch"):
             InstrumentPack(
-                DataProvider.TBANK, Exchange.MOEX, Category.SHARE, [wrong]
+                Provider.TBANK, Exchange.MOEX, Category.SHARE, [wrong]
             )
 
     def test_category_mismatch_raises_value_error(self) -> None:
@@ -110,7 +108,7 @@ class TestInstrumentPack:
 
         with pytest.raises(ValueError, match="Instrument category mismatch"):
             InstrumentPack(
-                DataProvider.TBANK, Exchange.MOEX, Category.SHARE, [wrong]
+                Provider.TBANK, Exchange.MOEX, Category.SHARE, [wrong]
             )
 
     def test_add_mismatch_raises_value_error_and_does_not_mutate(
@@ -120,7 +118,7 @@ class TestInstrumentPack:
         wrong = _make_instrument(category=Category.FUTURE)
 
         pack = InstrumentPack(
-            DataProvider.TBANK, Exchange.MOEX, Category.SHARE, [valid]
+            Provider.TBANK, Exchange.MOEX, Category.SHARE, [valid]
         )
 
         with pytest.raises(ValueError, match="Instrument category mismatch"):
@@ -142,7 +140,7 @@ class TestInstrumentPack:
             ),
             (
                 {
-                    "provider": DataProvider.TBANK,
+                    "provider": Provider.TBANK,
                     "exchange": "moex",
                     "category": Category.SHARE,
                     "instruments": [_make_instrument()],
@@ -151,7 +149,7 @@ class TestInstrumentPack:
             ),
             (
                 {
-                    "provider": DataProvider.TBANK,
+                    "provider": Provider.TBANK,
                     "exchange": Exchange.MOEX,
                     "category": "share",
                     "instruments": [_make_instrument()],
@@ -160,7 +158,7 @@ class TestInstrumentPack:
             ),
             (
                 {
-                    "provider": DataProvider.TBANK,
+                    "provider": Provider.TBANK,
                     "exchange": Exchange.MOEX,
                     "category": Category.SHARE,
                     "instruments": ["not_an_instrument"],
