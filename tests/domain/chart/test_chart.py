@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 from avin.domain.chart.bar import Bar
 from avin.domain.chart.chart import Chart
-from avin.domain.instrument import InstrumentId
+from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time import Time
 from avin.domain.timeframe import TimeFrame
 

@@ -7,9 +7,11 @@
 
 from __future__ import annotations
 
+from avin.service.data.service import DataService
 from avin.service.instrument.service import InstrumentService
 from avin.storage.facade import Storage
 from avin.storage.instrument import InstrumentStorage
+from avin.storage.market_data import MarketDataStorage
 
 
 class Service:
@@ -17,6 +19,20 @@ class Service:
     def instrument(
         cls, storage: InstrumentStorage | None = None
     ) -> InstrumentService:
-        storage = storage if storage is not None else Storage.instrument()
+        if storage is None:
+            storage = Storage.instrument()
 
         return InstrumentService(storage)
+
+    @classmethod
+    def data(
+        cls,
+        storage: MarketDataStorage | None = None,
+        instrument_service: InstrumentService | None = None,
+    ) -> DataService:
+        if storage is None:
+            storage = Storage.market_data()
+        if instrument_service is None:
+            instrument_service = cls.instrument()
+
+        return DataService(storage, instrument_service)

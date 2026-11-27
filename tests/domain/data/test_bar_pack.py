@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import pytest
-
 from avin.domain.chart.bar import Bar
 from avin.domain.data.bar_pack import BarPack
 from avin.domain.data.data_provider import DataProvider

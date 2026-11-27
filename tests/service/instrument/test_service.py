@@ -9,9 +9,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
 import avin.service.instrument.service as service_mod
+import pytest
 from avin.data.bybit.facade import BybitProvider
 from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
@@ -293,9 +292,7 @@ def test_get_list_filters_and_missing_raises(tmp_path: Path) -> None:
         service.get_list(DataProvider.TBANK)
 
     with pytest.raises(FileNotFoundError):
-        service.get_list(
-            DataProvider.BYBIT, Exchange.BYBIT, Category.FUTURE
-        )
+        service.get_list(DataProvider.BYBIT, Exchange.BYBIT, Category.FUTURE)
 
 
 # ── search ─────────────────────────────────────────────────────────────────

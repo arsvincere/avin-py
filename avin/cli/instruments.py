@@ -15,7 +15,7 @@ from avin.cli.types import CATEGORY, EXCHANGE, PROVIDER
 from avin.domain.data.data_provider import DataProvider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
-from avin.service import Service
+from avin.service.facade import Service
 from avin.workspace import Workspace
 
 

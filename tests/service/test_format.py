@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import pytest
-
 from avin.service.format import (
     format_int,
     format_size,
@@ -123,4 +122,3 @@ def test_format_table_with_summary() -> None:
         ]
     )
     assert result == expected
-

@@ -7,11 +7,10 @@
 
 from __future__ import annotations
 
+import avin.cli.main as main_mod
 import click
 import pytest
 from click.testing import CliRunner
-
-import avin.cli.main as main_mod
 
 
 def test_cli_initializes_workspace_and_logging(

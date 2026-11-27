@@ -12,7 +12,8 @@ from collections.abc import Iterable, Iterator
 from typing import overload
 
 from avin.domain.chart.bar import Bar
-from avin.domain.instrument import InstrumentId, Ticker
+from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.instrument.ticker import Ticker
 from avin.domain.time import Time
 from avin.domain.timeframe import TimeFrame
 
