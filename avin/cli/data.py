@@ -23,6 +23,21 @@ def data() -> None:
     """Manage market data."""
 
 
+@data.command("info")
+@click.option(
+    "-p",
+    "--provider",
+    type=PROVIDER,
+    default=None,
+    help="Filter by data provider.",
+)
+def info(provider: DataProvider | None) -> None:
+    """Show summary of cached market data."""
+
+    result = Service.data().info(provider)
+    click.echo(result.report())
+
+
 @data.command("download")
 @click.option(
     "-p",

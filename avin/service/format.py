@@ -37,6 +37,23 @@ def format_size(num_bytes: int) -> str:
     return f"{num_bytes} B"
 
 
+def format_years(years: list[int]) -> str:
+    ordered = sorted(set(years))
+    ranges: list[str] = []
+    start = prev = ordered[0]
+
+    for y in ordered[1:]:
+        if y == prev + 1:
+            prev = y
+        else:
+            ranges.append(f"{start}" if start == prev else f"{start}-{prev}")
+            start = prev = y
+
+    ranges.append(f"{start}" if start == prev else f"{start}-{prev}")
+
+    return ", ".join(ranges)
+
+
 def format_table(
     headers: Sequence[str],
     rows: Sequence[Sequence[str]],

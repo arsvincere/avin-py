@@ -20,7 +20,11 @@ from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
 from avin.service.data.codec import bars_to_df
-from avin.service.data.result import DataDeleteResult, DataDownloadResult
+from avin.service.data.result import (
+    DataDeleteResult,
+    DataDownloadResult,
+    DataInfoResult,
+)
 from avin.service.instrument.service import InstrumentService
 from avin.storage.market_data import MarketDataStorage
 from avin.storage.market_data_key import MarketDataKey
@@ -48,6 +52,20 @@ class DataService:
     ) -> None:
         self._storage = storage
         self._instrument_service = instrument_service
+
+    def info(self, provider: DataProvider | None = None) -> DataInfoResult:
+        if provider is not None and not isinstance(provider, DataProvider):
+            raise TypeError(
+                f"Expected DataProvider, got {type(provider).__name__}"
+            )
+
+        prefix = MarketDataKey(provider) if provider is not None else None
+        items = tuple(
+            (key, self._storage.size(key))
+            for key in self._storage.keys(prefix)
+        )
+
+        return DataInfoResult(items)
 
     def download(
         self,
