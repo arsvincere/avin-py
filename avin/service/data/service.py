@@ -224,6 +224,7 @@ class DataService:
         status: bool = False,
     ) -> DataSyncResult:
         syncer = DataSyncer(self, self._storage, self._instrument_service)
+
         return syncer.sync(
             manifest, prefix=prefix, force=force, status=status
         )

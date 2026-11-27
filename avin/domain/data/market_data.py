@@ -34,7 +34,7 @@ class MarketData(enum.Enum):
 
     @property
     def is_bar(self) -> bool:
-        return self in _BAR_TIMEFRAMES
+        return self in _MD_TF
 
     @property
     def is_tick(self) -> bool:
@@ -44,11 +44,22 @@ class MarketData(enum.Enum):
         return self.name.lower()
 
     def to_tf(self) -> TimeFrame:
-        tf = _BAR_TIMEFRAMES.get(self)
+        tf = _MD_TF.get(self)
         if tf is None:
             raise ValueError(f"{self} is not a bar market data type")
 
         return tf
+
+    @classmethod
+    def from_tf(cls, tf: TimeFrame) -> MarketData:
+        if not isinstance(tf, TimeFrame):
+            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
+
+        md = _TF_MD.get(tf)
+        if md is None:
+            raise ValueError(f"Unknown TimeFrame: {tf}")
+
+        return md
 
     @classmethod
     def from_key(cls, key: str) -> MarketData:
@@ -67,7 +78,7 @@ class MarketData(enum.Enum):
         )
 
 
-_BAR_TIMEFRAMES: dict[MarketData, TimeFrame] = {
+_MD_TF: dict[MarketData, TimeFrame] = {
     MarketData.BAR_1M: TimeFrame.M1,
     MarketData.BAR_5M: TimeFrame.M5,
     MarketData.BAR_10M: TimeFrame.M10,
@@ -78,3 +89,5 @@ _BAR_TIMEFRAMES: dict[MarketData, TimeFrame] = {
     MarketData.BAR_WEEK: TimeFrame.WEEK,
     MarketData.BAR_MONTH: TimeFrame.MONTH,
 }
+
+_TF_MD: dict[TimeFrame, MarketData] = {tf: md for md, tf in _MD_TF.items()}
