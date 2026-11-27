@@ -49,7 +49,7 @@ class InstrumentKey:
 
     @property
     def is_file(self) -> bool:
-        return self.exchange is not None and self.category is not None
+        return self.category is not None
 
     @property
     def is_dir(self) -> bool:
@@ -57,14 +57,13 @@ class InstrumentKey:
 
     def path(self) -> Path:
         p = Path(self.provider.key())
-        if self.exchange is None:
-            return p
+        if self.exchange is not None:
+            p = p / self.exchange.key()
 
-        p = p / self.exchange.key()
-        if self.category is None:
-            return p
+        if self.category is not None:
+            p = p / f"{self.category.key()}.json"
 
-        return p / f"{self.category.key()}.json"
+        return p
 
     @classmethod
     def from_path(cls, path: Path) -> InstrumentKey:
