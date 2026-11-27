@@ -28,6 +28,35 @@ class MarketDataStorage:
     def is_exist(self, key: MarketDataKey) -> bool:
         return (self._root / key.path()).exists()
 
+    def keys(
+        self, prefix: MarketDataKey | None = None
+    ) -> list[MarketDataKey]:
+        if prefix is not None and not prefix.is_dir:
+            raise ValueError(
+                f"Expected directory key for keys, got '{prefix}'"
+            )
+
+        base = self._root if prefix is None else self._root / prefix.path()
+        if not base.exists():
+            return []
+
+        result: list[MarketDataKey] = []
+        for path in sorted(base.rglob("*.parquet")):
+            rel = path.relative_to(self._root)
+            result.append(MarketDataKey.from_path(rel))
+
+        return result
+
+    def size(self, key: MarketDataKey) -> int:
+        target = self._root / key.path()
+        if not target.exists():
+            raise FileNotFoundError(f"Market data path not found: {target}")
+
+        if key.is_file:
+            return target.stat().st_size
+
+        return sum(p.stat().st_size for p in target.rglob("*") if p.is_file())
+
     def available_years(self, key: MarketDataKey) -> list[Year]:
         if key.md is None or key.year is not None:
             raise ValueError(
