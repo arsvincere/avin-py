@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import pytest
+
 from avin.domain.chart.bar import Bar
 from avin.domain.data.bar_pack import BarPack
 from avin.domain.data.data_provider import DataProvider
@@ -18,6 +19,7 @@ from avin.domain.quantity import Quantity
 from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
+from avin.domain.year import Year
 
 
 def _make_instrument() -> InstrumentInfo:
@@ -66,6 +68,7 @@ class TestBarPack:
         assert pack.instrument == inst
         assert pack.tf is TimeFrame.M1
         assert pack.range == tr
+        assert pack.year == Year(2026)
         assert len(pack) == 3
         assert pack.is_empty is False
         assert pack.bars == bars
@@ -81,6 +84,29 @@ class TestBarPack:
         assert len(pack) == 0
         assert pack.is_empty is True
         assert pack.bars == []
+        assert pack.year == Year(2026)
+
+    def test_full_year_range_is_allowed(self) -> None:
+        tr = Year(2026).time_range()
+        pack = BarPack(_make_instrument(), TimeFrame.M1, tr, [])
+
+        assert pack.year == Year(2026)
+
+    def test_reject_empty_time_range(self) -> None:
+        t = Time.from_str("2026-01-01 10:00")
+        tr = TimeRange(t, t)
+
+        with pytest.raises(ValueError, match="time_range cannot be empty"):
+            BarPack(_make_instrument(), TimeFrame.M1, tr, [])
+
+    def test_reject_multi_year_time_range(self) -> None:
+        tr = TimeRange(
+            Time.from_str("2025-12-31 23:00"),
+            Time.from_str("2026-01-01 01:00"),
+        )
+
+        with pytest.raises(ValueError, match="cannot span multiple years"):
+            BarPack(_make_instrument(), TimeFrame.M1, tr, [])
 
     def test_bars_returns_defensive_copy(self) -> None:
         bars = [_make_bar("2026-01-01 10:00")]
@@ -121,7 +147,6 @@ class TestBarPack:
             BarPack(_make_instrument(), TimeFrame.M1, _make_range(), bars)
 
     def test_reject_outside_range_right(self) -> None:
-        # 11:00 исключено полуинтервалом [10:00, 11:00)
         bars = [
             _make_bar("2026-01-01 10:00"),
             _make_bar("2026-01-01 11:00"),
