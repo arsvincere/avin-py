@@ -13,6 +13,7 @@ from avin.domain.data.bar_pack import BarPack
 from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.service.format import Align, format_int, format_table
+from avin.storage.market_data_key import MarketDataKey
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,3 +81,26 @@ class DataDownloadResult:
             alignments=aligns,
             summary=summary,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class DataDeleteResult:
+    key: MarketDataKey
+    deleted: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.key, MarketDataKey):
+            raise TypeError(
+                f"Expected MarketDataKey, got {type(self.key).__name__}"
+            )
+        if not isinstance(self.deleted, bool):
+            raise TypeError(
+                f"Expected bool for 'deleted', "
+                f"got {type(self.deleted).__name__}"
+            )
+
+    def report(self) -> str:
+        if self.deleted:
+            return f"Deleted market data: {self.key}"
+
+        return f"No market data found: {self.key}"

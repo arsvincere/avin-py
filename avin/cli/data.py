@@ -15,6 +15,7 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.year import Year
 from avin.service.facade import Service
+from avin.storage.market_data_key import MarketDataKey
 
 
 @click.group()
@@ -63,3 +64,78 @@ def download(
     click.echo(f"Downloading {md} for {instrument} ({provider})...")
     result = Service.data().download(provider, instrument, md, year)
     click.echo(result.report())
+
+
+@data.command("delete")
+@click.option(
+    "-p",
+    "--provider",
+    type=PROVIDER,
+    default=None,
+    help="Data provider name (if omitted, deletes data for all providers).",
+)
+@click.option(
+    "-i",
+    "--instrument",
+    type=INSTRUMENT_ID,
+    default=None,
+    help="Instrument ID (requires --provider).",
+)
+@click.option(
+    "-d",
+    "--data",
+    "md",
+    type=MARKET_DATA,
+    default=None,
+    help="Market data type (requires --instrument).",
+)
+@click.option(
+    "-y",
+    "--year",
+    type=YEAR,
+    default=None,
+    help="Year to delete (requires --data).",
+)
+@click.option(
+    "-Y",
+    "--yes",
+    is_flag=True,
+    help="Confirm deletion without prompt.",
+)
+def delete(
+    provider: DataProvider | None,
+    instrument: InstrumentId | None,
+    md: MarketData | None,
+    year: Year | None,
+    yes: bool,
+) -> None:
+    """Delete cached market data."""
+    if provider is None and (
+        instrument is not None or md is not None or year is not None
+    ):
+        raise click.UsageError(
+            "Cannot specify '--instrument', '--data' or '--year' "
+            "without '--provider'."
+        )
+    if instrument is None and (md is not None or year is not None):
+        raise click.UsageError(
+            "Cannot specify '--data' or '--year' without '--instrument'."
+        )
+    if md is None and year is not None:
+        raise click.UsageError("Cannot specify '--year' without '--data'.")
+
+    if provider is not None:
+        key = MarketDataKey(provider, instrument, md, year)
+        if not yes:
+            click.confirm(f"Delete market data '{key}'?", abort=True)
+        result = Service.data().delete(key)
+        click.echo(result.report())
+        return
+
+    if not yes:
+        click.confirm("Delete market data for ALL providers?", abort=True)
+
+    service = Service.data()
+    for item in DataProvider:
+        result = service.delete(MarketDataKey(item))
+        click.echo(result.report())

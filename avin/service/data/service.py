@@ -20,10 +20,10 @@ from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
 from avin.service.data.codec import bars_to_df
-from avin.service.data.result import DataDownloadResult
+from avin.service.data.result import DataDeleteResult, DataDownloadResult
 from avin.service.instrument.service import InstrumentService
-from avin.storage import MarketDataKey
 from avin.storage.market_data import MarketDataStorage
+from avin.storage.market_data_key import MarketDataKey
 
 log = logging.getLogger(__name__)
 
@@ -93,6 +93,18 @@ class DataService:
                 raise NotImplementedError(
                     f"Download for {md} is not implemented"
                 )
+
+    def delete(self, key: MarketDataKey) -> DataDeleteResult:
+        if not isinstance(key, MarketDataKey):
+            raise TypeError(
+                f"Expected MarketDataKey, got {type(key).__name__}"
+            )
+
+        existed = self._storage.is_exist(key)
+        if existed:
+            self._storage.delete(key)
+
+        return DataDeleteResult(key, existed)
 
     def _download_bars(
         self,
