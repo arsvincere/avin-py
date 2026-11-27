@@ -13,9 +13,11 @@ from typing import Protocol, Self, cast
 import click
 
 from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.year import Year
 
 
 class _KeyedEnum(Protocol):
@@ -62,7 +64,27 @@ class InstrumentIdType(click.ParamType):
             self.fail(str(exc), param, ctx)
 
 
+class YearType(click.ParamType):
+    name = "year"
+
+    def convert(
+        self,
+        value: object,
+        param: click.Parameter | None,
+        ctx: click.Context | None,
+    ) -> Year:
+        if isinstance(value, Year):
+            return value
+
+        try:
+            return Year.from_key(str(value))
+        except (TypeError, ValueError) as exc:
+            self.fail(str(exc), param, ctx)
+
+
 PROVIDER = EnumKeyChoice(DataProvider)
 EXCHANGE = EnumKeyChoice(Exchange)
 CATEGORY = EnumKeyChoice(Category)
+MARKET_DATA = EnumKeyChoice(MarketData)
 INSTRUMENT_ID = InstrumentIdType()
+YEAR = YearType()

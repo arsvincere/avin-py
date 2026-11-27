@@ -7,8 +7,6 @@
 
 from __future__ import annotations
 
-import logging
-
 from pybit.unified_trading import HTTP
 
 import avin.data.bybit.mapper as mapper
@@ -16,8 +14,6 @@ from avin.domain.data.bar_pack import BarPack
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
-
-log = logging.getLogger(__name__)
 
 _MAX_LIMIT = 1000
 
@@ -29,8 +25,6 @@ class BybitBar:
     def fetch_bars(
         self, i: InstrumentInfo, tf: TimeFrame, tr: TimeRange
     ) -> BarPack:
-        log.debug(f"Bybit fetching {i.iid} {tf} bars {tr}")
-
         raw_bars = self._fetch_raw_bars(
             category=mapper.to_bybit_category(i.category),
             symbol=i.ticker.value,

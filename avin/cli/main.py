@@ -9,6 +9,7 @@ import sys
 
 import click
 
+from avin.cli.data import data
 from avin.cli.instruments import instruments
 from avin.workspace import Workspace, setup_logging
 
@@ -28,6 +29,7 @@ def cli(ctx: click.Context) -> None:
 
 
 cli.add_command(instruments)
+cli.add_command(data)
 
 
 def main() -> None:
