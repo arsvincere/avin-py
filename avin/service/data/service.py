@@ -21,7 +21,6 @@ from avin.domain.time_range import TimeRange
 from avin.domain.year import Year
 from avin.service.data.converter import Converter
 from avin.service.data.df import bars_from_df, bars_to_df
-from avin.service.data.provider import Provider
 from avin.service.data.result import (
     DataConvertResult,
     DataDeleteResult,
@@ -33,6 +32,7 @@ from avin.service.data.result import (
 )
 from avin.service.data.syncer.syncer import DataSyncer
 from avin.service.instrument.service import InstrumentService
+from avin.service.provider import Provider
 from avin.storage.market_data import MarketDataStorage
 from avin.storage.market_data_key import MarketDataKey
 from avin.workspace.data_toml import DataToml

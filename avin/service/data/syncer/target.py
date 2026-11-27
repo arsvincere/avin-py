@@ -17,8 +17,8 @@ from avin.domain.time import Time
 from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
 from avin.service.data.converter import Converter
-from avin.service.data.provider import Provider
 from avin.service.instrument.service import InstrumentService
+from avin.service.provider import Provider
 from avin.storage.market_data_key import MarketDataKey
 from avin.workspace.data_toml import DataProviderSet, DataToml
 

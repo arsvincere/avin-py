@@ -10,6 +10,7 @@ from __future__ import annotations
 from avin.data.bybit.facade import BybitProvider
 from avin.domain.data.bar_pack import BarPack
 from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time import Time
@@ -35,6 +36,18 @@ class Provider:
         match provider:
             case DataProvider.BYBIT:
                 return BybitProvider.first_available_time(i, md)
+
+        raise NotImplementedError(
+            f"{provider} provider is not implemented yet"
+        )
+
+    @classmethod
+    def fetch_instruments(
+        cls, provider: DataProvider
+    ) -> list[InstrumentPack]:
+        match provider:
+            case DataProvider.BYBIT:
+                return BybitProvider.fetch_instruments()
 
         raise NotImplementedError(
             f"{provider} provider is not implemented yet"

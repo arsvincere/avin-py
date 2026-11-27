@@ -9,9 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from avin.data.bybit.facade import BybitProvider
 from avin.domain.data.data_provider import DataProvider
-from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -22,8 +20,9 @@ from avin.service.instrument.result import (
     InstrumentInfoResult,
     InstrumentPruneResult,
 )
-from avin.storage import InstrumentKey
+from avin.service.provider import Provider
 from avin.storage.instrument import InstrumentStorage
+from avin.storage.instrument_key import InstrumentKey
 
 _cache: dict[InstrumentKey, dict[InstrumentId, InstrumentInfo]] = {}
 
@@ -134,7 +133,7 @@ class InstrumentService:
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
 
-        packs = _fetch_packs(provider)
+        packs = Provider.fetch_instruments(provider)
         _evict_provider(provider)
 
         for pack in packs:
@@ -203,17 +202,3 @@ def _evict_provider(provider: DataProvider) -> None:
     stale = [key for key in _cache if key.provider is provider]
     for key in stale:
         del _cache[key]
-
-
-def _fetch_packs(provider: DataProvider) -> list[InstrumentPack]:
-    match provider:
-        case DataProvider.BYBIT:
-            return BybitProvider.fetch_instruments()
-        case DataProvider.TBANK:
-            raise NotImplementedError(
-                "T-Bank provider is not implemented yet"
-            )
-        case DataProvider.MOEXALGO:
-            raise NotImplementedError(
-                "MOEXALGO provider is not implemented yet"
-            )
