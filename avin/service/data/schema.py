@@ -24,7 +24,7 @@ class Schema:
     TICK = pl.Schema(
         {
             "datetime": pl.String,
-            "side": pl.String,
+            "side": pl.Int8,
             "price": pl.Float64,
             "quantity": pl.Float64,
             "value": pl.Float64,

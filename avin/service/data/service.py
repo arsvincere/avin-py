@@ -1,0 +1,188 @@
+# ────────────────────────────────────────────────────────────────────────────
+#  AVIN
+#  Understand the market before trading it.
+#
+#  https://avin.info
+# ────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+import logging
+
+from avin.data.bybit.facade import BybitProvider
+from avin.domain.data.bar_pack import BarPack
+from avin.domain.data.data_provider import DataProvider
+from avin.domain.data.market_data import MarketData
+from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.instrument.instrument_info import InstrumentInfo
+from avin.domain.time import Time
+from avin.domain.time_range import TimeRange
+from avin.domain.timeframe import TimeFrame
+from avin.domain.year import Year
+from avin.service.data.codec import bars_to_df
+from avin.service.data.result import DataDownloadResult
+from avin.service.instrument.service import InstrumentService
+from avin.storage import MarketDataKey
+from avin.storage.market_data import MarketDataStorage
+
+log = logging.getLogger(__name__)
+
+_MD_TO_TF: dict[MarketData, TimeFrame] = {
+    MarketData.BAR_1M: TimeFrame.M1,
+    MarketData.BAR_5M: TimeFrame.M5,
+    MarketData.BAR_10M: TimeFrame.M10,
+    MarketData.BAR_15M: TimeFrame.M15,
+    MarketData.BAR_1H: TimeFrame.H1,
+    MarketData.BAR_4H: TimeFrame.H4,
+    MarketData.BAR_DAY: TimeFrame.DAY,
+    MarketData.BAR_WEEK: TimeFrame.WEEK,
+    MarketData.BAR_MONTH: TimeFrame.MONTH,
+}
+
+
+class DataService:
+    def __init__(
+        self,
+        storage: MarketDataStorage,
+        instrument_service: InstrumentService,
+    ) -> None:
+        self._storage = storage
+        self._instrument_service = instrument_service
+
+    def download(
+        self,
+        provider: DataProvider,
+        iid: InstrumentId,
+        md: MarketData,
+        year: Year | None = None,
+    ) -> DataDownloadResult:
+        if not isinstance(provider, DataProvider):
+            raise TypeError(
+                f"Expected DataProvider, got {type(provider).__name__}"
+            )
+        if not isinstance(iid, InstrumentId):
+            raise TypeError(
+                f"Expected InstrumentId, got {type(iid).__name__}"
+            )
+        if not isinstance(md, MarketData):
+            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
+        if year is not None and not isinstance(year, Year):
+            raise TypeError(f"Expected Year, got {type(year).__name__}")
+
+        if md not in _available_market_data(provider):
+            raise ValueError(f"{provider} does not support {md}")
+
+        i = self._instrument_service.get_instrument(provider, iid)
+
+        match md:
+            case (
+                MarketData.BAR_1M
+                | MarketData.BAR_5M
+                | MarketData.BAR_10M
+                | MarketData.BAR_15M
+                | MarketData.BAR_1H
+                | MarketData.BAR_4H
+                | MarketData.BAR_DAY
+                | MarketData.BAR_WEEK
+                | MarketData.BAR_MONTH
+            ):
+                return self._download_bars(i, md, year)
+            case MarketData.TICK:
+                return self._download_ticks(i, md, year)
+            case _:
+                raise NotImplementedError(
+                    f"Download for {md} is not implemented"
+                )
+
+    def _download_bars(
+        self,
+        i: InstrumentInfo,
+        md: MarketData,
+        year: Year | None,
+    ) -> DataDownloadResult:
+        provider = i.provider
+        tf = _MD_TO_TF[md]
+        begin = _first_available_time(provider, i, md)
+        end = tf.begin_frame(Time.now())
+
+        if year is not None:
+            years = [year]
+        elif begin < end:
+            years = TimeRange(begin, end).years()
+        else:
+            years = []
+
+        saved_packs: list[BarPack] = []
+        for y in years:
+            y_tr = y.time_range()
+            b = max(y_tr.begin, begin)
+            e = min(y_tr.end, end)
+            if b >= e:
+                continue
+
+            tr = TimeRange(b, e)
+            pack = _fetch_bars(provider, i, tf, tr)
+            if pack.is_empty:
+                log.warning(f"No data for {provider} {i} {tf} {tr}")
+                continue
+
+            key = MarketDataKey(provider, i.iid, md, y)
+            df = bars_to_df(pack)
+            self._storage.save(key, df)
+            saved_packs.append(pack)
+
+        return DataDownloadResult(i, md, tuple(saved_packs))
+
+    def _download_ticks(
+        self,
+        i: InstrumentInfo,
+        md: MarketData,
+        year: Year | None,
+    ) -> DataDownloadResult:
+        raise NotImplementedError("Ticks download is not implemented yet")
+
+
+def _available_market_data(provider: DataProvider) -> list[MarketData]:
+    match provider:
+        case DataProvider.BYBIT:
+            return BybitProvider.available_market_data()
+        case DataProvider.TBANK:
+            raise NotImplementedError(
+                "T-Bank provider is not implemented yet"
+            )
+        case DataProvider.MOEXALGO:
+            raise NotImplementedError(
+                "MOEXALGO provider is not implemented yet"
+            )
+
+
+def _first_available_time(
+    provider: DataProvider, i: InstrumentInfo, md: MarketData
+) -> Time:
+    match provider:
+        case DataProvider.BYBIT:
+            return BybitProvider.first_available_time(i, md)
+        case DataProvider.TBANK:
+            raise NotImplementedError(
+                "T-Bank provider is not implemented yet"
+            )
+        case DataProvider.MOEXALGO:
+            raise NotImplementedError(
+                "MOEXALGO provider is not implemented yet"
+            )
+
+
+def _fetch_bars(
+    provider: DataProvider, i: InstrumentInfo, tf: TimeFrame, tr: TimeRange
+) -> BarPack:
+    match provider:
+        case DataProvider.BYBIT:
+            return BybitProvider.fetch_bars(i, tf, tr)
+        case DataProvider.TBANK:
+            raise NotImplementedError(
+                "T-Bank provider is not implemented yet"
+            )
+        case DataProvider.MOEXALGO:
+            raise NotImplementedError(
+                "MOEXALGO provider is not implemented yet"
+            )
