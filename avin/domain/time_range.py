@@ -8,8 +8,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from avin.domain.time import Time
+
+if TYPE_CHECKING:
+    from avin.domain.year import Year
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,3 +44,14 @@ class TimeRange:
 
     def is_empty(self) -> bool:
         return self.begin == self.end
+
+    def years(self) -> list[Year]:
+        from avin.domain.year import Year
+
+        if self.is_empty():
+            return []
+
+        first_year = Year.from_time(self.begin).value
+        last_year = Year.from_time(Time(self.end.ts - 1)).value
+
+        return [Year(y) for y in range(first_year, last_year + 1)]

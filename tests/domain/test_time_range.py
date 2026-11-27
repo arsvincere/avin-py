@@ -12,6 +12,7 @@ from dataclasses import FrozenInstanceError
 import pytest
 from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
+from avin.domain.year import Year
 
 
 class TestTimeRange:
@@ -59,6 +60,41 @@ class TestTimeRange:
 
         assert t1 not in bar1
         assert t1 in bar2
+
+    @pytest.mark.parametrize(
+        ("begin", "end", "expected"),
+        [
+            (
+                Time.from_str("2026-01-01"),
+                Time.from_str("2026-01-01"),
+                [],
+            ),
+            (
+                Time.from_str("2026-03-10"),
+                Time.from_str("2026-05-01"),
+                [Year(2026)],
+            ),
+            (
+                Time.from_str("2025-01-01"),
+                Time.from_str("2026-01-01"),
+                [Year(2025)],
+            ),
+            (
+                Time.from_str("2025-12-31 23:59:59"),
+                Time.from_str("2026-01-01 00:00:01"),
+                [Year(2025), Year(2026)],
+            ),
+            (
+                Time.from_str("2023-06-15"),
+                Time.from_str("2026-02-01"),
+                [Year(2023), Year(2024), Year(2025), Year(2026)],
+            ),
+        ],
+    )
+    def test_years(
+        self, begin: Time, end: Time, expected: list[Year]
+    ) -> None:
+        assert TimeRange(begin, end).years() == expected
 
     def test_equality_hashing_and_immutability(self) -> None:
         t1 = Time(1_000)
