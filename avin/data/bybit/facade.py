@@ -11,13 +11,16 @@ import logging
 import time
 from collections.abc import Callable
 
+import avin.data.bybit.mapper as mapper
 from avin.data.bybit.bar import BybitBar
 from avin.data.bybit.instrument import BybitInstrument
 from avin.domain.data.bar_pack import BarPack
 from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.market_data import MarketData
+from avin.domain.instrument.category import Category
 from avin.domain.instrument.instrument_info import InstrumentInfo
+from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
 
@@ -25,6 +28,8 @@ log = logging.getLogger(__name__)
 
 _MAX_ATTEMPTS = 3
 _RETRY_DELAY_SEC = 10
+_BYBIT_LAUNCH_TIME = Time.from_str("2018-03-01")
+_BYBIT_SPOT_LAUNCH_TIME = Time.from_str("2021-07-01")
 
 
 class BybitProvider:
@@ -40,6 +45,27 @@ class BybitProvider:
             MarketData.BAR_WEEK,
             MarketData.BAR_MONTH,
         ]
+
+    @classmethod
+    def first_available_time(cls, i: InstrumentInfo, md: MarketData) -> Time:
+        if not isinstance(i, InstrumentInfo):
+            raise TypeError(
+                f"Expected InstrumentInfo, got {type(i).__name__}"
+            )
+        if i.provider is not DataProvider.BYBIT:
+            raise ValueError(f"Expected BYBIT instrument, got {i.provider}")
+        if not isinstance(md, MarketData):
+            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
+        if md not in cls.available_market_data():
+            raise ValueError(f"Unsupported Bybit market data: {md}")
+
+        if i.category is Category.PERPETUAL:
+            launch_ms = i.raw_info.get("launchTime")
+            if launch_ms is not None and int(launch_ms) > 0:
+                return mapper.from_bybit_ms(launch_ms)
+            return _BYBIT_LAUNCH_TIME
+
+        return _BYBIT_SPOT_LAUNCH_TIME
 
     @classmethod
     def fetch_instruments(cls) -> list[InstrumentPack]:
@@ -65,7 +91,7 @@ class BybitProvider:
             raise ValueError(f"Expected BYBIT instrument, got {i.provider}")
 
         if tr.is_empty():
-            return BarPack(i, tf, tr, ())
+            raise ValueError(f"Cannot fetch bars for empty time range: {tr}")
 
         bybit = BybitBar()
         task = f"fetch Bybit {i.iid} {tf} bars {tr}"
