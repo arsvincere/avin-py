@@ -11,7 +11,6 @@ import logging
 
 import polars as pl
 
-from avin.data.bybit.facade import BybitProvider
 from avin.domain.data.bar_pack import BarPack
 from avin.domain.data.data_provider import DataProvider
 from avin.domain.data.market_data import MarketData
@@ -19,16 +18,18 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
 from avin.service.data.codec import bars_to_df
+from avin.service.data.provider import Provider
 from avin.service.data.result import (
     DataDeleteResult,
     DataDownloadResult,
     DataInfoResult,
     DataPruneResult,
+    DataSyncResult,
     DataUpdateResult,
 )
+from avin.service.data.syncer.syncer import DataSyncer
 from avin.service.instrument.service import InstrumentService
 from avin.storage.market_data import MarketDataStorage
 from avin.storage.market_data_key import MarketDataKey
@@ -90,7 +91,7 @@ class DataService:
         if year is not None and not isinstance(year, Year):
             raise TypeError(f"Expected Year, got {type(year).__name__}")
 
-        if md not in _available_market_data(provider):
+        if md not in Provider.available_market_data(provider):
             raise ValueError(f"{provider} does not support {md}")
 
         i = self._instrument_service.get_instrument(provider, iid)
@@ -149,7 +150,7 @@ class DataService:
             iid = md_key.iid
             md = md_key.md
 
-            if md not in _available_market_data(provider):
+            if md not in Provider.available_market_data(provider):
                 log.warning(
                     f"Skipped update for {provider} {iid} {md}: "
                     "not supported directly by provider"
@@ -168,6 +169,31 @@ class DataService:
                 )
 
         return DataUpdateResult(tuple(saved_packs))
+
+    def delete(self, key: MarketDataKey) -> DataDeleteResult:
+        if not isinstance(key, MarketDataKey):
+            raise TypeError(
+                f"Expected MarketDataKey, got {type(key).__name__}"
+            )
+
+        existed = self._storage.is_exist(key)
+        if existed:
+            self._storage.delete(key)
+
+        return DataDeleteResult(key, existed)
+
+    def sync(
+        self,
+        manifest: DataToml,
+        *,
+        prefix: MarketDataKey | None = None,
+        force: bool = False,
+        status: bool = False,
+    ) -> DataSyncResult:
+        syncer = DataSyncer(self, self._storage, self._instrument_service)
+        return syncer.sync(
+            manifest, prefix=prefix, force=force, status=status
+        )
 
     def prune(self, manifest: DataToml) -> DataPruneResult:
         if not isinstance(manifest, DataToml):
@@ -189,18 +215,6 @@ class DataService:
 
         return DataPruneResult(tuple(removed))
 
-    def delete(self, key: MarketDataKey) -> DataDeleteResult:
-        if not isinstance(key, MarketDataKey):
-            raise TypeError(
-                f"Expected MarketDataKey, got {type(key).__name__}"
-            )
-
-        existed = self._storage.is_exist(key)
-        if existed:
-            self._storage.delete(key)
-
-        return DataDeleteResult(key, existed)
-
     def _download_bars(
         self,
         i: InstrumentInfo,
@@ -209,7 +223,7 @@ class DataService:
     ) -> DataDownloadResult:
         provider = i.provider
         tf = md.to_tf()
-        begin = _first_available_time(provider, i, md)
+        begin = Provider.first_available_time(provider, i, md)
         end = tf.begin_frame(Time.now())
 
         if year is not None:
@@ -228,7 +242,7 @@ class DataService:
                 continue
 
             tr = TimeRange(b, e)
-            pack = _fetch_bars(provider, i, tf, tr)
+            pack = Provider.fetch_bars(provider, i, tf, tr)
             if pack.is_empty:
                 log.warning(f"No data for {provider} {i} {tf} {tr}")
                 continue
@@ -276,7 +290,7 @@ class DataService:
                 continue
 
             tr = TimeRange(b, e)
-            pack = _fetch_bars(provider, i, tf, tr)
+            pack = Provider.fetch_bars(provider, i, tf, tr)
             if pack.is_empty:
                 log.warning(f"No new data for {provider} {i} {tf} {tr}")
                 continue
@@ -296,49 +310,3 @@ class DataService:
 
     def _update_ticks(self, series_key: MarketDataKey) -> list[BarPack]:
         raise NotImplementedError("Ticks update is not implemented yet")
-
-
-def _available_market_data(provider: DataProvider) -> list[MarketData]:
-    match provider:
-        case DataProvider.BYBIT:
-            return BybitProvider.available_market_data()
-        case DataProvider.TBANK:
-            raise NotImplementedError(
-                "T-Bank provider is not implemented yet"
-            )
-        case DataProvider.MOEXALGO:
-            raise NotImplementedError(
-                "MOEXALGO provider is not implemented yet"
-            )
-
-
-def _first_available_time(
-    provider: DataProvider, i: InstrumentInfo, md: MarketData
-) -> Time:
-    match provider:
-        case DataProvider.BYBIT:
-            return BybitProvider.first_available_time(i, md)
-        case DataProvider.TBANK:
-            raise NotImplementedError(
-                "T-Bank provider is not implemented yet"
-            )
-        case DataProvider.MOEXALGO:
-            raise NotImplementedError(
-                "MOEXALGO provider is not implemented yet"
-            )
-
-
-def _fetch_bars(
-    provider: DataProvider, i: InstrumentInfo, tf: TimeFrame, tr: TimeRange
-) -> BarPack:
-    match provider:
-        case DataProvider.BYBIT:
-            return BybitProvider.fetch_bars(i, tf, tr)
-        case DataProvider.TBANK:
-            raise NotImplementedError(
-                "T-Bank provider is not implemented yet"
-            )
-        case DataProvider.MOEXALGO:
-            raise NotImplementedError(
-                "MOEXALGO provider is not implemented yet"
-            )

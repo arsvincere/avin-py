@@ -64,7 +64,7 @@ def no_sleep(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
 def test_available_market_data() -> None:
     data = BybitProvider.available_market_data()
 
-    assert data == [
+    assert data == {
         MarketData.BAR_1M,
         MarketData.BAR_5M,
         MarketData.BAR_15M,
@@ -73,7 +73,7 @@ def test_available_market_data() -> None:
         MarketData.BAR_DAY,
         MarketData.BAR_WEEK,
         MarketData.BAR_MONTH,
-    ]
+    }
 
 
 def test_first_available_time_perpetual_with_launch_time() -> None:

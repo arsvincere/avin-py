@@ -68,6 +68,13 @@ def format_table(
     all_rows: list[Sequence[str]] = [headers, *rows]
     widths = [max(len(row[i]) for row in all_rows) for i in range(cols)]
 
+    if summary is not None and cols > 0:
+        label, val = summary
+        min_inner = len(label) + len(val) + 3
+        cur_inner = sum(w + 2 for w in widths) + (cols - 1)
+        if min_inner > cur_inner:
+            widths[-1] += min_inner - cur_inner
+
     def rule(left: str, cross: str, right: str) -> str:
         inner = cross.join("─" * (w + 2) for w in widths)
         return f"{left}{inner}{right}"

@@ -130,15 +130,6 @@ def update(
     click.echo(result.report())
 
 
-@data.command("prune")
-def prune() -> None:
-    """Remove cached market data not listed in data.toml."""
-
-    manifest = Workspace.get().data
-    result = Service.data().prune(manifest)
-    click.echo(result.report())
-
-
 @data.command("delete")
 @click.option(
     "-p",
@@ -212,3 +203,93 @@ def delete(
     for item in DataProvider:
         result = service.delete(MarketDataKey(item))
         click.echo(result.report())
+
+
+@data.command("sync")
+@click.option(
+    "-p",
+    "--provider",
+    type=PROVIDER,
+    default=None,
+    help="Filter by data provider.",
+)
+@click.option(
+    "-i",
+    "--instrument",
+    type=INSTRUMENT_ID,
+    default=None,
+    help="Filter by instrument ID (requires --provider).",
+)
+@click.option(
+    "-d",
+    "--data",
+    "md",
+    type=MARKET_DATA,
+    default=None,
+    help="Filter by market data type (requires --instrument).",
+)
+@click.option(
+    "-y",
+    "--year",
+    type=YEAR,
+    default=None,
+    help="Filter by year (requires --data).",
+)
+@click.option(
+    "-f",
+    "--force",
+    is_flag=True,
+    help="Re-download existing files from scratch.",
+)
+@click.option(
+    "-s",
+    "--status",
+    is_flag=True,
+    help="Show sync plan without making any changes.",
+)
+def sync(
+    provider: DataProvider | None,
+    instrument: InstrumentId | None,
+    md: MarketData | None,
+    year: Year | None,
+    force: bool,
+    status: bool,
+) -> None:
+    """Sync market data with data.toml manifest."""
+    if provider is None and (
+        instrument is not None or md is not None or year is not None
+    ):
+        raise click.UsageError(
+            "Cannot specify '--instrument', '--data' or '--year' "
+            "without '--provider'."
+        )
+    if instrument is None and (md is not None or year is not None):
+        raise click.UsageError(
+            "Cannot specify '--data' or '--year' without '--instrument'."
+        )
+    if md is None and year is not None:
+        raise click.UsageError("Cannot specify '--year' without '--data'.")
+    if force and status:
+        raise click.UsageError(
+            "Cannot specify both '--force' and '--status'."
+        )
+
+    prefix = (
+        MarketDataKey(provider, instrument, md, year)
+        if provider is not None
+        else None
+    )
+    manifest = Workspace.get().data
+    result = Service.data().sync(
+        manifest, prefix=prefix, force=force, status=status
+    )
+    click.echo(result.report())
+
+
+@data.command("prune")
+def prune() -> None:
+    """Remove cached market data not listed in data.toml."""
+
+    manifest = Workspace.get().data
+    result = Service.data().prune(manifest)
+    click.echo(result.report())

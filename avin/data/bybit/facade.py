@@ -34,8 +34,8 @@ _BYBIT_SPOT_LAUNCH_TIME = Time.from_str("2021-07-01")
 
 class BybitProvider:
     @classmethod
-    def available_market_data(cls) -> list[MarketData]:
-        return [
+    def available_market_data(cls) -> set[MarketData]:
+        return {
             MarketData.BAR_1M,
             MarketData.BAR_5M,
             MarketData.BAR_15M,
@@ -44,7 +44,7 @@ class BybitProvider:
             MarketData.BAR_DAY,
             MarketData.BAR_WEEK,
             MarketData.BAR_MONTH,
-        ]
+        }
 
     @classmethod
     def first_available_time(cls, i: InstrumentInfo, md: MarketData) -> Time:

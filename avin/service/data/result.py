@@ -338,3 +338,97 @@ class DataDeleteResult:
             return f"Deleted market data: {self.key}"
 
         return f"No market data found: {self.key}"
+
+
+@dataclass(frozen=True, slots=True)
+class DataSyncResult:
+    pruned: tuple[MarketDataKey, ...]
+    downloaded: tuple[MarketDataKey, ...]
+    updated: tuple[MarketDataKey, ...]
+    resampled: tuple[MarketDataKey, ...]
+    is_status: bool = False
+
+    def __post_init__(self) -> None:
+        for name, keys in (
+            ("pruned", self.pruned),
+            ("downloaded", self.downloaded),
+            ("updated", self.updated),
+            ("resampled", self.resampled),
+        ):
+            _check_file_keys(keys, name)
+
+        if not isinstance(self.is_status, bool):
+            raise TypeError(
+                f"Expected bool for 'is_status', "
+                f"got {type(self.is_status).__name__}"
+            )
+
+    @property
+    def is_empty(self) -> bool:
+        return not (
+            self.pruned or self.downloaded or self.updated or self.resampled
+        )
+
+    @property
+    def total(self) -> int:
+        return (
+            len(self.pruned)
+            + len(self.downloaded)
+            + len(self.updated)
+            + len(self.resampled)
+        )
+
+    def report(self) -> str:
+        if self.is_empty:
+            return "Everything is up to date."
+
+        labels = (
+            (
+                ("To prune", self.pruned),
+                ("To download", self.downloaded),
+                ("To update", self.updated),
+                ("To resample", self.resampled),
+            )
+            if self.is_status
+            else (
+                ("Pruned", self.pruned),
+                ("Downloaded", self.downloaded),
+                ("Updated", self.updated),
+                ("Resampled", self.resampled),
+            )
+        )
+
+        headers = ("Action", "Files")
+        aligns: tuple[Align, ...] = ("left", "right")
+        rows = [
+            (label, format_int(len(keys))) for label, keys in labels if keys
+        ]
+        summary_label = (
+            "Total planned:" if self.is_status else "Total synced:"
+        )
+        summary = (summary_label, f"{format_int(self.total)}")
+
+        return format_table(
+            headers,
+            rows,
+            alignments=aligns,
+            summary=summary,
+        )
+
+
+def _check_file_keys(keys: object, name: str) -> None:
+    if not isinstance(keys, tuple):
+        raise TypeError(
+            f"Expected tuple for '{name}', got {type(keys).__name__}"
+        )
+
+    for key in keys:
+        if not isinstance(key, MarketDataKey):
+            raise TypeError(
+                f"Expected MarketDataKey in '{name}', "
+                f"got {type(key).__name__}"
+            )
+        if not key.is_file:
+            raise ValueError(
+                f"Expected file MarketDataKey in '{name}', got '{key}'"
+            )
