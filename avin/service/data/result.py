@@ -64,7 +64,7 @@ class DataInfoResult:
 
     def report(self) -> str:
         if self.is_empty:
-            return "No cached market data found."
+            return "No market data found."
 
         grouped: dict[
             tuple[DataProvider, InstrumentId, MarketData],
@@ -165,6 +165,66 @@ class DataDownloadResult:
             for pack in self.packs
         ]
         summary = ("Total downloaded:", format_int(self.total))
+
+        return format_table(
+            headers,
+            rows,
+            alignments=aligns,
+            summary=summary,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class DataUpdateResult:
+    packs: tuple[BarPack, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.packs, tuple):
+            raise TypeError(
+                f"Expected tuple for 'packs', got {type(self.packs).__name__}"
+            )
+
+        for pack in self.packs:
+            if not isinstance(pack, BarPack):
+                raise TypeError(
+                    f"Expected BarPack in 'packs', got {type(pack).__name__}"
+                )
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.packs
+
+    @property
+    def instruments_count(self) -> int:
+        return len(
+            {(p.instrument.provider, p.instrument.iid) for p in self.packs}
+        )
+
+    @property
+    def total(self) -> int:
+        return sum(len(pack) for pack in self.packs)
+
+    def report(self) -> str:
+        if self.is_empty:
+            return "All market data is up to date."
+
+        headers = ("Provider", "Instrument", "Data", "Year", "Bars")
+        aligns: tuple[Align, ...] = ("left", "left", "left", "left", "right")
+        rows = [
+            (
+                str(pack.instrument.provider),
+                str(pack.instrument.iid),
+                str(pack.tf),
+                str(pack.year),
+                format_int(len(pack)),
+            )
+            for pack in self.packs
+        ]
+        summary = (
+            "Total updated:",
+            f"{format_int(self.instruments_count)} instruments "
+            f"({format_int(self.total)} bars)",
+        )
 
         return format_table(
             headers,

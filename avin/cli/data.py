@@ -82,6 +82,54 @@ def download(
     click.echo(result.report())
 
 
+@data.command("update")
+@click.option(
+    "-p",
+    "--provider",
+    type=PROVIDER,
+    default=None,
+    help="Filter by data provider.",
+)
+@click.option(
+    "-i",
+    "--instrument",
+    type=INSTRUMENT_ID,
+    default=None,
+    help="Filter by instrument ID (requires --provider).",
+)
+@click.option(
+    "-d",
+    "--data",
+    "md",
+    type=MARKET_DATA,
+    default=None,
+    help="Filter by market data type (requires --instrument).",
+)
+def update(
+    provider: DataProvider | None,
+    instrument: InstrumentId | None,
+    md: MarketData | None,
+) -> None:
+    """Update cached market data to the latest completed bars."""
+
+    if provider is None and instrument is not None:
+        raise click.UsageError(
+            "Cannot specify '--instrument' or '--data' without '--provider'."
+        )
+    if instrument is None and md is not None:
+        raise click.UsageError(
+            "Cannot specify '--data' without '--instrument'."
+        )
+
+    prefix = (
+        MarketDataKey(provider, instrument, md)
+        if provider is not None
+        else None
+    )
+    result = Service.data().update(prefix)
+    click.echo(result.report())
+
+
 @data.command("prune")
 def prune() -> None:
     """Remove cached market data not listed in data.toml."""
