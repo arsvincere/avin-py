@@ -12,8 +12,7 @@ from typing import TYPE_CHECKING
 from avin.service.data.result import DataSyncResult
 from avin.service.data.syncer.convert import ConvertStep
 from avin.service.data.syncer.download import DownloadStep
-from avin.service.data.syncer.prune import PruneStep
-from avin.service.data.syncer.target import ManifestTargets
+from avin.service.data.syncer.task import ManifestTasks
 from avin.service.data.syncer.update import UpdateStep
 from avin.service.instrument.service import InstrumentService
 from avin.storage.market_data import MarketDataStorage
@@ -47,12 +46,10 @@ class DataSyncer:
                 f"got {type(instrument_service).__name__}"
             )
 
-        self._targets = ManifestTargets(instrument_service)
-
-        self._prune = PruneStep(storage)
-        self._download = DownloadStep(service, storage, self._targets)
-        self._update = UpdateStep(service, storage, self._targets)
-        self._resample = ConvertStep(storage, self._targets)
+        self._tasks = ManifestTasks(instrument_service)
+        self._download = DownloadStep(service, storage, self._tasks)
+        self._update = UpdateStep(service, storage, self._tasks)
+        self._convert = ConvertStep(service, storage, self._tasks)
 
     def sync(
         self,
@@ -63,33 +60,28 @@ class DataSyncer:
         status: bool = False,
     ) -> DataSyncResult:
         _check_sync_args(manifest, prefix, force, status)
+        self._tasks.validate(manifest, prefix)
 
-        self._targets.validate(manifest, prefix)
-
-        to_prune = self._prune.plan(manifest, prefix)
         to_download = self._download.plan(manifest, prefix, force)
         to_update = self._update.plan(manifest, prefix, force)
-        to_resample = self._resample.plan(manifest, prefix, force)
+        to_convert = self._convert.plan(manifest, prefix, force)
 
         if status:
             return DataSyncResult(
-                pruned=tuple(to_prune),
                 downloaded=tuple(to_download),
                 updated=tuple(to_update),
-                resampled=tuple(t.key for t in to_resample),
+                converted=tuple(to_convert),
                 is_status=True,
             )
 
-        done_pr = self._prune.apply(to_prune)
         done_dl = self._download.apply(to_download)
         done_upd = self._update.apply(to_update)
-        done_rs = self._resample.apply(to_resample)
+        done_conv = self._convert.apply(to_convert)
 
         return DataSyncResult(
-            pruned=tuple(done_pr),
             downloaded=tuple(done_dl),
             updated=tuple(done_upd),
-            resampled=tuple(done_rs),
+            converted=tuple(done_conv),
             is_status=False,
         )
 

@@ -15,6 +15,11 @@ from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.year import Year
+from avin.service.data.syncer.task import (
+    ConvertTask,
+    DownloadTask,
+    UpdateTask,
+)
 from avin.service.format import (
     Align,
     format_int,
@@ -415,20 +420,15 @@ class DataDeleteResult:
 
 @dataclass(frozen=True, slots=True)
 class DataSyncResult:
-    pruned: tuple[MarketDataKey, ...]
-    downloaded: tuple[MarketDataKey, ...]
-    updated: tuple[MarketDataKey, ...]
-    resampled: tuple[MarketDataKey, ...]
+    downloaded: tuple[DownloadTask, ...]
+    updated: tuple[UpdateTask, ...]
+    converted: tuple[ConvertTask, ...]
     is_status: bool = False
 
     def __post_init__(self) -> None:
-        for name, keys in (
-            ("pruned", self.pruned),
-            ("downloaded", self.downloaded),
-            ("updated", self.updated),
-            ("resampled", self.resampled),
-        ):
-            _check_file_keys(keys, name)
+        _check_tasks(self.downloaded, DownloadTask, "downloaded")
+        _check_tasks(self.updated, UpdateTask, "updated")
+        _check_tasks(self.converted, ConvertTask, "converted")
 
         if not isinstance(self.is_status, bool):
             raise TypeError(
@@ -438,18 +438,11 @@ class DataSyncResult:
 
     @property
     def is_empty(self) -> bool:
-        return not (
-            self.pruned or self.downloaded or self.updated or self.resampled
-        )
+        return not (self.downloaded or self.updated or self.converted)
 
     @property
     def total(self) -> int:
-        return (
-            len(self.pruned)
-            + len(self.downloaded)
-            + len(self.updated)
-            + len(self.resampled)
-        )
+        return len(self.downloaded) + len(self.updated) + len(self.converted)
 
     def report(self) -> str:
         if self.is_empty:
@@ -457,29 +450,29 @@ class DataSyncResult:
 
         labels = (
             (
-                ("To prune", self.pruned),
                 ("To download", self.downloaded),
                 ("To update", self.updated),
-                ("To resample", self.resampled),
+                ("To convert", self.converted),
             )
             if self.is_status
             else (
-                ("Pruned", self.pruned),
                 ("Downloaded", self.downloaded),
                 ("Updated", self.updated),
-                ("Resampled", self.resampled),
+                ("Converted", self.converted),
             )
         )
 
         headers = ("Action", "Files")
         aligns: tuple[Align, ...] = ("left", "right")
         rows = [
-            (label, format_int(len(keys))) for label, keys in labels if keys
+            (label, format_int(len(tasks)))
+            for label, tasks in labels
+            if tasks
         ]
         summary_label = (
             "Total planned:" if self.is_status else "Total synced:"
         )
-        summary = (summary_label, f"{format_int(self.total)}")
+        summary = (summary_label, f"{format_int(self.total)} files")
 
         return format_table(
             headers,
@@ -489,19 +482,15 @@ class DataSyncResult:
         )
 
 
-def _check_file_keys(keys: object, name: str) -> None:
-    if not isinstance(keys, tuple):
+def _check_tasks(tasks: object, task_type: type, name: str) -> None:
+    if not isinstance(tasks, tuple):
         raise TypeError(
-            f"Expected tuple for '{name}', got {type(keys).__name__}"
+            f"Expected tuple for '{name}', got {type(tasks).__name__}"
         )
 
-    for key in keys:
-        if not isinstance(key, MarketDataKey):
+    for task in tasks:
+        if not isinstance(task, task_type):
             raise TypeError(
-                f"Expected MarketDataKey in '{name}', "
-                f"got {type(key).__name__}"
-            )
-        if not key.is_file:
-            raise ValueError(
-                f"Expected file MarketDataKey in '{name}', got '{key}'"
+                f"Expected {task_type.__name__} in '{name}', "
+                f"got {type(task).__name__}"
             )

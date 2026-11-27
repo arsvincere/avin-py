@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from avin.service.data.syncer.target import ManifestTargets
+from avin.service.data.syncer.task import DownloadTask, ManifestTasks
 from avin.storage.market_data import MarketDataStorage
 from avin.storage.market_data_key import MarketDataKey
 from avin.workspace.data_toml import DataToml
@@ -23,34 +23,31 @@ class DownloadStep:
         self,
         service: DataService,
         storage: MarketDataStorage,
-        targets: ManifestTargets,
+        tasks: ManifestTasks,
     ) -> None:
         self._service = service
         self._storage = storage
-        self._targets = targets
+        self._tasks = tasks
 
     def plan(
         self,
         manifest: DataToml,
         prefix: MarketDataKey | None,
         force: bool,
-    ) -> list[MarketDataKey]:
-        return [
-            target.key
-            for target in self._targets.native(manifest, prefix)
-            if force or not self._storage.is_exist(target.key)
-        ]
+    ) -> list[DownloadTask]:
+        result: list[DownloadTask] = []
+        for info, md, year in self._tasks.native_items(manifest, prefix):
+            task = DownloadTask(info, md, year)
+            if force or not self._storage.is_exist(task.key):
+                result.append(task)
+        return result
 
-    def apply(self, keys: list[MarketDataKey]) -> list[MarketDataKey]:
-        done: list[MarketDataKey] = []
-        for key in keys:
-            assert key.iid is not None
-            assert key.md is not None
-            assert key.year is not None
+    def apply(self, tasks: list[DownloadTask]) -> list[DownloadTask]:
+        done: list[DownloadTask] = []
+        for task in tasks:
             res = self._service.download(
-                key.provider, key.iid, key.md, key.year
+                task.info.provider, task.info.iid, task.md, task.year
             )
             if not res.is_empty:
-                done.append(key)
-
+                done.append(task)
         return done

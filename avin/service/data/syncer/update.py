@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from avin.domain.data.market_data import MarketData
 from avin.domain.time import Time
-from avin.service.data.syncer.target import ManifestTargets
+from avin.service.data.syncer.task import ManifestTasks, UpdateTask
 from avin.storage.market_data import MarketDataStorage
 from avin.storage.market_data_key import MarketDataKey
 from avin.workspace.data_toml import DataToml
@@ -25,61 +25,64 @@ class UpdateStep:
         self,
         service: DataService,
         storage: MarketDataStorage,
-        targets: ManifestTargets,
+        tasks: ManifestTasks,
     ) -> None:
         self._service = service
         self._storage = storage
-        self._targets = targets
+        self._tasks = tasks
 
     def plan(
         self,
         manifest: DataToml,
         prefix: MarketDataKey | None,
         force: bool,
-    ) -> list[MarketDataKey]:
+    ) -> list[UpdateTask]:
         if force:
             return []
 
         now = Time.now()
-        result: list[MarketDataKey] = []
+        result: list[UpdateTask] = []
 
-        for target in self._targets.native(manifest, prefix):
-            if not self._storage.is_exist(target.key):
+        for info, md, year in self._tasks.native_items(manifest, prefix):
+            task = UpdateTask(info, md, year)
+            if not self._storage.is_exist(task.key):
                 continue
 
-            md_key = MarketDataKey(
-                target.info.provider, target.info.iid, target.md
-            )
+            md_key = MarketDataKey(info.provider, info.iid, md)
             last_t = self._storage.last_time(md_key)
-            if last_t is None:
-                continue
+            assert last_t is not None
 
-            next_begin, end = _update_bounds(target.md, last_t, now)
-            y_end = min(target.year.time_range().end, end)
+            next_begin, end = _update_bounds(md, last_t, now)
+            y_end = min(year.time_range().end, end)
             if next_begin < y_end:
-                result.append(target.key)
+                result.append(task)
 
         return result
 
-    def apply(self, keys: list[MarketDataKey]) -> list[MarketDataKey]:
+    def apply(self, tasks: list[UpdateTask]) -> list[UpdateTask]:
+        by_key = {task.key: task for task in tasks}
         md_keys: list[MarketDataKey] = []
         seen: set[MarketDataKey] = set()
-        for key in keys:
-            md_key = MarketDataKey(key.provider, key.iid, key.md)
+        for task in tasks:
+            md_key = MarketDataKey(task.info.provider, task.info.iid, task.md)
             if md_key not in seen:
                 seen.add(md_key)
                 md_keys.append(md_key)
 
-        done: list[MarketDataKey] = []
+        done: list[UpdateTask] = []
         for md_key in md_keys:
             assert md_key.md is not None
             res = self._service.update(md_key)
-            done.extend(
-                MarketDataKey(
-                    p.instrument.provider, p.instrument.iid, md_key.md, p.year
+            for pack in res.packs:
+                file_key = MarketDataKey(
+                    pack.instrument.provider,
+                    pack.instrument.iid,
+                    md_key.md,
+                    pack.year,
                 )
-                for p in res.packs
-            )
+                task = by_key.get(file_key)
+                if task is not None:
+                    done.append(task)
 
         return done
 

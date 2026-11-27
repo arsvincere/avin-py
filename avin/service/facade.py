@@ -33,6 +33,7 @@ class Service:
     ) -> DataService:
         if storage is None:
             storage = Storage.market_data(Workspace.get().dirs.market_data)
+
         if instrument_service is None:
             instrument_service = cls.instrument()
 

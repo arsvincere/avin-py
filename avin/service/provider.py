@@ -30,39 +30,34 @@ class DataProvider:
         )
 
     @classmethod
-    def first_available_time(
-        cls, provider: Provider, i: InstrumentInfo, md: MarketData
-    ) -> Time:
-        match provider:
+    def first_available_time(cls, i: InstrumentInfo, md: MarketData) -> Time:
+        match i.provider:
             case Provider.BYBIT:
                 return BybitProvider.first_available_time(i, md)
 
         raise NotImplementedError(
-            f"{provider} provider is not implemented yet"
+            f"{i.provider} provider is not implemented yet"
         )
 
     @classmethod
-    def fetch_instruments(cls, provider: Provider) -> list[InstrumentPack]:
-        match provider:
+    def fetch_instruments(cls, p: Provider) -> list[InstrumentPack]:
+        match p:
             case Provider.BYBIT:
                 return BybitProvider.fetch_instruments()
 
-        raise NotImplementedError(
-            f"{provider} provider is not implemented yet"
-        )
+        raise NotImplementedError(f"{p} provider is not implemented yet")
 
     @classmethod
     def fetch_bars(
         cls,
-        provider: Provider,
         i: InstrumentInfo,
         tf: TimeFrame,
         tr: TimeRange,
     ) -> BarPack:
-        match provider:
+        match i.provider:
             case Provider.BYBIT:
                 return BybitProvider.fetch_bars(i, tf, tr)
 
         raise NotImplementedError(
-            f"{provider} provider is not implemented yet"
+            f"{i.provider} provider is not implemented yet"
         )

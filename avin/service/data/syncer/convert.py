@@ -7,51 +7,67 @@
 
 from __future__ import annotations
 
-from avin.domain.data.bar_pack import BarPack
-from avin.service.data.converter import Converter
-from avin.service.data.df import bars_from_df, bars_to_df
-from avin.service.data.syncer.target import DerivedTarget, ManifestTargets
+from typing import TYPE_CHECKING
+
+from avin.service.data.syncer.task import ConvertTask, ManifestTasks
 from avin.storage.market_data import MarketDataStorage
 from avin.storage.market_data_key import MarketDataKey
 from avin.workspace.data_toml import DataToml
+
+if TYPE_CHECKING:
+    from avin.service.data.service import DataService
 
 
 class ConvertStep:
     def __init__(
         self,
+        service: DataService,
         storage: MarketDataStorage,
-        targets: ManifestTargets,
+        tasks: ManifestTasks,
     ) -> None:
+        self._service = service
         self._storage = storage
-        self._targets = targets
+        self._tasks = tasks
 
     def plan(
         self,
         manifest: DataToml,
         prefix: MarketDataKey | None,
         force: bool,
-    ) -> list[DerivedTarget]:
-        return [
-            target
-            for target in self._targets.derived(manifest, prefix)
-            if force or not self._storage.is_exist(target.key)
-        ]
+    ) -> list[ConvertTask]:
+        result: list[ConvertTask] = []
+        for info, source_md, target_md, year in self._tasks.derived_items(
+            manifest, prefix
+        ):
+            task = ConvertTask(info, source_md, target_md, year)
+            if force or self._needs_convert(task):
+                result.append(task)
+        return result
 
-    def apply(self, targets: list[DerivedTarget]) -> list[MarketDataKey]:
-        done: list[MarketDataKey] = []
-        for target in targets:
-            df = self._storage.load(target.source_key)
-            bars = bars_from_df(df)
-            out_bars = Converter.convert_bars(
-                bars, target.source_md.to_tf(), target.target_md.to_tf()
+    def apply(self, tasks: list[ConvertTask]) -> list[ConvertTask]:
+        done: list[ConvertTask] = []
+        for task in tasks:
+            res = self._service.convert(
+                task.info.provider,
+                task.info.iid,
+                task.source_md,
+                task.target_md,
+                task.year,
             )
-            pack = BarPack(
-                target.info,
-                target.target_md.to_tf(),
-                target.year.time_range(),
-                out_bars,
-            )
-            self._storage.save(target.key, bars_to_df(pack))
-            done.append(target.key)
-
+            if not res.is_empty:
+                done.append(task)
         return done
+
+    def _needs_convert(self, task: ConvertTask) -> bool:
+        if not self._storage.is_exist(task.key):
+            return True
+        if not self._storage.is_exist(task.source_key):
+            return False
+
+        src_last = self._storage.last_time(task.source_key)
+        dst_last = self._storage.last_time(task.key)
+        if src_last is None or dst_last is None:
+            return False
+
+        target_tf = task.target_md.to_tf()
+        return dst_last < target_tf.begin_frame(src_last)

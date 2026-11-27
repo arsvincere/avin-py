@@ -14,29 +14,15 @@ from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time import Time
-from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
-from avin.service.data.converter import Converter
 from avin.service.instrument.service import InstrumentService
 from avin.service.provider import DataProvider
 from avin.storage.market_data_key import MarketDataKey
 from avin.workspace.data_toml import DataProviderSet, DataToml
 
-_TF_TO_MD: dict[TimeFrame, MarketData] = {
-    TimeFrame.M1: MarketData.BAR_1M,
-    TimeFrame.M5: MarketData.BAR_5M,
-    TimeFrame.M10: MarketData.BAR_10M,
-    TimeFrame.M15: MarketData.BAR_15M,
-    TimeFrame.H1: MarketData.BAR_1H,
-    TimeFrame.H4: MarketData.BAR_4H,
-    TimeFrame.DAY: MarketData.BAR_DAY,
-    TimeFrame.WEEK: MarketData.BAR_WEEK,
-    TimeFrame.MONTH: MarketData.BAR_MONTH,
-}
-
 
 @dataclass(frozen=True, slots=True)
-class NativeTarget:
+class DownloadTask:
     info: InstrumentInfo
     md: MarketData
     year: Year
@@ -49,17 +35,24 @@ class NativeTarget:
 
 
 @dataclass(frozen=True, slots=True)
-class DerivedTarget:
+class UpdateTask:
     info: InstrumentInfo
-    target_md: MarketData
-    source_md: MarketData
+    md: MarketData
     year: Year
 
     @property
     def key(self) -> MarketDataKey:
         return MarketDataKey(
-            self.info.provider, self.info.iid, self.target_md, self.year
+            self.info.provider, self.info.iid, self.md, self.year
         )
+
+
+@dataclass(frozen=True, slots=True)
+class ConvertTask:
+    info: InstrumentInfo
+    source_md: MarketData
+    target_md: MarketData
+    year: Year
 
     @property
     def source_key(self) -> MarketDataKey:
@@ -67,8 +60,14 @@ class DerivedTarget:
             self.info.provider, self.info.iid, self.source_md, self.year
         )
 
+    @property
+    def key(self) -> MarketDataKey:
+        return MarketDataKey(
+            self.info.provider, self.info.iid, self.target_md, self.year
+        )
 
-class ManifestTargets:
+
+class ManifestTasks:
     def __init__(self, instrument_service: InstrumentService) -> None:
         self._instrument_service = instrument_service
 
@@ -94,17 +93,17 @@ class ManifestTargets:
             for iid in _filter_iid(pset, prefix):
                 self._instrument_service.get_instrument(pset.provider, iid)
 
-    def native(
+    def native_items(
         self, manifest: DataToml, prefix: MarketDataKey | None
-    ) -> list[NativeTarget]:
+    ) -> list[tuple[InstrumentInfo, MarketData, Year]]:
         now = Time.now()
         current_year = Year.from_time(now).value
-        result: list[NativeTarget] = []
+        result: list[tuple[InstrumentInfo, MarketData, Year]] = []
 
         for pset in _filter_sets(manifest, prefix):
             available = DataProvider.available_market_data(pset.provider)
             native_bars, _ = _split_bars(pset, available)
-            items = _native_items(pset, native_bars, prefix)
+            items = _native_specs(pset, native_bars, prefix)
 
             for iid in _filter_iid(pset, prefix):
                 info = self._instrument_service.get_instrument(
@@ -112,9 +111,7 @@ class ManifestTargets:
                 )
                 for md, history_years in items:
                     end = md.to_tf().begin_frame(now) if md.is_bar else now
-                    first_t = DataProvider.first_available_time(
-                        pset.provider, info, md
-                    )
+                    first_t = DataProvider.first_available_time(info, md)
                     if first_t >= end:
                         continue
 
@@ -123,16 +120,16 @@ class ManifestTargets:
                         Year.from_time(first_t).value,
                     )
                     for y in _select_years(min_year, current_year, prefix):
-                        result.append(NativeTarget(info, md, y))
+                        result.append((info, md, y))
 
         return result
 
-    def derived(
+    def derived_items(
         self, manifest: DataToml, prefix: MarketDataKey | None
-    ) -> list[DerivedTarget]:
+    ) -> list[tuple[InstrumentInfo, MarketData, MarketData, Year]]:
         now = Time.now()
         current_year = Year.from_time(now).value
-        result: list[DerivedTarget] = []
+        result: list[tuple[InstrumentInfo, MarketData, MarketData, Year]] = []
 
         for pset in _filter_sets(manifest, prefix):
             if pset.bar_history_years == 0:
@@ -156,7 +153,7 @@ class ManifestTargets:
                 for target_md, source_md in items:
                     end = target_md.to_tf().begin_frame(now)
                     first_t = DataProvider.first_available_time(
-                        pset.provider, info, source_md
+                        info, source_md
                     )
                     if first_t >= end:
                         continue
@@ -166,14 +163,12 @@ class ManifestTargets:
                         Year.from_time(first_t).value,
                     )
                     for y in _select_years(min_year, current_year, prefix):
-                        result.append(
-                            DerivedTarget(info, target_md, source_md, y)
-                        )
+                        result.append((info, source_md, target_md, y))
 
         return result
 
 
-def _native_items(
+def _native_specs(
     pset: DataProviderSet,
     native_bars: list[MarketData],
     prefix: MarketDataKey | None,
@@ -224,7 +219,7 @@ def _split_bars(
     native: list[MarketData] = []
     derived: list[MarketData] = []
     for tf in sorted(set(pset.bar_timeframes)):
-        md = _TF_TO_MD[tf]
+        md = MarketData.from_tf(tf)
         if md in available:
             native.append(md)
         else:
@@ -237,12 +232,14 @@ def _resolve_sources(
     native_bars: list[MarketData],
     derived_bars: list[MarketData],
 ) -> dict[MarketData, MarketData]:
+    from avin.service.data.converter import DataConverter
+
     sources: dict[MarketData, MarketData] = {}
     for target_md in derived_bars:
         candidates = [
             src
             for src in native_bars
-            if Converter.can_convert(src, target_md)
+            if DataConverter.can_convert(src, target_md)
         ]
         if not candidates:
             raise ValueError(
