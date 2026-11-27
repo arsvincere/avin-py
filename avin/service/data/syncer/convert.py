@@ -8,15 +8,15 @@
 from __future__ import annotations
 
 from avin.domain.data.bar_pack import BarPack
-from avin.service.data.codec import bars_from_df, bars_to_df
-from avin.service.data.resampler import Resampler
+from avin.service.data.converter import Converter
+from avin.service.data.df import bars_from_df, bars_to_df
 from avin.service.data.syncer.target import DerivedTarget, ManifestTargets
 from avin.storage.market_data import MarketDataStorage
 from avin.storage.market_data_key import MarketDataKey
 from avin.workspace.data_toml import DataToml
 
 
-class ResampleStep:
+class ConvertStep:
     def __init__(
         self,
         storage: MarketDataStorage,
@@ -42,7 +42,7 @@ class ResampleStep:
         for target in targets:
             df = self._storage.load(target.source_key)
             bars = bars_from_df(df)
-            out_bars = Resampler.resample_bars(
+            out_bars = Converter.convert_bars(
                 bars, target.source_md.to_tf(), target.target_md.to_tf()
             )
             pack = BarPack(

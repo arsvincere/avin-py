@@ -175,6 +175,79 @@ class DataDownloadResult:
 
 
 @dataclass(frozen=True, slots=True)
+class DataConvertResult:
+    instrument: InstrumentInfo
+    source: MarketData
+    target: MarketData
+    packs: tuple[BarPack, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.instrument, InstrumentInfo):
+            raise TypeError(
+                f"Expected InstrumentInfo, "
+                f"got {type(self.instrument).__name__}"
+            )
+        if not isinstance(self.source, MarketData):
+            raise TypeError(
+                f"Expected MarketData, got {type(self.source).__name__}"
+            )
+        if not isinstance(self.target, MarketData):
+            raise TypeError(
+                f"Expected MarketData, got {type(self.target).__name__}"
+            )
+        if not isinstance(self.packs, tuple):
+            raise TypeError(
+                f"Expected tuple for 'packs', got {type(self.packs).__name__}"
+            )
+
+        for pack in self.packs:
+            if not isinstance(pack, BarPack):
+                raise TypeError(
+                    f"Expected BarPack in 'packs', got {type(pack).__name__}"
+                )
+            if pack.instrument != self.instrument:
+                raise ValueError(
+                    f"Pack instrument mismatch: expected {self.instrument}, "
+                    f"got {pack.instrument}"
+                )
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.packs
+
+    @property
+    def total(self) -> int:
+        return sum(len(pack) for pack in self.packs)
+
+    def report(self) -> str:
+        if self.is_empty:
+            return (
+                f"No {self.source} data found to convert for "
+                f"{self.instrument.iid} ({self.instrument.provider})."
+            )
+
+        headers = ("Year", "Source", "Target", "Bars")
+        aligns: tuple[Align, ...] = ("left", "left", "left", "right")
+        rows = [
+            (
+                str(pack.year),
+                str(self.source),
+                str(self.target),
+                format_int(len(pack)),
+            )
+            for pack in self.packs
+        ]
+        summary = ("Total converted:", format_int(self.total))
+
+        return format_table(
+            headers,
+            rows,
+            alignments=aligns,
+            summary=summary,
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class DataUpdateResult:
     packs: tuple[BarPack, ...]
 

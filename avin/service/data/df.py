@@ -12,7 +12,31 @@ import polars as pl
 from avin.domain.chart.bar import Bar
 from avin.domain.data.bar_pack import BarPack
 from avin.domain.time import Time
-from avin.service.data.schema import Schema
+
+
+class Schema:
+    BAR = pl.Schema(
+        {
+            "datetime": pl.String,
+            "open": pl.Float64,
+            "high": pl.Float64,
+            "low": pl.Float64,
+            "close": pl.Float64,
+            "volume": pl.Float64,
+            "timestamp": pl.Int64,
+        }
+    )
+
+    TICK = pl.Schema(
+        {
+            "datetime": pl.String,
+            "side": pl.Int8,
+            "price": pl.Float64,
+            "quantity": pl.Float64,
+            "value": pl.Float64,
+            "timestamp": pl.Int64,
+        }
+    )
 
 
 def bars_to_df(pack: BarPack) -> pl.DataFrame:

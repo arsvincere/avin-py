@@ -19,9 +19,11 @@ from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
 from avin.domain.year import Year
-from avin.service.data.codec import bars_to_df
+from avin.service.data.converter import Converter
+from avin.service.data.df import bars_from_df, bars_to_df
 from avin.service.data.provider import Provider
 from avin.service.data.result import (
+    DataConvertResult,
     DataDeleteResult,
     DataDownloadResult,
     DataInfoResult,
@@ -96,32 +98,63 @@ class DataService:
 
         i = self._instrument_service.get_instrument(provider, iid)
 
-        match md:
-            case (
-                MarketData.BAR_1M
-                | MarketData.BAR_5M
-                | MarketData.BAR_10M
-                | MarketData.BAR_15M
-                | MarketData.BAR_1H
-                | MarketData.BAR_4H
-                | MarketData.BAR_DAY
-                | MarketData.BAR_WEEK
-                | MarketData.BAR_MONTH
-            ):
-                return self._download_bars(i, md, year)
-            case MarketData.TICK:
-                return self._download_ticks(i, md, year)
-            case _:
-                raise NotImplementedError(
-                    f"Download for {md} is not implemented"
-                )
-
         if md.is_bar:
             return self._download_bars(i, md, year)
         if md.is_tick:
             return self._download_ticks(i, md, year)
 
         raise NotImplementedError(f"Download for {md} is not implemented")
+
+    def convert(
+        self,
+        provider: DataProvider,
+        iid: InstrumentId,
+        source: MarketData,
+        target: MarketData,
+        year: Year | None = None,
+    ) -> DataConvertResult:
+        if not isinstance(provider, DataProvider):
+            raise TypeError(
+                f"Expected DataProvider, got {type(provider).__name__}"
+            )
+        if not isinstance(iid, InstrumentId):
+            raise TypeError(
+                f"Expected InstrumentId, got {type(iid).__name__}"
+            )
+        if not isinstance(source, MarketData):
+            raise TypeError(
+                f"Expected MarketData, got {type(source).__name__}"
+            )
+        if not isinstance(target, MarketData):
+            raise TypeError(
+                f"Expected MarketData, got {type(target).__name__}"
+            )
+        if year is not None and not isinstance(year, Year):
+            raise TypeError(f"Expected Year, got {type(year).__name__}")
+
+        if not Converter.can_convert(source, target):
+            raise ValueError(f"Cannot convert {source} to {target}")
+
+        i = self._instrument_service.get_instrument(provider, iid)
+
+        if year is not None:
+            src_key = MarketDataKey(provider, iid, source, year)
+            years = [year] if self._storage.is_exist(src_key) else []
+        else:
+            md_key = MarketDataKey(provider, iid, source)
+            years = self._storage.available_years(md_key)
+
+        if not years:
+            return DataConvertResult(i, source, target, ())
+
+        if source.is_bar and target.is_bar:
+            return self._convert_bars(i, source, target, years)
+        if source.is_tick:
+            return self._convert_ticks(i, source, target, years)
+
+        raise NotImplementedError(
+            f"Conversion from {source} to {target} is not implemented"
+        )
 
     def update(self, prefix: MarketDataKey | None = None) -> DataUpdateResult:
         if prefix is not None:
@@ -262,14 +295,47 @@ class DataService:
     ) -> DataDownloadResult:
         raise NotImplementedError("Ticks download is not implemented yet")
 
-    def _update_bars(self, series_key: MarketDataKey) -> list[BarPack]:
-        assert series_key.iid is not None
-        assert series_key.md is not None
-        provider = series_key.provider
-        iid = series_key.iid
-        md = series_key.md
+    def _convert_bars(
+        self,
+        i: InstrumentInfo,
+        source: MarketData,
+        target: MarketData,
+        years: list[Year],
+    ) -> DataConvertResult:
+        in_tf = source.to_tf()
+        out_tf = target.to_tf()
 
-        last_t = self._storage.last_time(series_key)
+        saved_packs: list[BarPack] = []
+        for y in years:
+            src_key = MarketDataKey(i.provider, i.iid, source, y)
+            bars = bars_from_df(self._storage.load(src_key))
+            out_bars = Converter.convert_bars(bars, in_tf, out_tf)
+
+            pack = BarPack(i, out_tf, y.time_range(), out_bars)
+            dst_key = MarketDataKey(i.provider, i.iid, target, y)
+            self._storage.save(dst_key, bars_to_df(pack))
+
+            saved_packs.append(pack)
+
+        return DataConvertResult(i, source, target, tuple(saved_packs))
+
+    def _convert_ticks(
+        self,
+        i: InstrumentInfo,
+        source: MarketData,
+        target: MarketData,
+        years: list[Year],
+    ) -> DataConvertResult:
+        raise NotImplementedError("Ticks conversion is not implemented yet")
+
+    def _update_bars(self, md_key: MarketDataKey) -> list[BarPack]:
+        assert md_key.iid is not None
+        assert md_key.md is not None
+        provider = md_key.provider
+        iid = md_key.iid
+        md = md_key.md
+
+        last_t = self._storage.last_time(md_key)
         if last_t is None:
             return []
 
@@ -308,5 +374,5 @@ class DataService:
 
         return saved_packs
 
-    def _update_ticks(self, series_key: MarketDataKey) -> list[BarPack]:
+    def _update_ticks(self, md_key: MarketDataKey) -> list[BarPack]:
         raise NotImplementedError("Ticks update is not implemented yet")

@@ -14,9 +14,9 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.timeframe import TimeFrame
 
 
-class Resampler:
+class Converter:
     @classmethod
-    def can_resample(cls, source: MarketData, target: MarketData) -> bool:
+    def can_convert(cls, source: MarketData, target: MarketData) -> bool:
         if source is target:
             return False
 
@@ -35,7 +35,7 @@ class Resampler:
         return False
 
     @classmethod
-    def resample_bars(
+    def convert_bars(
         cls,
         bars: Iterable[Bar],
         in_tf: TimeFrame,
@@ -44,7 +44,7 @@ class Resampler:
         raise NotImplementedError("Bar resampling is not implemented yet")
 
     @classmethod
-    def resample_ticks(
+    def convert_ticks(
         cls,
         ticks: Iterable[object],
         out_md: MarketData,

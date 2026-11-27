@@ -82,6 +82,60 @@ def download(
     click.echo(result.report())
 
 
+@data.command("convert")
+@click.option(
+    "-p",
+    "--provider",
+    type=PROVIDER,
+    required=True,
+    help="Data provider name.",
+)
+@click.option(
+    "-i",
+    "--instrument",
+    type=INSTRUMENT_ID,
+    required=True,
+    help="Instrument ID (e.g. bybit.perpetual.btcusdt).",
+)
+@click.option(
+    "-d",
+    "--data",
+    "source",
+    type=MARKET_DATA,
+    required=True,
+    help="Source market data type (e.g. bar_1m).",
+)
+@click.option(
+    "-t",
+    "--target",
+    type=MARKET_DATA,
+    required=True,
+    help="Target market data type (e.g. bar_5m).",
+)
+@click.option(
+    "-y",
+    "--year",
+    type=YEAR,
+    default=None,
+    help="Year to convert (defaults to all available years).",
+)
+def convert(
+    provider: DataProvider,
+    instrument: InstrumentId,
+    source: MarketData,
+    target: MarketData,
+    year: Year | None,
+) -> None:
+    """Convert market data to another timeframe or type."""
+    click.echo(
+        f"Converting {source} -> {target} for {instrument} ({provider})..."
+    )
+    result = Service.data().convert(
+        provider, instrument, source, target, year
+    )
+    click.echo(result.report())
+
+
 @data.command("update")
 @click.option(
     "-p",

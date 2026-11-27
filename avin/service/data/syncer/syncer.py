@@ -10,9 +10,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from avin.service.data.result import DataSyncResult
+from avin.service.data.syncer.convert import ConvertStep
 from avin.service.data.syncer.download import DownloadStep
 from avin.service.data.syncer.prune import PruneStep
-from avin.service.data.syncer.resample import ResampleStep
 from avin.service.data.syncer.target import ManifestTargets
 from avin.service.data.syncer.update import UpdateStep
 from avin.service.instrument.service import InstrumentService
@@ -52,7 +52,7 @@ class DataSyncer:
         self._prune = PruneStep(storage)
         self._download = DownloadStep(service, storage, self._targets)
         self._update = UpdateStep(service, storage, self._targets)
-        self._resample = ResampleStep(storage, self._targets)
+        self._resample = ConvertStep(storage, self._targets)
 
     def sync(
         self,

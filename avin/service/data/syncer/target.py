@@ -16,8 +16,8 @@ from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time import Time
 from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
+from avin.service.data.converter import Converter
 from avin.service.data.provider import Provider
-from avin.service.data.resampler import Resampler
 from avin.service.instrument.service import InstrumentService
 from avin.storage.market_data_key import MarketDataKey
 from avin.workspace.data_toml import DataProviderSet, DataToml
@@ -242,7 +242,7 @@ def _resolve_sources(
         candidates = [
             src
             for src in native_bars
-            if Resampler.can_resample(src, target_md)
+            if Converter.can_convert(src, target_md)
         ]
         if not candidates:
             raise ValueError(

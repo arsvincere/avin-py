@@ -16,7 +16,7 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time import Time
 from avin.domain.year import Year
-from avin.service.data.schema import Schema
+from avin.service.data.df import Schema
 from avin.storage.market_data import MarketDataStorage
 from avin.storage.market_data_key import MarketDataKey
 
