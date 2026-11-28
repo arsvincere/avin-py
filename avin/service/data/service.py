@@ -166,7 +166,7 @@ class DataService:
                 f"Expected bool for 'status', got {type(status).__name__}"
             )
 
-        syncer = DataSyncer(self, self._storage, self._instrument_service)
+        syncer = DataSyncer(self._storage, self._instrument_service)
         return syncer.sync(manifest, force, status)
 
     def prune(self, manifest: DataToml) -> DataPruneResult:

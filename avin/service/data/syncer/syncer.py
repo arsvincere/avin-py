@@ -7,31 +7,29 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
-from avin.service.data.syncer.convert import ConvertStep
-from avin.service.data.syncer.download import DownloadStep
-from avin.service.data.syncer.result import DataSyncResult, ManifestTasks
-from avin.service.data.syncer.update import UpdateStep
+from avin.service.data.syncer.plan import SyncPlan
+from avin.service.data.syncer.result import DataSyncResult
+from avin.service.data.syncer.step import (
+    ConvertStep,
+    DownloadStep,
+    UpdateStep,
+)
 from avin.service.instruments.service import InstrumentsService
 from avin.storage.data import DataStorage
 from avin.workspace.data_toml import DataToml
-
-if TYPE_CHECKING:
-    from avin.service.data.service import DataService
 
 
 class DataSyncer:
     def __init__(
         self,
-        data_service: DataService,
         storage: DataStorage,
         instrument_service: InstrumentsService,
     ) -> None:
-        self._tasks = ManifestTasks(instrument_service)
-        self._download = DownloadStep(data_service, storage, self._tasks)
-        self._update = UpdateStep(data_service, storage, self._tasks)
-        self._convert = ConvertStep(data_service, storage, self._tasks)
+        self._storage = storage
+        self._instrument_service = instrument_service
+        self._download = DownloadStep(storage, instrument_service)
+        self._update = UpdateStep(storage, instrument_service)
+        self._convert = ConvertStep(storage, instrument_service)
 
     def sync(
         self,
@@ -39,23 +37,18 @@ class DataSyncer:
         force: bool,
         status: bool,
     ) -> DataSyncResult:
-        self._tasks.validate(manifest)
-
-        to_download = self._download.plan(manifest, force)
-        to_update = self._update.plan(manifest, force)
-        to_convert = self._convert.plan(manifest, force)
-
+        plan = SyncPlan(
+            manifest,
+            self._storage,
+            self._instrument_service,
+            force=force,
+        )
         if status:
-            return DataSyncResult(
-                downloaded=tuple(to_download),
-                updated=tuple(to_update),
-                converted=tuple(to_convert),
-                is_status=True,
-            )
+            return plan.to_status_result()
 
-        done_download = self._download.apply(to_download)
-        done_update = self._update.apply(to_update)
-        done_convert = self._convert.apply(to_convert)
+        done_download = self._download.apply(plan.download_tasks)
+        done_update = self._update.apply(plan.update_tasks)
+        done_convert = self._convert.apply(plan.convert_tasks)
 
         return DataSyncResult(
             downloaded=tuple(done_download),
