@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import avin.service.instrument.service as service_mod
+import avin.service.instruments.service as service_mod
 import pytest
 from avin.data.bybit.facade import BybitProvider
 from avin.domain.data.instrument_pack import InstrumentPack
@@ -20,9 +20,9 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.price import Price
 from avin.domain.quantity import Quantity
-from avin.service.instrument.service import InstrumentService
-from avin.storage.instrument import InstrumentStorage
-from avin.storage.instrument_key import InstrumentKey
+from avin.service.instruments.service import InstrumentsService
+from avin.storage.instruments import InstrumentsStorage
+from avin.storage.instruments_key import InstrumentsKey
 
 
 @pytest.fixture(autouse=True)
@@ -80,17 +80,17 @@ def test_cache_bybit_saves_and_populates_memory_cache(
         classmethod(lambda cls: [crypto, perp]),
     )
 
-    storage = InstrumentStorage(tmp_path)
-    service = InstrumentService(storage)
+    storage = InstrumentsStorage(tmp_path)
+    service = InstrumentsService(storage)
     res = service.cache(Provider.BYBIT)
 
     assert res.provider is Provider.BYBIT
     assert res.total == 3
     assert storage.is_exist(
-        InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+        InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
     )
     assert storage.is_exist(
-        InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
+        InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
     )
 
     monkeypatch.setattr(
@@ -108,14 +108,14 @@ def test_cache_bybit_saves_and_populates_memory_cache(
 def test_cache_unimplemented_providers_raise(
     tmp_path: Path, provider: Provider
 ) -> None:
-    service = InstrumentService(InstrumentStorage(tmp_path))
+    service = InstrumentsService(InstrumentsStorage(tmp_path))
 
     with pytest.raises(NotImplementedError):
         service.cache(provider)
 
 
 def test_cache_invalid_provider_type(tmp_path: Path) -> None:
-    service = InstrumentService(InstrumentStorage(tmp_path))
+    service = InstrumentsService(InstrumentsStorage(tmp_path))
 
     with pytest.raises(TypeError, match="Expected DataProvider"):
         service.cache("bybit")  # type: ignore[arg-type]
@@ -127,12 +127,12 @@ def test_cache_invalid_provider_type(tmp_path: Path) -> None:
 def test_delete_existing_and_missing_evicts_memory_cache(
     tmp_path: Path,
 ) -> None:
-    storage = InstrumentStorage(tmp_path)
-    key = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
+    storage = InstrumentsStorage(tmp_path)
+    key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
     btc = _instrument()
     storage.save(key, [btc])
 
-    service = InstrumentService(storage)
+    service = InstrumentsService(storage)
     assert service.get_instrument(Provider.BYBIT, btc.iid) == btc
     assert key in service_mod._cache
 
@@ -146,23 +146,23 @@ def test_delete_existing_and_missing_evicts_memory_cache(
 
 
 def test_delete_invalid_type(tmp_path: Path) -> None:
-    service = InstrumentService(InstrumentStorage(tmp_path))
+    service = InstrumentsService(InstrumentsStorage(tmp_path))
 
     with pytest.raises(TypeError, match="Expected DataProvider"):
         service.delete("bybit")  # type: ignore[arg-type]
 
 
 def test_prune_removes_disallowed_and_evicts_cache(tmp_path: Path) -> None:
-    storage = InstrumentStorage(tmp_path)
-    bybit_key = InstrumentKey(
+    storage = InstrumentsStorage(tmp_path)
+    bybit_key = InstrumentsKey(
         Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     )
-    tbank_key = InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
+    tbank_key = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     sber = _instrument(Provider.TBANK, "MOEX.SHARE.SBER", "Sberbank")
     storage.save(bybit_key, [_instrument()])
     storage.save(tbank_key, [sber])
 
-    service = InstrumentService(storage)
+    service = InstrumentsService(storage)
     service.get_instrument(Provider.TBANK, sber.iid)
     assert tbank_key in service_mod._cache
 
@@ -177,7 +177,7 @@ def test_prune_removes_disallowed_and_evicts_cache(tmp_path: Path) -> None:
 
 
 def test_prune_invalid_provider_in_iterable(tmp_path: Path) -> None:
-    service = InstrumentService(InstrumentStorage(tmp_path))
+    service = InstrumentsService(InstrumentsStorage(tmp_path))
 
     with pytest.raises(TypeError, match="Expected DataProvider"):
         service.prune(["bybit"])  # type: ignore[list-item]
@@ -187,13 +187,13 @@ def test_prune_invalid_provider_in_iterable(tmp_path: Path) -> None:
 
 
 def test_info_empty_and_populated(tmp_path: Path) -> None:
-    storage = InstrumentStorage(tmp_path)
-    service = InstrumentService(storage)
+    storage = InstrumentsStorage(tmp_path)
+    service = InstrumentsService(storage)
 
     assert service.info().is_empty
 
-    k1 = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
-    k2 = InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
+    k1 = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    k2 = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     storage.save(k1, [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")])
     storage.save(
         k2,
@@ -213,12 +213,12 @@ def test_info_empty_and_populated(tmp_path: Path) -> None:
 
 
 def test_get_instrument_success_and_errors(tmp_path: Path) -> None:
-    storage = InstrumentStorage(tmp_path)
-    key = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
+    storage = InstrumentsStorage(tmp_path)
+    key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
     btc = _instrument()
     storage.save(key, [btc])
 
-    service = InstrumentService(storage)
+    service = InstrumentsService(storage)
     assert service.get_instrument(Provider.BYBIT, btc.iid) == btc
 
     with pytest.raises(LookupError, match="not found"):
@@ -250,7 +250,7 @@ def test_get_instrument_success_and_errors(tmp_path: Path) -> None:
 def test_get_instrument_invalid_types(
     tmp_path: Path, args: tuple[object, object], match: str
 ) -> None:
-    service = InstrumentService(InstrumentStorage(tmp_path))
+    service = InstrumentsService(InstrumentsStorage(tmp_path))
 
     with pytest.raises(TypeError, match=match):
         service.get_instrument(*args)  # type: ignore[arg-type]
@@ -260,11 +260,11 @@ def test_get_instrument_invalid_types(
 
 
 def test_get_list_filters_and_missing_raises(tmp_path: Path) -> None:
-    storage = InstrumentStorage(tmp_path)
-    crypto_key = InstrumentKey(
+    storage = InstrumentsStorage(tmp_path)
+    crypto_key = InstrumentsKey(
         Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
     )
-    perp_key = InstrumentKey(
+    perp_key = InstrumentsKey(
         Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     )
     btc_spot = _instrument(iid="BYBIT.CRYPTO.BTCUSDT")
@@ -272,7 +272,7 @@ def test_get_list_filters_and_missing_raises(tmp_path: Path) -> None:
     storage.save(crypto_key, [btc_spot])
     storage.save(perp_key, [btc_perp])
 
-    service = InstrumentService(storage)
+    service = InstrumentsService(storage)
     assert service.get_list(Provider.BYBIT) == [btc_spot, btc_perp]
     assert service.get_list(
         Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
@@ -291,9 +291,11 @@ def test_get_list_filters_and_missing_raises(tmp_path: Path) -> None:
 
 
 def test_search_ranking_and_filters(tmp_path: Path) -> None:
-    storage = InstrumentStorage(tmp_path)
-    tbank_key = InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
-    bybit_key = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    storage = InstrumentsStorage(tmp_path)
+    tbank_key = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
+    bybit_key = InstrumentsKey(
+        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+    )
     name_match = _instrument(
         Provider.TBANK, "MOEX.SHARE.SBER", "Wrapped BTC ETF"
     )
@@ -303,7 +305,7 @@ def test_search_ranking_and_filters(tmp_path: Path) -> None:
     storage.save(tbank_key, [name_match, other])
     storage.save(bybit_key, [id_match])
 
-    service = InstrumentService(storage)
+    service = InstrumentsService(storage)
 
     assert service.search("  BTC ") == [id_match, name_match]
     assert service.search(
@@ -324,7 +326,7 @@ def test_search_ranking_and_filters(tmp_path: Path) -> None:
 def test_search_invalid_types(
     tmp_path: Path, kwargs: dict[str, object], match: str
 ) -> None:
-    service = InstrumentService(InstrumentStorage(tmp_path))
+    service = InstrumentsService(InstrumentsStorage(tmp_path))
 
     with pytest.raises(TypeError, match=match):
         service.search(**kwargs)  # type: ignore[arg-type]

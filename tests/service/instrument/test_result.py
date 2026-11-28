@@ -16,13 +16,13 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.price import Price
 from avin.domain.quantity import Quantity
-from avin.service.instrument.result import (
+from avin.service.instruments.result import (
     InstrumentCacheResult,
     InstrumentDeleteResult,
     InstrumentInfoResult,
     InstrumentPruneResult,
 )
-from avin.storage.instrument_key import InstrumentKey
+from avin.storage.instruments_key import InstrumentsKey
 
 
 def _instrument(
@@ -124,8 +124,8 @@ def test_info_result_empty() -> None:
 
 
 def test_info_result_valid_and_report() -> None:
-    k1 = InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
-    k2 = InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
+    k1 = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    k2 = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     res = InstrumentInfoResult(((k1, 500, 1024), (k2, 1000, 2048)))
 
     assert not res.is_empty
@@ -145,14 +145,14 @@ def test_info_result_valid_and_report() -> None:
         ([], TypeError, "Expected tuple"),
         ((("bybit", 10, 100),), TypeError, "Expected InstrumentKey"),
         (
-            ((InstrumentKey(Provider.BYBIT), 10, 100),),
+            ((InstrumentsKey(Provider.BYBIT), 10, 100),),
             ValueError,
             "Expected file InstrumentKey",
         ),
         (
             (
                 (
-                    InstrumentKey(
+                    InstrumentsKey(
                         Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
                     ),
                     True,
@@ -165,7 +165,7 @@ def test_info_result_valid_and_report() -> None:
         (
             (
                 (
-                    InstrumentKey(
+                    InstrumentsKey(
                         Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
                     ),
                     0,
@@ -178,7 +178,7 @@ def test_info_result_valid_and_report() -> None:
         (
             (
                 (
-                    InstrumentKey(
+                    InstrumentsKey(
                         Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
                     ),
                     10,
@@ -191,7 +191,7 @@ def test_info_result_valid_and_report() -> None:
         (
             (
                 (
-                    InstrumentKey(
+                    InstrumentsKey(
                         Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
                     ),
                     10,

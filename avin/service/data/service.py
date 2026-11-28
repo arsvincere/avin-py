@@ -19,29 +19,29 @@ from avin.service.data.result import (
     DataDownloadResult,
     DataInfoResult,
     DataPruneResult,
-    DataSyncResult,
     DataUpdateResult,
 )
+from avin.service.data.syncer.result import DataSyncResult
 from avin.service.data.syncer.syncer import DataSyncer
 from avin.service.data.updater import DataUpdater
-from avin.service.instrument.service import InstrumentService
+from avin.service.instruments.service import InstrumentsService
 from avin.service.provider import DataProvider
-from avin.storage.market_data import MarketDataStorage
-from avin.storage.market_data_key import MarketDataKey
+from avin.storage.data import DataStorage
+from avin.storage.data_key import DataKey
 from avin.workspace.data_toml import DataToml
 
 
 class DataService:
     def __init__(
         self,
-        storage: MarketDataStorage,
-        instrument_service: InstrumentService,
+        storage: DataStorage,
+        instrument_service: InstrumentsService,
     ) -> None:
-        if not isinstance(storage, MarketDataStorage):
+        if not isinstance(storage, DataStorage):
             raise TypeError(
                 f"Expected MarketDataStorage, got {type(storage).__name__}"
             )
-        if not isinstance(instrument_service, InstrumentService):
+        if not isinstance(instrument_service, InstrumentsService):
             raise TypeError(
                 f"Expected InstrumentService, "
                 f"got {type(instrument_service).__name__}"
@@ -56,7 +56,7 @@ class DataService:
                 f"Expected Provider, got {type(provider).__name__}"
             )
 
-        prefix = MarketDataKey(provider) if provider is not None else None
+        prefix = DataKey(provider) if provider is not None else None
         items = tuple(
             (key, self._storage.size(key))
             for key in self._storage.keys(prefix)
@@ -120,9 +120,9 @@ class DataService:
         converter = DataConverter(self._storage, self._instrument_service)
         return converter.convert(provider, iid, source, target, year)
 
-    def update(self, prefix: MarketDataKey | None = None) -> DataUpdateResult:
+    def update(self, prefix: DataKey | None = None) -> DataUpdateResult:
         if prefix is not None:
-            if not isinstance(prefix, MarketDataKey):
+            if not isinstance(prefix, DataKey):
                 raise TypeError(
                     f"Expected MarketDataKey, got {type(prefix).__name__}"
                 )
@@ -134,8 +134,8 @@ class DataService:
         updater = DataUpdater(self._storage, self._instrument_service)
         return updater.update(prefix)
 
-    def delete(self, key: MarketDataKey) -> DataDeleteResult:
-        if not isinstance(key, MarketDataKey):
+    def delete(self, key: DataKey) -> DataDeleteResult:
+        if not isinstance(key, DataKey):
             raise TypeError(
                 f"Expected MarketDataKey, got {type(key).__name__}"
             )
@@ -150,14 +150,24 @@ class DataService:
         self,
         manifest: DataToml,
         *,
-        prefix: MarketDataKey | None = None,
         force: bool = False,
         status: bool = False,
     ) -> DataSyncResult:
+        if not isinstance(manifest, DataToml):
+            raise TypeError(
+                f"Expected DataToml, got {type(manifest).__name__}"
+            )
+        if not isinstance(force, bool):
+            raise TypeError(
+                f"Expected bool for 'force', got {type(force).__name__}"
+            )
+        if not isinstance(status, bool):
+            raise TypeError(
+                f"Expected bool for 'status', got {type(status).__name__}"
+            )
+
         syncer = DataSyncer(self, self._storage, self._instrument_service)
-        return syncer.sync(
-            manifest, prefix=prefix, force=force, status=status
-        )
+        return syncer.sync(manifest, force, status)
 
     def prune(self, manifest: DataToml) -> DataPruneResult:
         if not isinstance(manifest, DataToml):
@@ -165,7 +175,7 @@ class DataService:
                 f"Expected DataToml, got {type(manifest).__name__}"
             )
 
-        removed: list[tuple[MarketDataKey, int]] = []
+        removed: list[tuple[DataKey, int]] = []
         for key in self._storage.keys():
             assert key.iid is not None
             assert key.md is not None

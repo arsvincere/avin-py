@@ -15,7 +15,7 @@ from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.year import Year
 from avin.service.facade import Service
-from avin.storage.market_data_key import MarketDataKey
+from avin.storage.data_key import DataKey
 from avin.workspace.workspace import Workspace
 
 
@@ -176,9 +176,7 @@ def update(
         )
 
     prefix = (
-        MarketDataKey(provider, instrument, md)
-        if provider is not None
-        else None
+        DataKey(provider, instrument, md) if provider is not None else None
     )
     result = Service.data().update(prefix)
     click.echo(result.report())
@@ -243,7 +241,7 @@ def delete(
         raise click.UsageError("Cannot specify '--year' without '--data'.")
 
     if provider is not None:
-        key = MarketDataKey(provider, instrument, md, year)
+        key = DataKey(provider, instrument, md, year)
         if not yes:
             click.confirm(f"Delete market data '{key}'?", abort=True)
         result = Service.data().delete(key)
@@ -255,40 +253,11 @@ def delete(
 
     service = Service.data()
     for item in Provider:
-        result = service.delete(MarketDataKey(item))
+        result = service.delete(DataKey(item))
         click.echo(result.report())
 
 
 @data.command("sync")
-@click.option(
-    "-p",
-    "--provider",
-    type=PROVIDER,
-    default=None,
-    help="Filter by data provider.",
-)
-@click.option(
-    "-i",
-    "--instrument",
-    type=INSTRUMENT_ID,
-    default=None,
-    help="Filter by instrument ID (requires --provider).",
-)
-@click.option(
-    "-d",
-    "--data",
-    "md",
-    type=MARKET_DATA,
-    default=None,
-    help="Filter by market data type (requires --instrument).",
-)
-@click.option(
-    "-y",
-    "--year",
-    type=YEAR,
-    default=None,
-    help="Filter by year (requires --data).",
-)
 @click.option(
     "-f",
     "--force",
@@ -302,41 +271,18 @@ def delete(
     help="Show sync plan without making any changes.",
 )
 def sync(
-    provider: Provider | None,
-    instrument: InstrumentId | None,
-    md: MarketData | None,
-    year: Year | None,
     force: bool,
     status: bool,
 ) -> None:
     """Sync market data with data.toml manifest."""
-    if provider is None and (
-        instrument is not None or md is not None or year is not None
-    ):
-        raise click.UsageError(
-            "Cannot specify '--instrument', '--data' or '--year' "
-            "without '--provider'."
-        )
-    if instrument is None and (md is not None or year is not None):
-        raise click.UsageError(
-            "Cannot specify '--data' or '--year' without '--instrument'."
-        )
-    if md is None and year is not None:
-        raise click.UsageError("Cannot specify '--year' without '--data'.")
+
     if force and status:
         raise click.UsageError(
             "Cannot specify both '--force' and '--status'."
         )
 
-    prefix = (
-        MarketDataKey(provider, instrument, md, year)
-        if provider is not None
-        else None
-    )
     manifest = Workspace.get().data
-    result = Service.data().sync(
-        manifest, prefix=prefix, force=force, status=status
-    )
+    result = Service.data().sync(manifest, force=force, status=status)
     click.echo(result.report())
 
 

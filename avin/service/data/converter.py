@@ -10,7 +10,6 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from avin.domain.chart.bar import Bar
-from avin.domain.data.bar_pack import BarPack
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -19,16 +18,16 @@ from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
 from avin.service.data.df import bars_from_df, bars_to_df
 from avin.service.data.result import DataConvertResult
-from avin.service.instrument.service import InstrumentService
-from avin.storage.market_data import MarketDataStorage
-from avin.storage.market_data_key import MarketDataKey
+from avin.service.instruments.service import InstrumentsService
+from avin.storage.data import DataStorage
+from avin.storage.data_key import DataKey
 
 
 class DataConverter:
     def __init__(
         self,
-        storage: MarketDataStorage,
-        instrument_service: InstrumentService,
+        storage: DataStorage,
+        instrument_service: InstrumentsService,
     ) -> None:
         self._storage = storage
         self._instrument_service = instrument_service
@@ -47,10 +46,10 @@ class DataConverter:
         i = self._instrument_service.get_instrument(provider, iid)
 
         if year is not None:
-            src_key = MarketDataKey(provider, iid, source, year)
+            src_key = DataKey(provider, iid, source, year)
             years = [year] if self._storage.is_exist(src_key) else []
         else:
-            md_key = MarketDataKey(provider, iid, source)
+            md_key = DataKey(provider, iid, source)
             years = self._storage.available_years(md_key)
 
         if not years:
@@ -77,11 +76,6 @@ class DataConverter:
                 return source.to_tf() <= TimeFrame.DAY
             return target.to_tf().seconds % source.to_tf().seconds == 0
 
-        if source.is_tick:
-            raise NotImplementedError(
-                "Tick conversion is not implemented yet"
-            )
-
         return False
 
     def _convert_bars(
@@ -94,19 +88,17 @@ class DataConverter:
         in_tf = source.to_tf()
         out_tf = target.to_tf()
 
-        saved_packs: list[BarPack] = []
+        converted: list[tuple[Year, int]] = []
         for y in years:
-            src_key = MarketDataKey(i.provider, i.iid, source, y)
+            src_key = DataKey(i.provider, i.iid, source, y)
             bars = bars_from_df(self._storage.load(src_key))
             out_bars = _convert_bars(bars, in_tf, out_tf)
 
-            pack = BarPack(i, out_tf, y.time_range(), out_bars)
-            dst_key = MarketDataKey(i.provider, i.iid, target, y)
-            self._storage.save(dst_key, bars_to_df(pack))
+            dst_key = DataKey(i.provider, i.iid, target, y)
+            self._storage.save(dst_key, bars_to_df(out_bars))
+            converted.append((y, len(out_bars)))
 
-            saved_packs.append(pack)
-
-        return DataConvertResult(i, source, target, tuple(saved_packs))
+        return DataConvertResult(i, source, target, tuple(converted))
 
     def _convert_ticks(
         self,

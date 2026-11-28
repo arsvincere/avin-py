@@ -15,24 +15,24 @@ from pathlib import Path
 
 import avin.storage.helper as helper
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.storage.instrument_key import InstrumentKey
+from avin.storage.instruments_key import InstrumentsKey
 
 log = logging.getLogger(__name__)
 
 
-class InstrumentStorage:
+class InstrumentsStorage:
     def __init__(self, root: Path) -> None:
         if not isinstance(root, Path):
             raise TypeError(f"Expected Path, got {type(root).__name__}")
 
         self._root = root
 
-    def is_exist(self, key: InstrumentKey) -> bool:
+    def is_exist(self, key: InstrumentsKey) -> bool:
         return (self._root / key.path()).exists()
 
     def keys(
-        self, prefix: InstrumentKey | None = None
-    ) -> list[InstrumentKey]:
+        self, prefix: InstrumentsKey | None = None
+    ) -> list[InstrumentsKey]:
         if prefix is not None and not prefix.is_dir:
             raise ValueError(
                 f"Expected directory key for keys, got '{prefix}'"
@@ -42,14 +42,14 @@ class InstrumentStorage:
         if not base.exists():
             return []
 
-        result: list[InstrumentKey] = []
+        result: list[InstrumentsKey] = []
         for path in sorted(base.rglob("*.json")):
             rel = path.relative_to(self._root)
-            result.append(InstrumentKey.from_path(rel))
+            result.append(InstrumentsKey.from_path(rel))
 
         return result
 
-    def size(self, key: InstrumentKey) -> int:
+    def size(self, key: InstrumentsKey) -> int:
         target = self._root / key.path()
         if not target.exists():
             raise FileNotFoundError(f"Instruments path not found: {target}")
@@ -60,7 +60,7 @@ class InstrumentStorage:
         return sum(p.stat().st_size for p in target.rglob("*") if p.is_file())
 
     def save(
-        self, key: InstrumentKey, instruments: Iterable[InstrumentInfo]
+        self, key: InstrumentsKey, instruments: Iterable[InstrumentInfo]
     ) -> None:
         if not key.is_file:
             raise ValueError(f"Expected file key for save, got '{key}'")
@@ -76,7 +76,7 @@ class InstrumentStorage:
 
         log.debug(f"Saved {path}")
 
-    def load(self, key: InstrumentKey) -> list[InstrumentInfo]:
+    def load(self, key: InstrumentsKey) -> list[InstrumentInfo]:
         if not key.is_file:
             raise ValueError(f"Expected file key for load, got '{key}'")
 
@@ -88,7 +88,7 @@ class InstrumentStorage:
 
         return [InstrumentInfo.from_dict(item) for item in raw_list]
 
-    def delete(self, key: InstrumentKey) -> None:
+    def delete(self, key: InstrumentsKey) -> None:
         target = self._root / key.path()
 
         if not target.exists():

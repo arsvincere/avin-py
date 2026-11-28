@@ -47,7 +47,9 @@ class BybitProvider:
         }
 
     @classmethod
-    def first_available_time(cls, i: InstrumentInfo, md: MarketData) -> Time:
+    def available_range(
+        cls, i: InstrumentInfo, md: MarketData
+    ) -> TimeRange | None:
         if not isinstance(i, InstrumentInfo):
             raise TypeError(
                 f"Expected InstrumentInfo, got {type(i).__name__}"
@@ -59,13 +61,17 @@ class BybitProvider:
         if md not in cls.available_market_data():
             raise ValueError(f"Unsupported Bybit market data: {md}")
 
-        if i.category is Category.PERPETUAL:
-            launch_ms = i.raw_info.get("launchTime")
-            if launch_ms is not None and int(launch_ms) > 0:
-                return mapper.from_bybit_time(launch_ms)
-            return _BYBIT_LAUNCH_TIME
+        begin = _first_available_time(i)
+        if md.is_bar:
+            end = md.to_tf().begin_frame(Time.now())
+        else:
+            end = Time.now()
 
-        return _BYBIT_SPOT_LAUNCH_TIME
+        # инструмент только что залистился и ни один бар ещё не закрылся
+        if begin >= end:
+            return None
+
+        return TimeRange(begin, end)
 
     @classmethod
     def fetch_instruments(cls) -> list[InstrumentPack]:
@@ -98,6 +104,16 @@ class BybitProvider:
         pack = _fetch_with_retry(task, bybit.fetch_bars, i, tf, tr)
 
         return pack
+
+
+def _first_available_time(i: InstrumentInfo) -> Time:
+    if i.category is Category.PERPETUAL:
+        launch_ms = i.raw_info.get("launchTime")
+        if launch_ms is not None and int(launch_ms) > 0:
+            return mapper.from_bybit_time(launch_ms)
+        return _BYBIT_LAUNCH_TIME
+
+    return _BYBIT_SPOT_LAUNCH_TIME
 
 
 def _fetch_with_retry[T, **P](

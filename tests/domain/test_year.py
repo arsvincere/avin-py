@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import pytest
 from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
 from avin.domain.year import Year
 
 
@@ -84,17 +83,3 @@ def test_year_from_time(time_str: str, expected: Year) -> None:
 def test_year_from_time_invalid_type() -> None:
     with pytest.raises(TypeError, match="Expected Time"):
         Year.from_time("2025-01-01")  # type: ignore[arg-type]
-
-
-def test_year_time_range() -> None:
-    y = Year(2025)
-    tr = y.time_range()
-
-    expected = TimeRange(
-        begin=Time.from_str("2025-01-01 00:00:00"),
-        end=Time.from_str("2026-01-01 00:00:00"),
-    )
-    assert tr == expected
-    assert Time.from_str("2025-01-01 00:00:00") in tr
-    assert Time.from_str("2025-12-31 23:59:59") in tr
-    assert Time.from_str("2026-01-01 00:00:00") not in tr

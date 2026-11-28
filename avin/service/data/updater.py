@@ -16,12 +16,13 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
+from avin.domain.year import Year
 from avin.service.data.df import bars_to_df
 from avin.service.data.result import DataUpdateResult
-from avin.service.instrument.service import InstrumentService
+from avin.service.instruments.service import InstrumentsService
 from avin.service.provider import DataProvider
-from avin.storage.market_data import MarketDataStorage
-from avin.storage.market_data_key import MarketDataKey
+from avin.storage.data import DataStorage
+from avin.storage.data_key import DataKey
 
 log = logging.getLogger(__name__)
 
@@ -29,24 +30,19 @@ log = logging.getLogger(__name__)
 class DataUpdater:
     def __init__(
         self,
-        storage: MarketDataStorage,
-        instrument_service: InstrumentService,
+        storage: DataStorage,
+        instrument_service: InstrumentsService,
     ) -> None:
         self._storage = storage
         self._instrument_service = instrument_service
 
-    def update(self, prefix: MarketDataKey | None = None) -> DataUpdateResult:
-        md_keys = _collect_md_keys(self._storage.keys(prefix))
+    def update(self, prefix: DataKey | None = None) -> DataUpdateResult:
+        year_keys = self._storage.keys(prefix)
+        md_keys = _collect_md_keys(year_keys)
         saved_packs: list[BarPack] = []
 
         for md_key in md_keys:
-            assert md_key.iid is not None
-            assert md_key.md is not None
-
-            p = md_key.provider
-            iid = md_key.iid
-            md = md_key.md
-
+            p, iid, md = md_key.as_provider_iid_md()
             if md not in DataProvider.available_market_data(p):
                 log.info(
                     f"Skipped update for {p} {iid} {md}: "
@@ -69,7 +65,8 @@ class DataUpdater:
         self, i: InstrumentInfo, md: MarketData
     ) -> list[BarPack]:
         p = i.provider
-        md_key = MarketDataKey(p, i.iid, md)
+        iid = i.iid
+        md_key = DataKey(p, i.iid, md)
         last_t = self._storage.last_time(md_key)
         assert last_t is not None
 
@@ -81,20 +78,13 @@ class DataUpdater:
             return []  # еще нет завершенного бара после прошлого апдейта
 
         saved_packs: list[BarPack] = []
-        for y in TimeRange(begin, end).years():
-            year_tr = y.time_range()
-            b = max(year_tr.begin, begin)
-            e = min(year_tr.end, end)
-            if b >= e:
-                continue  # стык года, begin/end попали на YYYY-01-01 00:00
-
-            tr = TimeRange(b, e)
+        for tr in TimeRange(begin, end).split_by_years():
             pack = DataProvider.fetch_bars(i, tf, tr)
             if pack.is_empty:
                 log.warning(f"No new data for {p} {i} {tf} {tr}")
-                continue  # выходные на бирже или инструмент делистнули
+                continue
 
-            year_key = MarketDataKey(p, i.iid, md, y)
+            year_key = DataKey(p, iid, md, Year.from_time(tr.begin))
             df = bars_to_df(pack)
             if self._storage.is_exist(year_key):
                 old_df = self._storage.load(year_key)
@@ -111,13 +101,9 @@ class DataUpdater:
         raise NotImplementedError("Ticks update is not implemented yet")
 
 
-def _collect_md_keys(keys: list[MarketDataKey]) -> list[MarketDataKey]:
-    md_keys: list[MarketDataKey] = []
-    seen: set[MarketDataKey] = set()
-    for key in keys:
-        md_key = MarketDataKey(key.provider, key.iid, key.md)
-        if md_key not in seen:
-            seen.add(md_key)
-            md_keys.append(md_key)
+def _collect_md_keys(year_keys: list[DataKey]) -> list[DataKey]:
+    unique_md_keys = dict.fromkeys(
+        DataKey(k.provider, k.iid, k.md) for k in year_keys
+    )
 
-    return md_keys
+    return list(unique_md_keys)

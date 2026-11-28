@@ -91,10 +91,10 @@ class TestTimeRange:
             ),
         ],
     )
-    def test_years(
+    def test_to_years(
         self, begin: Time, end: Time, expected: list[Year]
     ) -> None:
-        assert TimeRange(begin, end).years() == expected
+        assert TimeRange(begin, end).to_years() == expected
 
     def test_equality_hashing_and_immutability(self) -> None:
         t1 = Time(1_000)

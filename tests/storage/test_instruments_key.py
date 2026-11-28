@@ -13,26 +13,28 @@ import pytest
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
-from avin.storage.instrument_key import InstrumentKey
+from avin.storage.instruments_key import InstrumentsKey
 
 
 @pytest.mark.parametrize(
     ("key", "expected_path", "is_file", "is_dir"),
     [
         (
-            InstrumentKey(Provider.BYBIT),
+            InstrumentsKey(Provider.BYBIT),
             Path("bybit"),
             False,
             True,
         ),
         (
-            InstrumentKey(Provider.BYBIT, Exchange.BYBIT),
+            InstrumentsKey(Provider.BYBIT, Exchange.BYBIT),
             Path("bybit/bybit"),
             False,
             True,
         ),
         (
-            InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL),
+            InstrumentsKey(
+                Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
+            ),
             Path("bybit/bybit/perpetual.json"),
             True,
             False,
@@ -40,7 +42,7 @@ from avin.storage.instrument_key import InstrumentKey
     ],
 )
 def test_instrument_key_path_and_flags(
-    key: InstrumentKey, expected_path: Path, is_file: bool, is_dir: bool
+    key: InstrumentsKey, expected_path: Path, is_file: bool, is_dir: bool
 ) -> None:
     assert key.path() == expected_path
     assert str(key) == str(expected_path)
@@ -50,13 +52,13 @@ def test_instrument_key_path_and_flags(
 
 def test_instrument_key_category_without_exchange() -> None:
     with pytest.raises(ValueError, match="without 'exchange'"):
-        InstrumentKey(Provider.BYBIT, category=Category.CRYPTO)
+        InstrumentsKey(Provider.BYBIT, category=Category.CRYPTO)
 
 
 @pytest.mark.parametrize(
     ("kwargs", "error_msg"),
     [
-        ({"provider": "bybit"}, "Expected DataProvider"),
+        ({"provider": "bybit"}, "Expected Provider"),
         (
             {"provider": Provider.BYBIT, "exchange": "bybit"},
             "Expected Exchange",
@@ -75,7 +77,7 @@ def test_instrument_key_invalid_types(
     kwargs: dict[str, object], error_msg: str
 ) -> None:
     with pytest.raises(TypeError, match=error_msg):
-        InstrumentKey(**kwargs)  # type: ignore[arg-type]
+        InstrumentsKey(**kwargs)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize(
@@ -83,18 +85,20 @@ def test_instrument_key_invalid_types(
     [
         (
             Path("bybit/bybit/perpetual.json"),
-            InstrumentKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL),
+            InstrumentsKey(
+                Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
+            ),
         ),
         (
             Path("tbank/moex/share.json"),
-            InstrumentKey(Provider.TBANK, Exchange.MOEX, Category.SHARE),
+            InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE),
         ),
     ],
 )
 def test_instrument_key_from_path_valid(
-    path: Path, expected: InstrumentKey
+    path: Path, expected: InstrumentsKey
 ) -> None:
-    assert InstrumentKey.from_path(path) == expected
+    assert InstrumentsKey.from_path(path) == expected
 
 
 @pytest.mark.parametrize(
@@ -102,12 +106,12 @@ def test_instrument_key_from_path_valid(
 )
 def test_instrument_key_from_path_invalid_type(invalid_arg: object) -> None:
     with pytest.raises(TypeError, match="Expected Path"):
-        InstrumentKey.from_path(invalid_arg)  # type: ignore[arg-type]
+        InstrumentsKey.from_path(invalid_arg)  # type: ignore[arg-type]
 
 
 def test_instrument_key_from_path_absolute_raises() -> None:
     with pytest.raises(ValueError, match="Expected relative path"):
-        InstrumentKey.from_path(Path("/bybit/bybit/crypto.json"))
+        InstrumentsKey.from_path(Path("/bybit/bybit/crypto.json"))
 
 
 @pytest.mark.parametrize(
@@ -122,7 +126,7 @@ def test_instrument_key_from_path_absolute_raises() -> None:
 )
 def test_instrument_key_from_path_invalid_structure(bad_path: Path) -> None:
     with pytest.raises(ValueError, match="Invalid instrument key path"):
-        InstrumentKey.from_path(bad_path)
+        InstrumentsKey.from_path(bad_path)
 
 
 @pytest.mark.parametrize(
@@ -137,4 +141,4 @@ def test_instrument_key_from_path_unknown_domain_key(
     unknown_path: Path,
 ) -> None:
     with pytest.raises(ValueError):
-        InstrumentKey.from_path(unknown_path)
+        InstrumentsKey.from_path(unknown_path)

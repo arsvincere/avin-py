@@ -20,7 +20,7 @@ from avin.domain.year import Year
 
 
 @dataclass(frozen=True, slots=True)
-class MarketDataKey:
+class DataKey:
     provider: Provider
     iid: InstrumentId | None = None
     md: MarketData | None = None
@@ -29,7 +29,7 @@ class MarketDataKey:
     def __post_init__(self) -> None:
         if not isinstance(self.provider, Provider):
             raise TypeError(
-                f"Expected DataProvider, got {type(self.provider).__name__}"
+                f"Expected Provider, got {type(self.provider).__name__}"
             )
 
         if self.iid is not None and not isinstance(self.iid, InstrumentId):
@@ -62,6 +62,26 @@ class MarketDataKey:
     def is_dir(self) -> bool:
         return not self.is_file
 
+    def as_provider_iid(self) -> tuple[Provider, InstrumentId]:
+        if self.iid is None:
+            raise ValueError(f"Expected instrument DataKey, got '{self}'")
+
+        return self.provider, self.iid
+
+    def as_provider_iid_md(self) -> tuple[Provider, InstrumentId, MarketData]:
+        if self.iid is None or self.md is None:
+            raise ValueError(f"Expected market data DataKey, got '{self}'")
+
+        return self.provider, self.iid, self.md
+
+    def as_provider_iid_md_year(
+        self,
+    ) -> tuple[Provider, InstrumentId, MarketData, Year]:
+        if self.iid is None or self.md is None or self.year is None:
+            raise ValueError(f"Expected file DataKey, got '{self}'")
+
+        return self.provider, self.iid, self.md, self.year
+
     def path(self) -> Path:
         p = Path(self.provider.key())
 
@@ -82,7 +102,7 @@ class MarketDataKey:
         return p
 
     @classmethod
-    def from_path(cls, path: Path) -> MarketDataKey:
+    def from_path(cls, path: Path) -> DataKey:
         if not isinstance(path, Path):
             raise TypeError(f"Expected Path, got {type(path).__name__}")
 

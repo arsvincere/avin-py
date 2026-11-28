@@ -14,22 +14,22 @@ from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.service.instrument.result import (
+from avin.service.instruments.result import (
     InstrumentCacheResult,
     InstrumentDeleteResult,
     InstrumentInfoResult,
     InstrumentPruneResult,
 )
 from avin.service.provider import DataProvider
-from avin.storage.instrument import InstrumentStorage
-from avin.storage.instrument_key import InstrumentKey
+from avin.storage.instruments import InstrumentsStorage
+from avin.storage.instruments_key import InstrumentsKey
 
-_cache: dict[InstrumentKey, dict[InstrumentId, InstrumentInfo]] = {}
+_cache: dict[InstrumentsKey, dict[InstrumentId, InstrumentInfo]] = {}
 
 
-class InstrumentService:
-    def __init__(self, storage: InstrumentStorage) -> None:
-        if not isinstance(storage, InstrumentStorage):
+class InstrumentsService:
+    def __init__(self, storage: InstrumentsStorage) -> None:
+        if not isinstance(storage, InstrumentsStorage):
             raise TypeError(
                 f"Expected InstrumentStorage, got {type(storage).__name__}"
             )
@@ -48,7 +48,7 @@ class InstrumentService:
                 f"Expected InstrumentId, got {type(iid).__name__}"
             )
 
-        key = InstrumentKey(provider, iid.exchange, iid.category)
+        key = InstrumentsKey(provider, iid.exchange, iid.category)
         bucket = _get_bucket(self._storage, key)
         instrument = bucket.get(iid)
         if instrument is None:
@@ -62,7 +62,7 @@ class InstrumentService:
         exchange: Exchange | None = None,
         category: Category | None = None,
     ) -> list[InstrumentInfo]:
-        prefix = InstrumentKey(provider, exchange, category)
+        prefix = InstrumentsKey(provider, exchange, category)
         keys = [prefix] if prefix.is_file else self._storage.keys(prefix)
 
         result: list[InstrumentInfo] = []
@@ -137,7 +137,7 @@ class InstrumentService:
         _evict_provider(provider)
 
         for pack in packs:
-            key = InstrumentKey(pack.provider, pack.exchange, pack.category)
+            key = InstrumentsKey(pack.provider, pack.exchange, pack.category)
             self._storage.save(key, pack)
             _cache[key] = {info.iid: info for info in pack}
 
@@ -166,7 +166,7 @@ class InstrumentService:
         remove = [p for p in Provider if p in cached and p not in allowed]
 
         for provider in remove:
-            self._storage.delete(InstrumentKey(provider))
+            self._storage.delete(InstrumentsKey(provider))
             _evict_provider(provider)
 
         return InstrumentPruneResult(tuple(remove))
@@ -177,7 +177,7 @@ class InstrumentService:
                 f"Expected DataProvider, got {type(provider).__name__}"
             )
 
-        key = InstrumentKey(provider)
+        key = InstrumentsKey(provider)
         existed = self._storage.is_exist(key)
         if existed:
             self._storage.delete(key)
@@ -187,7 +187,7 @@ class InstrumentService:
 
 
 def _get_bucket(
-    storage: InstrumentStorage, key: InstrumentKey
+    storage: InstrumentsStorage, key: InstrumentsKey
 ) -> dict[InstrumentId, InstrumentInfo]:
     bucket = _cache.get(key)
     if bucket is None:

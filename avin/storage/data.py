@@ -16,24 +16,22 @@ import polars as pl
 import avin.storage.helper as helper
 from avin.domain.time import Time
 from avin.domain.year import Year
-from avin.storage.market_data_key import MarketDataKey
+from avin.storage.data_key import DataKey
 
 log = logging.getLogger(__name__)
 
 
-class MarketDataStorage:
+class DataStorage:
     def __init__(self, root: Path) -> None:
         if not isinstance(root, Path):
             raise TypeError(f"Expected Path, got {type(root).__name__}")
 
         self._root = root
 
-    def is_exist(self, key: MarketDataKey) -> bool:
+    def is_exist(self, key: DataKey) -> bool:
         return (self._root / key.path()).exists()
 
-    def keys(
-        self, prefix: MarketDataKey | None = None
-    ) -> list[MarketDataKey]:
+    def keys(self, prefix: DataKey | None = None) -> list[DataKey]:
         if prefix is not None and not prefix.is_dir:
             raise ValueError(
                 f"Expected directory key for keys, got '{prefix}'"
@@ -43,14 +41,14 @@ class MarketDataStorage:
         if not base.exists():
             return []
 
-        result: list[MarketDataKey] = []
+        result: list[DataKey] = []
         for path in sorted(base.rglob("*.parquet")):
             rel = path.relative_to(self._root)
-            result.append(MarketDataKey.from_path(rel))
+            result.append(DataKey.from_path(rel))
 
         return result
 
-    def size(self, key: MarketDataKey) -> int:
+    def size(self, key: DataKey) -> int:
         target = self._root / key.path()
         if not target.exists():
             raise FileNotFoundError(f"Market data path not found: {target}")
@@ -60,7 +58,7 @@ class MarketDataStorage:
 
         return sum(p.stat().st_size for p in target.rglob("*") if p.is_file())
 
-    def available_years(self, key: MarketDataKey) -> list[Year]:
+    def available_years(self, key: DataKey) -> list[Year]:
         if key.md is None or key.year is not None:
             raise ValueError(
                 f"Expected market data directory key, got '{key}'"
@@ -76,12 +74,12 @@ class MarketDataStorage:
         years.sort()
         return years
 
-    def last_time(self, key: MarketDataKey) -> Time | None:
+    def last_time(self, key: DataKey) -> Time | None:
         available_years = self.available_years(key)
         if not available_years:
             return None
 
-        last_key = MarketDataKey(
+        last_key = DataKey(
             provider=key.provider,
             iid=key.iid,
             md=key.md,
@@ -100,7 +98,7 @@ class MarketDataStorage:
 
         return Time(int(last_ts))
 
-    def save(self, key: MarketDataKey, df: pl.DataFrame) -> None:
+    def save(self, key: DataKey, df: pl.DataFrame) -> None:
         if not key.is_file:
             raise ValueError(f"Expected file key for save, got '{key}'")
 
@@ -115,7 +113,7 @@ class MarketDataStorage:
 
         log.debug(f"Saved {path}")
 
-    def load(self, key: MarketDataKey) -> pl.DataFrame:
+    def load(self, key: DataKey) -> pl.DataFrame:
         if not key.is_file:
             raise ValueError(f"Expected file key for load, got '{key}'")
 
@@ -125,7 +123,7 @@ class MarketDataStorage:
 
         return pl.read_parquet(path)
 
-    def delete(self, key: MarketDataKey) -> None:
+    def delete(self, key: DataKey) -> None:
         target = self._root / key.path()
 
         if not target.exists():

@@ -12,7 +12,6 @@ from datetime import UTC
 from datetime import datetime as DateTime
 
 from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
 
 _MIN_YEAR = 1970
 _MAX_YEAR = 9998
@@ -34,13 +33,16 @@ class Year:
     def __str__(self) -> str:
         return str(self.value)
 
+    @property
+    def begin(self) -> Time:
+        return Time.from_dt(DateTime(self.value, 1, 1, tzinfo=UTC))
+
+    @property
+    def end(self) -> Time:
+        return Time.from_dt(DateTime(self.value + 1, 1, 1, tzinfo=UTC))
+
     def key(self) -> str:
         return str(self.value)
-
-    def time_range(self) -> TimeRange:
-        begin = Time.from_dt(DateTime(self.value, 1, 1, tzinfo=UTC))
-        end = Time.from_dt(DateTime(self.value + 1, 1, 1, tzinfo=UTC))
-        return TimeRange(begin, end)
 
     @classmethod
     def from_key(cls, key: str) -> Year:

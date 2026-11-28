@@ -14,7 +14,7 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.year import Year
-from avin.storage.market_data_key import MarketDataKey
+from avin.storage.data_key import DataKey
 
 _IID = InstrumentId.parse("MOEX.SHARE.SBER")
 
@@ -23,31 +23,29 @@ _IID = InstrumentId.parse("MOEX.SHARE.SBER")
     ("key", "expected_path", "is_file"),
     [
         (
-            MarketDataKey(Provider.TBANK),
+            DataKey(Provider.TBANK),
             Path("tbank"),
             False,
         ),
         (
-            MarketDataKey(Provider.TBANK, _IID),
+            DataKey(Provider.TBANK, _IID),
             Path("tbank/moex/share/sber"),
             False,
         ),
         (
-            MarketDataKey(Provider.TBANK, _IID, MarketData.BAR_1M),
+            DataKey(Provider.TBANK, _IID, MarketData.BAR_1M),
             Path("tbank/moex/share/sber/bar_1m"),
             False,
         ),
         (
-            MarketDataKey(
-                Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
-            ),
+            DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025)),
             Path("tbank/moex/share/sber/bar_1m/2025.parquet"),
             True,
         ),
     ],
 )
 def test_market_data_key_path_and_flags(
-    key: MarketDataKey, expected_path: Path, is_file: bool
+    key: DataKey, expected_path: Path, is_file: bool
 ) -> None:
     assert key.path() == expected_path
     assert str(key) == str(expected_path)
@@ -79,13 +77,13 @@ def test_market_data_key_invalid_hierarchy(
     kwargs: dict[str, object], error_msg: str
 ) -> None:
     with pytest.raises(ValueError, match=error_msg):
-        MarketDataKey(**kwargs)  # type: ignore[arg-type]
+        DataKey(**kwargs)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize(
     ("kwargs", "error_msg"),
     [
-        ({"provider": "tbank"}, "Expected DataProvider"),
+        ({"provider": "tbank"}, "Expected Provider"),
         (
             {"provider": Provider.TBANK, "iid": "MOEX.SHARE.SBER"},
             "Expected InstrumentId",
@@ -113,4 +111,4 @@ def test_market_data_key_invalid_types(
     kwargs: dict[str, object], error_msg: str
 ) -> None:
     with pytest.raises(TypeError, match=error_msg):
-        MarketDataKey(**kwargs)  # type: ignore[arg-type]
+        DataKey(**kwargs)  # type: ignore[arg-type]

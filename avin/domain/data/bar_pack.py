@@ -11,7 +11,6 @@ from collections.abc import Iterable, Iterator
 
 from avin.domain.chart.bar import Bar
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
@@ -41,12 +40,10 @@ class BarPack:
         if time_range.is_empty():
             raise ValueError("BarPack time_range cannot be empty")
 
-        begin_year = Year.from_time(time_range.begin)
-        end_year = Year.from_time(Time(time_range.end.ts - 1))
-        if begin_year != end_year:
+        if not time_range.is_single_year():
             raise ValueError(
                 "BarPack time_range cannot span multiple years: "
-                f"{begin_year} != {end_year}"
+                f"{time_range.to_years()}"
             )
 
         items: list[Bar] = []

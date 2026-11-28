@@ -42,7 +42,7 @@ def cache(provider: Provider | None) -> None:
         click.echo("No providers configured in data.toml.")
         return
 
-    service = Service.instrument()
+    service = Service.instruments()
     has_errors = False
     for item in providers:
         click.echo(f"Caching instruments for {item}...")
@@ -62,7 +62,7 @@ def cache(provider: Provider | None) -> None:
 def info() -> None:
     """Show summary of cached instruments."""
 
-    result = Service.instrument().info()
+    result = Service.instruments().info()
     click.echo(result.report())
 
 
@@ -104,7 +104,7 @@ def list_(
 ) -> None:
     """List cached instrument IDs."""
 
-    service = Service.instrument()
+    service = Service.instruments()
     found = service.get_list(provider, exchange=exchange, category=category)
     shown = found[:limit] if limit > 0 else found
 
@@ -154,7 +154,7 @@ def search(
     limit: int,
 ) -> None:
     """Search cached instruments by InstrumentId or name."""
-    service = Service.instrument()
+    service = Service.instruments()
     found = service.search(
         query,
         provider=provider,
@@ -183,7 +183,7 @@ def prune() -> None:
     """Remove cached instruments for providers not listed in data.toml."""
 
     allowed = Workspace.get().data.providers
-    result = Service.instrument().prune(allowed)
+    result = Service.instruments().prune(allowed)
     click.echo(result.report())
 
 
@@ -213,7 +213,7 @@ def delete(provider: Provider | None, yes: bool) -> None:
             abort=True,
         )
 
-    service = Service.instrument()
+    service = Service.instruments()
     for item in providers:
         result = service.delete(item)
         click.echo(result.report())

@@ -86,7 +86,8 @@ class TestBarPack:
         assert pack.year == Year(2026)
 
     def test_full_year_range_is_allowed(self) -> None:
-        tr = Year(2026).time_range()
+        year = Year(2026)
+        tr = TimeRange(year.begin, year.end)
         pack = BarPack(_make_instrument(), TimeFrame.M1, tr, [])
 
         assert pack.year == Year(2026)

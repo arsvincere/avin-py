@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.provider import Provider
 from avin.service.format import Align, format_int, format_size, format_table
-from avin.storage.instrument_key import InstrumentKey
+from avin.storage.instruments_key import InstrumentsKey
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +76,7 @@ class InstrumentCacheResult:
 
 @dataclass(frozen=True, slots=True)
 class InstrumentInfoResult:
-    items: tuple[tuple[InstrumentKey, int, int], ...]
+    items: tuple[tuple[InstrumentsKey, int, int], ...]
 
     def __post_init__(self) -> None:
         if not isinstance(self.items, tuple):
@@ -85,7 +85,7 @@ class InstrumentInfoResult:
             )
 
         for key, count, size in self.items:
-            if not isinstance(key, InstrumentKey):
+            if not isinstance(key, InstrumentsKey):
                 raise TypeError(
                     f"Expected InstrumentKey, got {type(key).__name__}"
                 )

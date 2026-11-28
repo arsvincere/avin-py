@@ -15,11 +15,6 @@ from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.year import Year
-from avin.service.data.syncer.task import (
-    ConvertTask,
-    DownloadTask,
-    UpdateTask,
-)
 from avin.service.format import (
     Align,
     format_int,
@@ -27,12 +22,12 @@ from avin.service.format import (
     format_table,
     format_years,
 )
-from avin.storage.market_data_key import MarketDataKey
+from avin.storage.data_key import DataKey
 
 
 @dataclass(frozen=True, slots=True)
 class DataInfoResult:
-    items: tuple[tuple[MarketDataKey, int], ...]
+    items: tuple[tuple[DataKey, int], ...]
 
     def __post_init__(self) -> None:
         if not isinstance(self.items, tuple):
@@ -41,7 +36,7 @@ class DataInfoResult:
             )
 
         for key, size in self.items:
-            if not isinstance(key, MarketDataKey):
+            if not isinstance(key, DataKey):
                 raise TypeError(
                     f"Expected MarketDataKey, got {type(key).__name__}"
                 )
@@ -184,7 +179,7 @@ class DataConvertResult:
     instrument: InstrumentInfo
     source: MarketData
     target: MarketData
-    packs: tuple[BarPack, ...]
+    items: tuple[tuple[Year, int], ...]
 
     def __post_init__(self) -> None:
         if not isinstance(self.instrument, InstrumentInfo):
@@ -200,29 +195,30 @@ class DataConvertResult:
             raise TypeError(
                 f"Expected MarketData, got {type(self.target).__name__}"
             )
-        if not isinstance(self.packs, tuple):
+        if not isinstance(self.items, tuple):
             raise TypeError(
-                f"Expected tuple for 'packs', got {type(self.packs).__name__}"
+                f"Expected tuple for 'items', got {type(self.items).__name__}"
             )
 
-        for pack in self.packs:
-            if not isinstance(pack, BarPack):
+        for year, count in self.items:
+            if not isinstance(year, Year):
                 raise TypeError(
-                    f"Expected BarPack in 'packs', got {type(pack).__name__}"
+                    f"Expected Year in 'items', got {type(year).__name__}"
                 )
-            if pack.instrument != self.instrument:
-                raise ValueError(
-                    f"Pack instrument mismatch: expected {self.instrument}, "
-                    f"got {pack.instrument}"
+            if isinstance(count, bool) or not isinstance(count, int):
+                raise TypeError(
+                    f"Expected int for 'count', got {type(count).__name__}"
                 )
+            if count <= 0:
+                raise ValueError(f"'count' must be > 0, got {count}")
 
     @property
     def is_empty(self) -> bool:
-        return not self.packs
+        return not self.items
 
     @property
     def total(self) -> int:
-        return sum(len(pack) for pack in self.packs)
+        return sum(count for _, count in self.items)
 
     def report(self) -> str:
         if self.is_empty:
@@ -235,12 +231,12 @@ class DataConvertResult:
         aligns: tuple[Align, ...] = ("left", "left", "left", "right")
         rows = [
             (
-                str(pack.year),
+                str(year),
                 str(self.source),
                 str(self.target),
-                format_int(len(pack)),
+                format_int(count),
             )
-            for pack in self.packs
+            for year, count in self.items
         ]
         summary = ("Total converted:", format_int(self.total))
 
@@ -314,7 +310,7 @@ class DataUpdateResult:
 
 @dataclass(frozen=True, slots=True)
 class DataPruneResult:
-    removed: tuple[tuple[MarketDataKey, int], ...]
+    removed: tuple[tuple[DataKey, int], ...]
 
     def __post_init__(self) -> None:
         if not isinstance(self.removed, tuple):
@@ -324,7 +320,7 @@ class DataPruneResult:
             )
 
         for key, size in self.removed:
-            if not isinstance(key, MarketDataKey):
+            if not isinstance(key, DataKey):
                 raise TypeError(
                     f"Expected MarketDataKey, got {type(key).__name__}"
                 )
@@ -397,11 +393,11 @@ class DataPruneResult:
 
 @dataclass(frozen=True, slots=True)
 class DataDeleteResult:
-    key: MarketDataKey
+    key: DataKey
     deleted: bool
 
     def __post_init__(self) -> None:
-        if not isinstance(self.key, MarketDataKey):
+        if not isinstance(self.key, DataKey):
             raise TypeError(
                 f"Expected MarketDataKey, got {type(self.key).__name__}"
             )
@@ -416,81 +412,3 @@ class DataDeleteResult:
             return f"Deleted market data: {self.key}"
 
         return f"No market data found: {self.key}"
-
-
-@dataclass(frozen=True, slots=True)
-class DataSyncResult:
-    downloaded: tuple[DownloadTask, ...]
-    updated: tuple[UpdateTask, ...]
-    converted: tuple[ConvertTask, ...]
-    is_status: bool = False
-
-    def __post_init__(self) -> None:
-        _check_tasks(self.downloaded, DownloadTask, "downloaded")
-        _check_tasks(self.updated, UpdateTask, "updated")
-        _check_tasks(self.converted, ConvertTask, "converted")
-
-        if not isinstance(self.is_status, bool):
-            raise TypeError(
-                f"Expected bool for 'is_status', "
-                f"got {type(self.is_status).__name__}"
-            )
-
-    @property
-    def is_empty(self) -> bool:
-        return not (self.downloaded or self.updated or self.converted)
-
-    @property
-    def total(self) -> int:
-        return len(self.downloaded) + len(self.updated) + len(self.converted)
-
-    def report(self) -> str:
-        if self.is_empty:
-            return "Everything is up to date."
-
-        labels = (
-            (
-                ("To download", self.downloaded),
-                ("To update", self.updated),
-                ("To convert", self.converted),
-            )
-            if self.is_status
-            else (
-                ("Downloaded", self.downloaded),
-                ("Updated", self.updated),
-                ("Converted", self.converted),
-            )
-        )
-
-        headers = ("Action", "Files")
-        aligns: tuple[Align, ...] = ("left", "right")
-        rows = [
-            (label, format_int(len(tasks)))
-            for label, tasks in labels
-            if tasks
-        ]
-        summary_label = (
-            "Total planned:" if self.is_status else "Total synced:"
-        )
-        summary = (summary_label, f"{format_int(self.total)} files")
-
-        return format_table(
-            headers,
-            rows,
-            alignments=aligns,
-            summary=summary,
-        )
-
-
-def _check_tasks(tasks: object, task_type: type, name: str) -> None:
-    if not isinstance(tasks, tuple):
-        raise TypeError(
-            f"Expected tuple for '{name}', got {type(tasks).__name__}"
-        )
-
-    for task in tasks:
-        if not isinstance(task, task_type):
-            raise TypeError(
-                f"Expected {task_type.__name__} in '{name}', "
-                f"got {type(task).__name__}"
-            )

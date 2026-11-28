@@ -7,10 +7,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 import polars as pl
 
 from avin.domain.chart.bar import Bar
-from avin.domain.data.bar_pack import BarPack
 from avin.domain.time import Time
 
 
@@ -39,44 +40,46 @@ class Schema:
     )
 
 
-def bars_to_df(pack: BarPack) -> pl.DataFrame:
-    if not isinstance(pack, BarPack):
-        raise TypeError(f"Expected BarPack, got {type(pack).__name__}")
+def bars_to_df(bars: Iterable[Bar]) -> pl.DataFrame:
+    datetimes: list[str] = []
+    opens: list[float] = []
+    highs: list[float] = []
+    lows: list[float] = []
+    closes: list[float] = []
+    volumes: list[float] = []
+    timestamps: list[int] = []
 
-    rows = [
+    for bar in bars:
+        datetimes.append(str(bar.t))
+        opens.append(bar.o)
+        highs.append(bar.h)
+        lows.append(bar.l)
+        closes.append(bar.c)
+        volumes.append(bar.v)
+        timestamps.append(bar.t.ts)
+
+    return pl.DataFrame(
         {
-            "datetime": str(bar.t),
-            "open": bar.o,
-            "high": bar.h,
-            "low": bar.l,
-            "close": bar.c,
-            "volume": bar.v,
-            "timestamp": bar.t.ts,
-        }
-        for bar in pack
-    ]
-    return pl.DataFrame(rows, schema=Schema.BAR)
+            "datetime": datetimes,
+            "open": opens,
+            "high": highs,
+            "low": lows,
+            "close": closes,
+            "volume": volumes,
+            "timestamp": timestamps,
+        },
+        schema=Schema.BAR,
+    )
 
 
 def bars_from_df(df: pl.DataFrame) -> list[Bar]:
-    if not isinstance(df, pl.DataFrame):
-        raise TypeError(f"Expected pl.DataFrame, got {type(df).__name__}")
-
     if df.schema != Schema.BAR:
         raise ValueError(
             f"Invalid BAR schema: expected {Schema.BAR}, got {df.schema}"
         )
 
-    return [
-        Bar(
-            t=Time(int(ts)),
-            o=float(o),
-            h=float(h),
-            l=float(l),
-            c=float(c),
-            v=float(v),
-        )
-        for o, h, l, c, v, ts in df.select(  # noqa: E741
-            "open", "high", "low", "close", "volume", "timestamp"
-        ).iter_rows()
-    ]
+    rows = df.select(
+        "open", "high", "low", "close", "volume", "timestamp"
+    ).iter_rows()
+
+    return [Bar(Time(ts), o, h, l, c, v) for (o, h, l, c, v, ts) in rows]

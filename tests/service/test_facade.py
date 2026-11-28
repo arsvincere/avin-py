@@ -14,16 +14,16 @@ import pytest
 from avin.service import facade as facade_mod
 from avin.service.data.service import DataService
 from avin.service.facade import Service
-from avin.service.instrument.service import InstrumentService
-from avin.storage.instrument import InstrumentStorage
-from avin.storage.market_data import MarketDataStorage
+from avin.service.instruments.service import InstrumentsService
+from avin.storage.data import DataStorage
+from avin.storage.instruments import InstrumentsStorage
 
 
 def test_service_instrument_with_explicit_storage(tmp_path: Path) -> None:
-    storage = InstrumentStorage(tmp_path)
-    service = Service.instrument(storage)
+    storage = InstrumentsStorage(tmp_path)
+    service = Service.instruments(storage)
 
-    assert isinstance(service, InstrumentService)
+    assert isinstance(service, InstrumentsService)
     assert service._storage is storage
 
 
@@ -34,15 +34,15 @@ def test_service_instrument_uses_default_storage(
     ws_mock.dirs.instruments = tmp_path / "instruments"
     monkeypatch.setattr(facade_mod.Workspace, "get", lambda: ws_mock)
 
-    service = Service.instrument()
+    service = Service.instruments()
 
-    assert isinstance(service, InstrumentService)
+    assert isinstance(service, InstrumentsService)
     assert service._storage._root == tmp_path / "instruments"
 
 
 def test_service_data_with_explicit_dependencies(tmp_path: Path) -> None:
-    md_storage = MarketDataStorage(tmp_path / "market_data")
-    inst_service = InstrumentService(InstrumentStorage(tmp_path / "inst"))
+    md_storage = DataStorage(tmp_path / "market_data")
+    inst_service = InstrumentsService(InstrumentsStorage(tmp_path / "inst"))
 
     service = Service.data(md_storage, inst_service)
 

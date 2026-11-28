@@ -13,7 +13,6 @@ from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
 
@@ -30,10 +29,12 @@ class DataProvider:
         )
 
     @classmethod
-    def first_available_time(cls, i: InstrumentInfo, md: MarketData) -> Time:
+    def available_range(
+        cls, i: InstrumentInfo, md: MarketData
+    ) -> TimeRange | None:
         match i.provider:
             case Provider.BYBIT:
-                return BybitProvider.first_available_time(i, md)
+                return BybitProvider.available_range(i, md)
 
         raise NotImplementedError(
             f"{i.provider} provider is not implemented yet"

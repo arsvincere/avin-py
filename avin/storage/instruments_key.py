@@ -16,7 +16,7 @@ from avin.domain.instrument.exchange import Exchange
 
 
 @dataclass(frozen=True, slots=True)
-class InstrumentKey:
+class InstrumentsKey:
     provider: Provider
     exchange: Exchange | None = None
     category: Category | None = None
@@ -24,7 +24,7 @@ class InstrumentKey:
     def __post_init__(self) -> None:
         if not isinstance(self.provider, Provider):
             raise TypeError(
-                f"Expected DataProvider, got {type(self.provider).__name__}"
+                f"Expected Provider, got {type(self.provider).__name__}"
             )
 
         if self.exchange is not None and not isinstance(
@@ -55,6 +55,24 @@ class InstrumentKey:
     def is_dir(self) -> bool:
         return not self.is_file
 
+    def as_provider_exchange(self) -> tuple[Provider, Exchange]:
+        if self.exchange is None:
+            raise ValueError(
+                f"Expected exchange InstrumentsKey, got '{self}'"
+            )
+
+        return self.provider, self.exchange
+
+    def as_provider_exchange_category(
+        self,
+    ) -> tuple[Provider, Exchange, Category]:
+        if self.exchange is None or self.category is None:
+            raise ValueError(
+                f"Expected category InstrumentsKey, got '{self}'"
+            )
+
+        return self.provider, self.exchange, self.category
+
     def path(self) -> Path:
         p = Path(self.provider.key())
         if self.exchange is not None:
@@ -66,7 +84,7 @@ class InstrumentKey:
         return p
 
     @classmethod
-    def from_path(cls, path: Path) -> InstrumentKey:
+    def from_path(cls, path: Path) -> InstrumentsKey:
         if not isinstance(path, Path):
             raise TypeError(f"Expected Path, got {type(path).__name__}")
 
