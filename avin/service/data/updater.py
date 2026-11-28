@@ -31,10 +31,10 @@ class DataUpdater:
     def __init__(
         self,
         storage: DataStorage,
-        instrument_service: InstrumentsService,
+        instruments_service: InstrumentsService,
     ) -> None:
         self._storage = storage
-        self._instrument_service = instrument_service
+        self._instruments = instruments_service
 
     def update(self, prefix: DataKey | None = None) -> DataUpdateResult:
         year_keys = self._storage.keys(prefix)
@@ -50,7 +50,7 @@ class DataUpdater:
                 )
                 continue
 
-            i = self._instrument_service.get_instrument(p, iid)
+            i = self._instruments.get_instrument(p, iid)
 
             if md.is_bar:
                 saved_packs.extend(self._update_bars(i, md))

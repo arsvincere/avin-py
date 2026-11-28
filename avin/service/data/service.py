@@ -35,20 +35,20 @@ class DataService:
     def __init__(
         self,
         storage: DataStorage,
-        instrument_service: InstrumentsService,
+        instruments_service: InstrumentsService,
     ) -> None:
         if not isinstance(storage, DataStorage):
             raise TypeError(
-                f"Expected MarketDataStorage, got {type(storage).__name__}"
+                f"Expected DataStorage, got {type(storage).__name__}"
             )
-        if not isinstance(instrument_service, InstrumentsService):
+        if not isinstance(instruments_service, InstrumentsService):
             raise TypeError(
-                f"Expected InstrumentService, "
-                f"got {type(instrument_service).__name__}"
+                f"Expected InstrumentsService, "
+                f"got {type(instruments_service).__name__}"
             )
 
         self._storage = storage
-        self._instrument_service = instrument_service
+        self._instruments = instruments_service
 
     def info(self, provider: Provider | None = None) -> DataInfoResult:
         if provider is not None and not isinstance(provider, Provider):
@@ -87,7 +87,7 @@ class DataService:
         if md not in DataProvider.available_market_data(provider):
             raise ValueError(f"{provider} does not support {md}")
 
-        downloader = DataDownloader(self._storage, self._instrument_service)
+        downloader = DataDownloader(self._storage, self._instruments)
         return downloader.download(provider, iid, md, year)
 
     def convert(
@@ -117,28 +117,26 @@ class DataService:
         if year is not None and not isinstance(year, Year):
             raise TypeError(f"Expected Year, got {type(year).__name__}")
 
-        converter = DataConverter(self._storage, self._instrument_service)
+        converter = DataConverter(self._storage, self._instruments)
         return converter.convert(provider, iid, source, target, year)
 
     def update(self, prefix: DataKey | None = None) -> DataUpdateResult:
         if prefix is not None:
             if not isinstance(prefix, DataKey):
                 raise TypeError(
-                    f"Expected MarketDataKey, got {type(prefix).__name__}"
+                    f"Expected DataKey, got {type(prefix).__name__}"
                 )
             if not prefix.is_dir:
                 raise ValueError(
-                    f"Expected directory MarketDataKey, got '{prefix}'"
+                    f"Expected directory DataKey, got '{prefix}'"
                 )
 
-        updater = DataUpdater(self._storage, self._instrument_service)
+        updater = DataUpdater(self._storage, self._instruments)
         return updater.update(prefix)
 
     def delete(self, key: DataKey) -> DataDeleteResult:
         if not isinstance(key, DataKey):
-            raise TypeError(
-                f"Expected MarketDataKey, got {type(key).__name__}"
-            )
+            raise TypeError(f"Expected DataKey, got {type(key).__name__}")
 
         existed = self._storage.is_exist(key)
         if existed:
@@ -166,7 +164,7 @@ class DataService:
                 f"Expected bool for 'status', got {type(status).__name__}"
             )
 
-        syncer = DataSyncer(self._storage, self._instrument_service)
+        syncer = DataSyncer(self._storage, self._instruments)
         return syncer.sync(manifest, force, status)
 
     def prune(self, manifest: DataToml) -> DataPruneResult:
@@ -177,10 +175,8 @@ class DataService:
 
         removed: list[tuple[DataKey, int]] = []
         for key in self._storage.keys():
-            assert key.iid is not None
-            assert key.md is not None
-            assert key.year is not None
-            if manifest.is_allowed(key.provider, key.iid, key.md, key.year):
+            provider, iid, md, year = key.as_provider_iid_md_year()
+            if manifest.is_allowed(provider, iid, md, year):
                 continue
 
             file_size = self._storage.size(key)

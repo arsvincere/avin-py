@@ -31,7 +31,7 @@ class InstrumentsService:
     def __init__(self, storage: InstrumentsStorage) -> None:
         if not isinstance(storage, InstrumentsStorage):
             raise TypeError(
-                f"Expected InstrumentStorage, got {type(storage).__name__}"
+                f"Expected InstrumentsStorage, got {type(storage).__name__}"
             )
 
         self._storage = storage
@@ -62,6 +62,19 @@ class InstrumentsService:
         exchange: Exchange | None = None,
         category: Category | None = None,
     ) -> list[InstrumentInfo]:
+        if not isinstance(provider, Provider):
+            raise TypeError(
+                f"Expected DataProvider, got {type(provider).__name__}"
+            )
+        if exchange is not None and not isinstance(exchange, Exchange):
+            raise TypeError(
+                f"Expected Exchange, got {type(exchange).__name__}"
+            )
+        if category is not None and not isinstance(category, Category):
+            raise TypeError(
+                f"Expected Category, got {type(category).__name__}"
+            )
+
         prefix = InstrumentsKey(provider, exchange, category)
         keys = [prefix] if prefix.is_file else self._storage.keys(prefix)
 

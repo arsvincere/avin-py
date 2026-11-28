@@ -23,7 +23,7 @@ class InstrumentCacheResult:
     def __post_init__(self) -> None:
         if not isinstance(self.provider, Provider):
             raise TypeError(
-                f"Expected DataProvider, got {type(self.provider).__name__}"
+                f"Expected Provider, got {type(self.provider).__name__}"
             )
 
         if not isinstance(self.packs, tuple):
@@ -87,10 +87,10 @@ class InstrumentInfoResult:
         for key, count, size in self.items:
             if not isinstance(key, InstrumentsKey):
                 raise TypeError(
-                    f"Expected InstrumentKey, got {type(key).__name__}"
+                    f"Expected InstrumentsKey, got {type(key).__name__}"
                 )
             if not key.is_file:
-                raise ValueError(f"Expected file InstrumentKey, got '{key}'")
+                raise ValueError(f"Expected file InstrumentsKey, got '{key}'")
 
             if isinstance(count, bool) or not isinstance(count, int):
                 raise TypeError(
@@ -162,7 +162,7 @@ class InstrumentPruneResult:
         for provider in self.removed:
             if not isinstance(provider, Provider):
                 raise TypeError(
-                    f"Expected DataProvider in 'removed', "
+                    f"Expected Provider in 'removed', "
                     f"got {type(provider).__name__}"
                 )
 
@@ -186,7 +186,7 @@ class InstrumentDeleteResult:
     def __post_init__(self) -> None:
         if not isinstance(self.provider, Provider):
             raise TypeError(
-                f"Expected DataProvider, got {type(self.provider).__name__}"
+                f"Expected Provider, got {type(self.provider).__name__}"
             )
 
         if not isinstance(self.deleted, bool):

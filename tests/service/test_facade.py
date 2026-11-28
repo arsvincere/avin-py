@@ -48,7 +48,7 @@ def test_service_data_with_explicit_dependencies(tmp_path: Path) -> None:
 
     assert isinstance(service, DataService)
     assert service._storage is md_storage
-    assert service._instrument_service is inst_service
+    assert service._instruments is inst_service
 
 
 def test_service_data_uses_default_dependencies(
@@ -63,6 +63,4 @@ def test_service_data_uses_default_dependencies(
 
     assert isinstance(service, DataService)
     assert service._storage._root == tmp_path / "market_data"
-    assert service._instrument_service._storage._root == (
-        tmp_path / "instruments"
-    )
+    assert service._instruments._storage._root == (tmp_path / "instruments")

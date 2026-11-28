@@ -85,14 +85,12 @@ class SyncPlan:
             first_year = cfg.first_year(md)
             assert first_year is not None
 
-            has_downloads = False
             for y in _target_years(i, md, first_year, self._current_year):
                 task = DownloadTask(i, md, y)
                 if self._need_download(task):
                     self._downloads.append(task)
-                    has_downloads = True
 
-            if not has_downloads and self._need_update(i, md):
+            if self._need_update(i, md):
                 self._updates.append(UpdateTask(i, md))
 
     def _plan_converts(self, i: InstrumentInfo, cfg: ProviderConfig) -> None:

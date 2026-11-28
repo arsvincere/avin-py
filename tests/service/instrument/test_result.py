@@ -143,11 +143,11 @@ def test_info_result_valid_and_report() -> None:
     ("items", "exc_type", "match"),
     [
         ([], TypeError, "Expected tuple"),
-        ((("bybit", 10, 100),), TypeError, "Expected InstrumentKey"),
+        ((("bybit", 10, 100),), TypeError, "Expected InstrumentsKey"),
         (
             ((InstrumentsKey(Provider.BYBIT), 10, 100),),
             ValueError,
-            "Expected file InstrumentKey",
+            "Expected file InstrumentsKey",
         ),
         (
             (

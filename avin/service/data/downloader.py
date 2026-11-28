@@ -30,10 +30,10 @@ class DataDownloader:
     def __init__(
         self,
         storage: DataStorage,
-        instrument_service: InstrumentsService,
+        instruments_service: InstrumentsService,
     ) -> None:
         self._storage = storage
-        self._instrument_service = instrument_service
+        self._instruments = instruments_service
 
     def download(
         self,
@@ -42,7 +42,7 @@ class DataDownloader:
         md: MarketData,
         year: Year | None = None,
     ) -> DataDownloadResult:
-        i = self._instrument_service.get_instrument(provider, iid)
+        i = self._instruments.get_instrument(provider, iid)
         full_range = DataProvider.available_range(i, md)
 
         if full_range is None:

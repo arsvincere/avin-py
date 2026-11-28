@@ -27,10 +27,10 @@ class DataConverter:
     def __init__(
         self,
         storage: DataStorage,
-        instrument_service: InstrumentsService,
+        instruments_service: InstrumentsService,
     ) -> None:
         self._storage = storage
-        self._instrument_service = instrument_service
+        self._instruments = instruments_service
 
     def convert(
         self,
@@ -43,7 +43,7 @@ class DataConverter:
         if not MarketData.can_convert(source, target):
             raise ValueError(f"Cannot convert {source} to {target}")
 
-        i = self._instrument_service.get_instrument(provider, iid)
+        i = self._instruments.get_instrument(provider, iid)
 
         if year is not None:
             src_key = DataKey(provider, iid, source, year)

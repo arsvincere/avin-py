@@ -37,11 +37,9 @@ class DataInfoResult:
 
         for key, size in self.items:
             if not isinstance(key, DataKey):
-                raise TypeError(
-                    f"Expected MarketDataKey, got {type(key).__name__}"
-                )
+                raise TypeError(f"Expected DataKey, got {type(key).__name__}")
             if not key.is_file:
-                raise ValueError(f"Expected file MarketDataKey, got '{key}'")
+                raise ValueError(f"Expected file DataKey, got '{key}'")
 
             if isinstance(size, bool) or not isinstance(size, int):
                 raise TypeError(
@@ -321,11 +319,9 @@ class DataPruneResult:
 
         for key, size in self.removed:
             if not isinstance(key, DataKey):
-                raise TypeError(
-                    f"Expected MarketDataKey, got {type(key).__name__}"
-                )
+                raise TypeError(f"Expected DataKey, got {type(key).__name__}")
             if not key.is_file:
-                raise ValueError(f"Expected file MarketDataKey, got '{key}'")
+                raise ValueError(f"Expected file DataKey, got '{key}'")
 
             if isinstance(size, bool) or not isinstance(size, int):
                 raise TypeError(
@@ -399,7 +395,7 @@ class DataDeleteResult:
     def __post_init__(self) -> None:
         if not isinstance(self.key, DataKey):
             raise TypeError(
-                f"Expected MarketDataKey, got {type(self.key).__name__}"
+                f"Expected DataKey, got {type(self.key).__name__}"
             )
         if not isinstance(self.deleted, bool):
             raise TypeError(
