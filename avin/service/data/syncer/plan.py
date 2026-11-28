@@ -23,7 +23,7 @@ from avin.service.instruments.service import InstrumentsService
 from avin.service.provider import DataProvider
 from avin.storage.data import DataStorage
 from avin.storage.data_key import DataKey
-from avin.workspace.data_toml import DataProviderSet, DataToml
+from avin.workspace.data_toml import DataToml, ProviderConfig
 
 
 class SyncPlan:
@@ -67,7 +67,7 @@ class SyncPlan:
             is_status=True,
         )
 
-    def _plan_provider(self, pset: DataProviderSet) -> None:
+    def _plan_provider(self, pset: ProviderConfig) -> None:
         available = DataProvider.available_market_data(pset.provider)
         _validate_set(pset, available)
 
@@ -111,7 +111,7 @@ class SyncPlan:
                     self._converts.append(task)
 
 
-def _validate_set(pset: DataProviderSet, available: set[MarketData]) -> None:
+def _validate_set(pset: ProviderConfig, available: set[MarketData]) -> None:
     if pset.tick_history_years > 0 and MarketData.TICK not in available:
         raise ValueError(
             f"Cannot sync {MarketData.TICK} for {pset.provider}: "
@@ -120,7 +120,7 @@ def _validate_set(pset: DataProviderSet, available: set[MarketData]) -> None:
 
 
 def _native_specs(
-    pset: DataProviderSet, available: set[MarketData]
+    pset: ProviderConfig, available: set[MarketData]
 ) -> list[tuple[MarketData, int]]:
     items: list[tuple[MarketData, int]] = []
     if pset.bar_history_years > 0:
@@ -134,7 +134,7 @@ def _native_specs(
 
 
 def _derived_sources(
-    pset: DataProviderSet, available: set[MarketData]
+    pset: ProviderConfig, available: set[MarketData]
 ) -> dict[MarketData, MarketData]:
     if pset.bar_history_years == 0:
         return {}

@@ -20,7 +20,7 @@ from avin.domain.year import Year
 
 
 @dataclass(frozen=True, slots=True)
-class DataProviderSet:
+class ProviderConfig:
     provider: Provider
     instruments: list[InstrumentId]
 
@@ -75,14 +75,14 @@ class DataToml:
         return self._path
 
     @property
-    def sets(self) -> list[DataProviderSet]:
+    def sets(self) -> list[ProviderConfig]:
         return list(self._sets)
 
     @property
     def providers(self) -> list[Provider]:
         return [s.provider for s in self._sets]
 
-    def get_set(self, provider: Provider) -> DataProviderSet | None:
+    def get_set(self, provider: Provider) -> ProviderConfig | None:
         if not isinstance(provider, Provider):
             raise TypeError(
                 f"Expected DataProvider, got {type(provider).__name__}"
@@ -136,8 +136,8 @@ class DataToml:
 
         return False
 
-    def _parse_sets(self, data: dict[str, object]) -> list[DataProviderSet]:
-        result: list[DataProviderSet] = []
+    def _parse_sets(self, data: dict[str, object]) -> list[ProviderConfig]:
+        result: list[ProviderConfig] = []
 
         for key, section in data.items():
             if not isinstance(section, dict):
@@ -153,7 +153,7 @@ class DataToml:
         self,
         key: str,
         section: dict[str, object],
-    ) -> DataProviderSet:
+    ) -> ProviderConfig:
         provider = Provider.from_key(key)
         instruments = _parse_instruments(key, section)
         bar_history_years = _parse_bar_history_years(key, section)
@@ -164,7 +164,7 @@ class DataToml:
         volume_footprints = _parse_volume_footprints(key, section)
         value_footprints = _parse_value_footprints(key, section)
 
-        return DataProviderSet(
+        return ProviderConfig(
             provider=provider,
             instruments=instruments,
             bar_history_years=bar_history_years,

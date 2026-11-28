@@ -14,7 +14,7 @@ import pytest
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.timeframe import TimeFrame
-from avin.workspace.data_toml import DataProviderSet, DataToml
+from avin.workspace.data_toml import DataToml, ProviderConfig
 
 _FULL_DATA_TOML = """
 [bybit]
@@ -46,7 +46,7 @@ _FULL_DATA_TOML = """
 
 class TestDataProviderSet:
     def test_valid_creation(self) -> None:
-        dps = DataProviderSet(
+        dps = ProviderConfig(
             provider=Provider.BYBIT,
             instruments=[InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")],
             bar_history_years=2,
@@ -142,7 +142,7 @@ class TestDataProviderSet:
         base_kwargs.update(kwargs_override)
 
         with pytest.raises(exc_type, match=match_msg):
-            DataProviderSet(**base_kwargs)  # type: ignore[arg-type]
+            ProviderConfig(**base_kwargs)  # type: ignore[arg-type]
 
 
 class TestDataToml:
