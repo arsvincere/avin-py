@@ -11,7 +11,7 @@ from collections.abc import Iterable
 
 from avin.service.data.converter import DataConverter
 from avin.service.data.downloader import DataDownloader
-from avin.service.data.syncer.result import (
+from avin.service.data.syncer.task import (
     ConvertTask,
     DownloadTask,
     UpdateTask,

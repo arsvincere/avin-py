@@ -40,7 +40,7 @@ class DataConverter:
         target: MarketData,
         year: Year | None = None,
     ) -> DataConvertResult:
-        if not self.can_convert(source, target):
+        if not MarketData.can_convert(source, target):
             raise ValueError(f"Cannot convert {source} to {target}")
 
         i = self._instrument_service.get_instrument(provider, iid)
@@ -63,20 +63,6 @@ class DataConverter:
         raise NotImplementedError(
             f"Conversion from {source} to {target} is not implemented"
         )
-
-    @classmethod
-    def can_convert(cls, source: MarketData, target: MarketData) -> bool:
-        if source is target:
-            return False
-
-        if source.is_bar and target.is_bar:
-            if source is MarketData.BAR_MONTH:
-                return False
-            if target is MarketData.BAR_MONTH:
-                return source.to_tf() <= TimeFrame.DAY
-            return target.to_tf().seconds % source.to_tf().seconds == 0
-
-        return False
 
     def _convert_bars(
         self,
