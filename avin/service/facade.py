@@ -16,25 +16,45 @@ from avin.workspace.workspace import Workspace
 
 
 class Service:
-    @classmethod
-    def instruments(
-        cls, storage: InstrumentsStorage | None = None
-    ) -> InstrumentsService:
-        if storage is None:
-            storage = Storage.instrument(Workspace.get().dirs.instruments)
+    def __init__(
+        self,
+        ws: Workspace | None = None,
+        *,
+        instruments_storage: InstrumentsStorage | None = None,
+        data_storage: DataStorage | None = None,
+    ) -> None:
+        if ws is not None and not isinstance(ws, Workspace):
+            raise TypeError(f"Expected Workspace, got {type(ws).__name__}")
 
-        return InstrumentsService(storage)
+        if ws is None and (
+            instruments_storage is None or data_storage is None
+        ):
+            raise ValueError("Either 'ws' or both storages must be provided")
 
-    @classmethod
-    def data(
-        cls,
-        storage: DataStorage | None = None,
-        instrument_service: InstrumentsService | None = None,
-    ) -> DataService:
-        if storage is None:
-            storage = Storage.market_data(Workspace.get().dirs.market_data)
+        self._ws = ws
+        self._instruments_storage = instruments_storage
+        self._data_storage = data_storage
+        self._instruments: InstrumentsService | None = None
+        self._data: DataService | None = None
 
-        if instrument_service is None:
-            instrument_service = cls.instruments()
+    @property
+    def instruments(self) -> InstrumentsService:
+        if self._instruments is None:
+            storage = self._instruments_storage
+            if storage is None:
+                assert self._ws is not None
+                storage = Storage.instrument(self._ws.dirs.instruments)
+            self._instruments = InstrumentsService(storage)
 
-        return DataService(storage, instrument_service)
+        return self._instruments
+
+    @property
+    def data(self) -> DataService:
+        if self._data is None:
+            storage = self._data_storage
+            if storage is None:
+                assert self._ws is not None
+                storage = Storage.market_data(self._ws.dirs.market_data)
+            self._data = DataService(storage, self.instruments)
+
+        return self._data

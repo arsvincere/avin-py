@@ -8,59 +8,93 @@
 from __future__ import annotations
 
 from pathlib import Path
-from unittest.mock import MagicMock
 
 import pytest
-from avin.service import facade as facade_mod
 from avin.service.data.service import DataService
 from avin.service.facade import Service
 from avin.service.instruments.service import InstrumentsService
 from avin.storage.data import DataStorage
 from avin.storage.instruments import InstrumentsStorage
+from avin.workspace.workspace import Workspace
 
 
-def test_service_instrument_with_explicit_storage(tmp_path: Path) -> None:
-    storage = InstrumentsStorage(tmp_path)
-    service = Service.instruments(storage)
-
-    assert isinstance(service, InstrumentsService)
-    assert service._storage is storage
-
-
-def test_service_instrument_uses_default_storage(
+def test_service_with_workspace_caches_subservices(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ws_mock = MagicMock()
-    ws_mock.dirs.instruments = tmp_path / "instruments"
-    monkeypatch.setattr(facade_mod.Workspace, "get", lambda: ws_mock)
+    ws = _make_workspace(tmp_path, monkeypatch)
+    service = Service(ws)
 
-    service = Service.instruments()
+    inst_first = service.instruments
+    inst_second = service.instruments
+    assert isinstance(inst_first, InstrumentsService)
+    assert inst_first is inst_second
 
-    assert isinstance(service, InstrumentsService)
-    assert service._storage._root == tmp_path / "instruments"
-
-
-def test_service_data_with_explicit_dependencies(tmp_path: Path) -> None:
-    md_storage = DataStorage(tmp_path / "market_data")
-    inst_service = InstrumentsService(InstrumentsStorage(tmp_path / "inst"))
-
-    service = Service.data(md_storage, inst_service)
-
-    assert isinstance(service, DataService)
-    assert service._storage is md_storage
-    assert service._instruments is inst_service
+    data_first = service.data
+    data_second = service.data
+    assert isinstance(data_first, DataService)
+    assert data_first is data_second
+    assert data_first._instruments is inst_first
 
 
-def test_service_data_uses_default_dependencies(
+def test_service_with_explicit_storages(tmp_path: Path) -> None:
+    inst_storage = InstrumentsStorage(tmp_path / "instruments")
+    data_storage = DataStorage(tmp_path / "market_data")
+
+    service = Service(
+        instruments_storage=inst_storage,
+        data_storage=data_storage,
+    )
+
+    assert isinstance(service.instruments, InstrumentsService)
+    assert service.instruments._storage is inst_storage
+    assert isinstance(service.data, DataService)
+    assert service.data._storage is data_storage
+
+
+def test_service_invalid_init_raises(tmp_path: Path) -> None:
+    with pytest.raises(TypeError, match="Expected Workspace"):
+        Service("not-a-workspace")  # type: ignore[arg-type]
+
+    with pytest.raises(ValueError, match="Either 'ws' or both storages"):
+        Service()
+
+    with pytest.raises(ValueError, match="Either 'ws' or both storages"):
+        Service(instruments_storage=InstrumentsStorage(tmp_path))
+
+
+def _make_workspace(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    ws_mock = MagicMock()
-    ws_mock.dirs.instruments = tmp_path / "instruments"
-    ws_mock.dirs.market_data = tmp_path / "market_data"
-    monkeypatch.setattr(facade_mod.Workspace, "get", lambda: ws_mock)
+) -> Workspace:
+    Workspace._reset()
+    cfg_dir = tmp_path / "cfg"
+    cfg_dir.mkdir(parents=True)
 
-    service = Service.data()
+    (tmp_path / "AVIN.toml").write_text(
+        "[dirs]\n"
+        'cfg = "cfg"\n'
+        'log = "log"\n'
+        'market_data = "market_data"\n'
+        'instruments = "instruments"\n'
+        'search = "search"\n'
+        'test = "test"\n'
+        'watchlist = "watchlist"\n',
+        encoding="utf-8",
+    )
+    (cfg_dir / "config.toml").write_text(
+        "[default]\n"
+        'data_provider = "bybit"\n'
+        'watchlist = "default"\n'
+        "bars_count = 500\n"
+        "tick_days = 5\n"
+        "[log]\n"
+        'level = "off"\n'
+        "history = 7\n",
+        encoding="utf-8",
+    )
+    (cfg_dir / "data.toml").write_text("", encoding="utf-8")
+    (cfg_dir / "secret.toml").write_text("", encoding="utf-8")
 
-    assert isinstance(service, DataService)
-    assert service._storage._root == tmp_path / "market_data"
-    assert service._instruments._storage._root == (tmp_path / "instruments")
+    monkeypatch.setenv("AVIN_WORKSPACE", str(tmp_path))
+    ws = Workspace.get()
+    Workspace._reset()
+    return ws

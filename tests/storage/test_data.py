@@ -15,6 +15,7 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time import Time
+from avin.domain.time_range import TimeRange
 from avin.domain.year import Year
 from avin.service.data.df import Schema
 from avin.storage.data import DataStorage
@@ -193,3 +194,102 @@ def test_last_time_for_file_key(tmp_path: Path) -> None:
 
     assert storage.last_time(k2024) == t_2024
     assert storage.last_time(k2025) == t_2025
+
+
+def test_load_range_multi_year_and_empty_slice(tmp_path: Path) -> None:
+    storage = DataStorage(tmp_path)
+    md_key = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M)
+    k2024 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2024))
+    k2025 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
+
+    t1 = Time.from_str("2024-12-31 23:58:00")
+    t2 = Time.from_str("2024-12-31 23:59:00")
+    t3 = Time.from_str("2025-01-01 00:00:00")
+    t4 = Time.from_str("2025-01-01 00:01:00")
+
+    storage.save_file(k2024, _sample_df([t1.ts, t2.ts]))
+    storage.save_file(k2025, _sample_df([t3.ts, t4.ts]))
+
+    tr = TimeRange(t2, t4)
+    df = storage.load_range(md_key, tr)
+    assert df is not None
+    assert df["timestamp"].to_list() == [t2.ts, t3.ts]
+
+    empty_tr = TimeRange(
+        Time.from_str("2025-06-01 00:00:00"),
+        Time.from_str("2025-06-02 00:00:00"),
+    )
+    assert storage.load_range(md_key, empty_tr) is None
+
+
+def test_load_range_errors(tmp_path: Path) -> None:
+    storage = DataStorage(tmp_path)
+    md_key = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M)
+    k2025 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
+    tr = TimeRange(
+        Time.from_str("2025-01-01 00:00:00"),
+        Time.from_str("2025-01-02 00:00:00"),
+    )
+
+    with pytest.raises(ValueError, match="Expected market data directory"):
+        storage.load_range(k2025, tr)
+
+    with pytest.raises(TypeError, match="Expected TimeRange"):
+        storage.load_range(md_key, "2025-01-01")  # type: ignore[arg-type]
+
+    with pytest.raises(ValueError, match="empty TimeRange"):
+        storage.load_range(md_key, TimeRange(tr.begin, tr.begin))
+
+    with pytest.raises(FileNotFoundError, match="MarketData dir not found"):
+        storage.load_range(md_key, tr)
+
+    storage.save_file(
+        k2025, _sample_df([Time.from_str("2025-01-01 10:00:00").ts])
+    )
+    tr_2024 = TimeRange(
+        Time.from_str("2024-01-01 00:00:00"),
+        Time.from_str("2024-01-02 00:00:00"),
+    )
+    with pytest.raises(FileNotFoundError, match="No MarketData files"):
+        storage.load_range(md_key, tr_2024)
+
+
+def test_load_last_multi_year_and_errors(tmp_path: Path) -> None:
+    storage = DataStorage(tmp_path)
+    md_key = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M)
+    k2024 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2024))
+    k2025 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
+
+    with pytest.raises(ValueError, match="Expected market data directory"):
+        storage.load_last(k2025, 1)
+
+    with pytest.raises(TypeError, match="Expected int"):
+        storage.load_last(md_key, True)
+
+    with pytest.raises(ValueError, match="must be >= 1"):
+        storage.load_last(md_key, 0)
+
+    with pytest.raises(FileNotFoundError, match="No MarketData files"):
+        storage.load_last(md_key, 5)
+
+    t1 = Time.from_str("2024-12-31 23:58:00")
+    t2 = Time.from_str("2024-12-31 23:59:00")
+    t3 = Time.from_str("2025-01-01 00:00:00")
+    storage.save_file(k2024, _sample_df([t1.ts, t2.ts]))
+    storage.save_file(k2025, _sample_df([t3.ts]))
+
+    df = storage.load_last(md_key, 2)
+    assert df is not None
+    assert df["timestamp"].to_list() == [t2.ts, t3.ts]
+
+
+def test_load_last_empty_parquet_returns_none(tmp_path: Path) -> None:
+    storage = DataStorage(tmp_path)
+    md_key = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M)
+    k2025 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
+
+    path = tmp_path / k2025.path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pl.DataFrame(schema=Schema.BAR).write_parquet(path)
+
+    assert storage.load_last(md_key, 5) is None

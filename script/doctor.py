@@ -122,7 +122,6 @@ def main() -> int:
         command_check("just", ["just", "--version"]),
         command_check("git", ["git", "--version"]),
         command_check("ruff", [str(VENV_PYTHON), "-m", "ruff", "--version"]),
-        command_check("mypy", [str(VENV_PYTHON), "-m", "mypy", "--version"]),
         command_check(
             "pytest", [str(VENV_PYTHON), "-m", "pytest", "--version"]
         ),

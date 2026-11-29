@@ -18,6 +18,8 @@ from avin.service.facade import Service
 from avin.storage.data_key import DataKey
 from avin.workspace.workspace import Workspace
 
+CliCtx = tuple[Workspace, Service]
+
 
 @click.group()
 def data() -> None:
@@ -32,10 +34,12 @@ def data() -> None:
     default=None,
     help="Filter by data provider.",
 )
-def info(provider: Provider | None) -> None:
+@click.pass_obj
+def info(obj: CliCtx, provider: Provider | None) -> None:
     """Show summary of cached market data."""
 
-    result = Service.data().info(provider)
+    _, service = obj
+    result = service.data.info(provider)
     click.echo(result.report())
 
 
@@ -69,7 +73,9 @@ def info(provider: Provider | None) -> None:
     default=None,
     help="Year to download (defaults to all available history).",
 )
+@click.pass_obj
 def download(
+    obj: CliCtx,
     provider: Provider,
     instrument: InstrumentId,
     md: MarketData,
@@ -77,8 +83,9 @@ def download(
 ) -> None:
     """Download historical market data."""
 
+    _, service = obj
     click.echo(f"Downloading {md} for {instrument} ({provider})...")
-    result = Service.data().download(provider, instrument, md, year)
+    result = service.data.download(provider, instrument, md, year)
     click.echo(result.report())
 
 
@@ -119,7 +126,9 @@ def download(
     default=None,
     help="Year to convert (defaults to all available years).",
 )
+@click.pass_obj
 def convert(
+    obj: CliCtx,
     provider: Provider,
     instrument: InstrumentId,
     source: MarketData,
@@ -127,12 +136,12 @@ def convert(
     year: Year | None,
 ) -> None:
     """Convert market data to another timeframe or type."""
+
+    _, service = obj
     click.echo(
         f"Converting {source} -> {target} for {instrument} ({provider})..."
     )
-    result = Service.data().convert(
-        provider, instrument, source, target, year
-    )
+    result = service.data.convert(provider, instrument, source, target, year)
     click.echo(result.report())
 
 
@@ -159,7 +168,9 @@ def convert(
     default=None,
     help="Filter by market data type (requires --instrument).",
 )
+@click.pass_obj
 def update(
+    obj: CliCtx,
     provider: Provider | None,
     instrument: InstrumentId | None,
     md: MarketData | None,
@@ -175,10 +186,11 @@ def update(
             "Cannot specify '--data' without '--instrument'."
         )
 
+    _, service = obj
     prefix = (
         DataKey(provider, instrument, md) if provider is not None else None
     )
-    result = Service.data().update(prefix)
+    result = service.data.update(prefix)
     click.echo(result.report())
 
 
@@ -218,7 +230,9 @@ def update(
     is_flag=True,
     help="Confirm deletion without prompt.",
 )
+@click.pass_obj
 def delete(
+    obj: CliCtx,
     provider: Provider | None,
     instrument: InstrumentId | None,
     md: MarketData | None,
@@ -226,6 +240,7 @@ def delete(
     yes: bool,
 ) -> None:
     """Delete cached market data."""
+
     if provider is None and (
         instrument is not None or md is not None or year is not None
     ):
@@ -240,20 +255,20 @@ def delete(
     if md is None and year is not None:
         raise click.UsageError("Cannot specify '--year' without '--data'.")
 
+    _, service = obj
     if provider is not None:
         key = DataKey(provider, instrument, md, year)
         if not yes:
             click.confirm(f"Delete market data '{key}'?", abort=True)
-        result = Service.data().delete(key)
+        result = service.data.delete(key)
         click.echo(result.report())
         return
 
     if not yes:
         click.confirm("Delete market data for ALL providers?", abort=True)
 
-    service = Service.data()
     for item in Provider:
-        result = service.delete(DataKey(item))
+        result = service.data.delete(DataKey(item))
         click.echo(result.report())
 
 
@@ -270,21 +285,24 @@ def delete(
     is_flag=True,
     help="Show sync plan without making any changes.",
 )
+@click.pass_obj
 def sync(
+    obj: CliCtx,
     force: bool,
     status: bool,
 ) -> None:
     """Sync market data with data.toml manifest."""
 
-    manifest = Workspace.get().data
-    result = Service.data().sync(manifest, force=force, status=status)
+    ws, service = obj
+    result = service.data.sync(ws.data, force=force, status=status)
     click.echo(result.report())
 
 
 @data.command("prune")
-def prune() -> None:
+@click.pass_obj
+def prune(obj: CliCtx) -> None:
     """Remove cached market data not listed in data.toml."""
 
-    manifest = Workspace.get().data
-    result = Service.data().prune(manifest)
+    ws, service = obj
+    result = service.data.prune(ws.data)
     click.echo(result.report())

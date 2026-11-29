@@ -17,6 +17,8 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time import Time
+from avin.domain.time_range import TimeRange
+from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
 from avin.service.data.df import bars_to_df
 from avin.service.data.service import DataService
@@ -25,6 +27,7 @@ from avin.storage.data import DataStorage
 from avin.storage.data_key import DataKey
 from avin.storage.instruments import InstrumentsStorage
 from avin.workspace.data_toml import DataToml
+from tests._dataset import btcusdt
 
 
 @pytest.fixture
@@ -264,3 +267,78 @@ data = ["bar_1h"]
 
     with pytest.raises(TypeError, match="Expected DataToml"):
         service.prune("bad")  # type: ignore[arg-type]
+
+
+# load -----------------------------------------------------------------------
+
+
+def test_load_df_and_bars_last(
+    storage: DataStorage, service: DataService
+) -> None:
+    key = DataKey(
+        Provider.BYBIT,
+        btcusdt.PERPETUAL_IID,
+        MarketData.BAR_1H,
+        Year(2025),
+    )
+    storage.save_file(key, btcusdt.df(TimeFrame.H1))
+
+    df = service.load_df_last(
+        btcusdt.PERPETUAL_INFO, MarketData.BAR_1H, count=10
+    )
+    assert len(df) == 10
+
+    bars = service.load_bars_last(
+        btcusdt.PERPETUAL_INFO, TimeFrame.H1, count=10
+    )
+    assert len(bars) == 10
+    assert isinstance(bars[0], Bar)
+
+
+def test_load_df_and_bars_range_and_errors(
+    storage: DataStorage, service: DataService
+) -> None:
+    key = DataKey(
+        Provider.BYBIT,
+        btcusdt.PERPETUAL_IID,
+        MarketData.BAR_1H,
+        Year(2025),
+    )
+    storage.save_file(key, btcusdt.df(TimeFrame.H1))
+
+    tr = TimeRange(
+        Time.from_str("2025-06-02 00:00"),
+        Time.from_str("2025-06-02 12:00"),
+    )
+    df = service.load_df_range(btcusdt.PERPETUAL_INFO, MarketData.BAR_1H, tr)
+    assert len(df) == 12
+
+    bars = service.load_bars_range(btcusdt.PERPETUAL_INFO, TimeFrame.H1, tr)
+    assert len(bars) == 12
+
+    empty_tr = TimeRange(
+        Time.from_str("2025-01-01 00:00"),
+        Time.from_str("2025-01-02 00:00"),
+    )
+    with pytest.raises(LookupError, match="No data found"):
+        service.load_df_range(
+            btcusdt.PERPETUAL_INFO, MarketData.BAR_1H, empty_tr
+        )
+
+    with pytest.raises(TypeError, match="Expected InstrumentInfo"):
+        service.load_df_last("bad", MarketData.BAR_1H, 5)  # type: ignore[arg-type]
+
+    with pytest.raises(TypeError, match="Expected MarketData"):
+        service.load_df_last(btcusdt.PERPETUAL_INFO, "bar_1h", 5)  # type: ignore[arg-type]
+
+    with pytest.raises(TypeError, match="Expected InstrumentInfo"):
+        service.load_df_range("bad", MarketData.BAR_1H, tr)  # type: ignore[arg-type]
+
+    with pytest.raises(TypeError, match="Expected MarketData"):
+        service.load_df_range(btcusdt.PERPETUAL_INFO, "bar_1h", tr)  # type: ignore[arg-type]
+
+    with pytest.raises(TypeError, match="Expected TimeFrame"):
+        service.load_bars_last(btcusdt.PERPETUAL_INFO, "1h", 5)  # type: ignore[arg-type]
+
+    with pytest.raises(TypeError, match="Expected TimeFrame"):
+        service.load_bars_range(btcusdt.PERPETUAL_INFO, "1h", tr)  # type: ignore[arg-type]

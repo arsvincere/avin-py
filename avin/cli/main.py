@@ -5,12 +5,15 @@
 #  https://avin.info
 # ────────────────────────────────────────────────────────────────────────────
 
+from __future__ import annotations
+
 import sys
 
 import click
 
 from avin.cli.data import data
 from avin.cli.instruments import instruments
+from avin.service.facade import Service
 from avin.workspace import Workspace, setup_logging
 
 _NO_WORKSPACE_COMMANDS = frozenset({"init", "new"})
@@ -25,7 +28,10 @@ def cli(ctx: click.Context) -> None:
         return
 
     ws = Workspace.get()
+    service = Service(ws)
     setup_logging(ws)
+
+    ctx.obj = (ws, service)
 
 
 cli.add_command(instruments)

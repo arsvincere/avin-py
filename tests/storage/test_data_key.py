@@ -154,3 +154,55 @@ def test_data_key_from_path_and_errors() -> None:
 
     with pytest.raises(ValueError, match="Invalid market data key path"):
         DataKey.from_path(Path("tbank/moex/share/sber/2025.parquet"))
+
+
+def test_data_key_level_properties() -> None:
+    p_key = DataKey(Provider.TBANK)
+    iid_key = DataKey(Provider.TBANK, _IID)
+    md_key = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M)
+    year_key = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
+
+    assert p_key.is_provider is True
+    assert p_key.is_instrument is False
+    assert p_key.is_md is False
+    assert p_key.is_year is False
+
+    assert iid_key.is_provider is False
+    assert iid_key.is_instrument is True
+    assert iid_key.is_md is False
+    assert iid_key.is_year is False
+
+    assert md_key.is_provider is False
+    assert md_key.is_instrument is False
+    assert md_key.is_md is True
+    assert md_key.is_year is False
+
+    assert year_key.is_provider is False
+    assert year_key.is_instrument is False
+    assert year_key.is_md is False
+    assert year_key.is_year is True
+
+
+def test_data_key_add_operator_and_errors() -> None:
+    p_key = DataKey(Provider.TBANK)
+    iid_key = p_key + _IID
+    md_key = iid_key + MarketData.BAR_1M
+    year_key = md_key + Year(2025)
+
+    assert iid_key == DataKey(Provider.TBANK, _IID)
+    assert md_key == DataKey(Provider.TBANK, _IID, MarketData.BAR_1M)
+    assert year_key == DataKey(
+        Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025)
+    )
+
+    with pytest.raises(ValueError, match="Cannot add InstrumentId"):
+        _ = iid_key + _IID
+
+    with pytest.raises(ValueError, match="Cannot add MarketData"):
+        _ = p_key + MarketData.BAR_1M
+
+    with pytest.raises(ValueError, match="Cannot add Year"):
+        _ = iid_key + Year(2025)
+
+    with pytest.raises(TypeError):
+        _ = p_key + "bad"  # type: ignore[operator]

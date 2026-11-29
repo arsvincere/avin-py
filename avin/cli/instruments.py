@@ -18,6 +18,8 @@ from avin.domain.instrument.exchange import Exchange
 from avin.service.facade import Service
 from avin.workspace import Workspace
 
+CliCtx = tuple[Workspace, Service]
+
 
 @click.group()
 def instruments() -> None:
@@ -32,22 +34,21 @@ def instruments() -> None:
     default=None,
     help="Data provider name (defaults to all providers in data.toml).",
 )
-def cache(provider: Provider | None) -> None:
+@click.pass_obj
+def cache(obj: CliCtx, provider: Provider | None) -> None:
     """Download and cache instruments from data providers."""
 
-    providers = (
-        [provider] if provider is not None else Workspace.get().data.providers
-    )
+    ws, service = obj
+    providers = [provider] if provider is not None else ws.data.providers
     if not providers:
         click.echo("No providers configured in data.toml.")
         return
 
-    service = Service.instruments()
     has_errors = False
     for item in providers:
         click.echo(f"Caching instruments for {item}...")
         try:
-            result = service.cache(item)
+            result = service.instruments.cache(item)
         except Exception as exc:
             has_errors = True
             click.secho(f"Error: {exc}", fg="red", err=True)
@@ -59,10 +60,12 @@ def cache(provider: Provider | None) -> None:
 
 
 @instruments.command("info")
-def info() -> None:
+@click.pass_obj
+def info(obj: CliCtx) -> None:
     """Show summary of cached instruments."""
 
-    result = Service.instruments().info()
+    _, service = obj
+    result = service.instruments.info()
     click.echo(result.report())
 
 
@@ -96,7 +99,9 @@ def info() -> None:
     show_default=True,
     help="Max instruments to show (0 for all).",
 )
+@click.pass_obj
 def list_(
+    obj: CliCtx,
     provider: Provider,
     exchange: Exchange | None,
     category: Category | None,
@@ -104,8 +109,10 @@ def list_(
 ) -> None:
     """List cached instrument IDs."""
 
-    service = Service.instruments()
-    found = service.get_list(provider, exchange=exchange, category=category)
+    _, service = obj
+    found = service.instruments.get_list(
+        provider, exchange=exchange, category=category
+    )
     shown = found[:limit] if limit > 0 else found
 
     for instrument in shown:
@@ -146,7 +153,9 @@ def list_(
     show_default=True,
     help="Max instruments to show (0 for all).",
 )
+@click.pass_obj
 def search(
+    obj: CliCtx,
     query: str,
     provider: Provider | None,
     exchange: Exchange | None,
@@ -154,8 +163,9 @@ def search(
     limit: int,
 ) -> None:
     """Search cached instruments by InstrumentId or name."""
-    service = Service.instruments()
-    found = service.search(
+
+    _, service = obj
+    found = service.instruments.search(
         query,
         provider=provider,
         exchange=exchange,
@@ -179,11 +189,12 @@ def search(
 
 
 @instruments.command("prune")
-def prune() -> None:
+@click.pass_obj
+def prune(obj: CliCtx) -> None:
     """Remove cached instruments for providers not listed in data.toml."""
 
-    allowed = Workspace.get().data.providers
-    result = Service.instruments().prune(allowed)
+    ws, service = obj
+    result = service.instruments.prune(ws.data.providers)
     click.echo(result.report())
 
 
@@ -201,9 +212,11 @@ def prune() -> None:
     is_flag=True,
     help="Confirm deletion without prompt.",
 )
-def delete(provider: Provider | None, yes: bool) -> None:
+@click.pass_obj
+def delete(obj: CliCtx, provider: Provider | None, yes: bool) -> None:
     """Delete cached instruments."""
 
+    _, service = obj
     providers = [provider] if provider is not None else list(Provider)
     target = str(provider) if provider is not None else "ALL providers"
 
@@ -213,7 +226,6 @@ def delete(provider: Provider | None, yes: bool) -> None:
             abort=True,
         )
 
-    service = Service.instruments()
     for item in providers:
-        result = service.delete(item)
+        result = service.instruments.delete(item)
         click.echo(result.report())

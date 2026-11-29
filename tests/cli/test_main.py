@@ -18,12 +18,16 @@ def test_cli_initializes_workspace_and_logging(
 ) -> None:
     calls: list[object] = []
     fake_ws = object()
+    fake_service = object()
 
     monkeypatch.setattr(main_mod.Workspace, "get", lambda: fake_ws)
     monkeypatch.setattr(main_mod, "setup_logging", calls.append)
+    monkeypatch.setattr(main_mod, "Service", lambda ws: fake_service)
 
     @main_mod.cli.command("dummy-ws")
-    def _dummy_ws() -> None:
+    @click.pass_obj
+    def _dummy_ws(obj: object) -> None:
+        assert obj == (fake_ws, fake_service)
         click.echo("ok")
 
     try:

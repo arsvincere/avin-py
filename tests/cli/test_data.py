@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-import avin.cli.data as data_cli
+import avin.cli.main as main_mod
 import pytest
 from avin.cli.main import cli
 from avin.domain.data.market_data import MarketData
@@ -35,11 +35,10 @@ def mock_data_service(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     service.delete.return_value.report.return_value = "DELETE REPORT"
     service.sync.return_value.report.return_value = "SYNC REPORT"
     service.prune.return_value.report.return_value = "PRUNE REPORT"
-    monkeypatch.setattr(data_cli.Service, "data", lambda: service)
+
+    facade_mock = MagicMock(data=service)
+    monkeypatch.setattr(main_mod, "Service", lambda ws: facade_mock)
     return service
-
-
-...
 
 
 @pytest.fixture
@@ -47,7 +46,7 @@ def mock_manifest(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     manifest = MagicMock()
     ws = MagicMock(data=manifest)
     ws.cfg.log_level = "off"
-    monkeypatch.setattr(data_cli.Workspace, "get", lambda: ws)
+    monkeypatch.setattr(main_mod.Workspace, "get", lambda: ws)
     return manifest
 
 
