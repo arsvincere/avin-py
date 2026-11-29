@@ -23,7 +23,7 @@ from avin.domain.timeframe import TimeFrame
 @pytest.mark.parametrize(
     ("category", "expected"),
     [
-        (Category.CRYPTO, "spot"),
+        (Category.SPOT, "spot"),
         (Category.PERPETUAL, "linear"),
     ],
 )

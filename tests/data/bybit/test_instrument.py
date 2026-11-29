@@ -74,7 +74,7 @@ def test_fetch_crypto_success(mock_session: MagicMock) -> None:
 
     assert pack.provider is Provider.BYBIT
     assert pack.exchange is Exchange.BYBIT
-    assert pack.category is Category.CRYPTO
+    assert pack.category is Category.SPOT
     assert len(pack) == 1
 
     i = pack.instruments[0]

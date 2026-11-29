@@ -64,7 +64,7 @@ def test_cache_bybit_saves_and_populates_memory_cache(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     crypto = _pack(
-        category=Category.CRYPTO,
+        category=Category.SPOT,
         items=[_instrument(iid="BYBIT.CRYPTO.BTCUSDT", name="Bitcoin Spot")],
     )
     perp = _pack(
@@ -87,7 +87,7 @@ def test_cache_bybit_saves_and_populates_memory_cache(
     assert res.provider is Provider.BYBIT
     assert res.total == 3
     assert storage.is_exist(
-        InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+        InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     )
     assert storage.is_exist(
         InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL)
@@ -192,7 +192,7 @@ def test_info_empty_and_populated(tmp_path: Path) -> None:
 
     assert service.info().is_empty
 
-    k1 = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    k1 = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     k2 = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     storage.save(k1, [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")])
     storage.save(
@@ -261,9 +261,7 @@ def test_get_instrument_invalid_types(
 
 def test_get_list_filters_and_missing_raises(tmp_path: Path) -> None:
     storage = InstrumentsStorage(tmp_path)
-    crypto_key = InstrumentsKey(
-        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
-    )
+    crypto_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     perp_key = InstrumentsKey(
         Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     )
@@ -293,9 +291,7 @@ def test_get_list_filters_and_missing_raises(tmp_path: Path) -> None:
 def test_search_ranking_and_filters(tmp_path: Path) -> None:
     storage = InstrumentsStorage(tmp_path)
     tbank_key = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
-    bybit_key = InstrumentsKey(
-        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
-    )
+    bybit_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     name_match = _instrument(
         Provider.TBANK, "MOEX.SHARE.SBER", "Wrapped BTC ETF"
     )

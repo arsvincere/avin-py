@@ -78,7 +78,7 @@ def test_available_market_data() -> None:
 
 
 def test_fetch_instruments_success(monkeypatch: pytest.MonkeyPatch) -> None:
-    crypto_pack = _pack(Category.CRYPTO)
+    crypto_pack = _pack(Category.SPOT)
     perp_pack = _pack(Category.PERPETUAL)
 
     inst_mock = MagicMock()
@@ -94,7 +94,7 @@ def test_fetch_instruments_success(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_fetch_instruments_retry_then_success(
     monkeypatch: pytest.MonkeyPatch, no_sleep: MagicMock
 ) -> None:
-    crypto_pack = _pack(Category.CRYPTO)
+    crypto_pack = _pack(Category.SPOT)
     perp_pack = _pack(Category.PERPETUAL)
 
     inst_mock = MagicMock()

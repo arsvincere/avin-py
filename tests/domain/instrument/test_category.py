@@ -25,7 +25,7 @@ class TestCategory:
             (Category.OPTION, "Option"),
             (Category.ETF, "ETF"),
             (Category.CURRENCY, "Currency"),
-            (Category.CRYPTO, "Crypto"),
+            (Category.SPOT, "Spot"),
             (Category.PERPETUAL, "Perpetual"),
         ],
     )
@@ -51,7 +51,7 @@ class TestCategory:
             ("  perpetual\n\t ", Category.PERPETUAL),
             ("etf", Category.ETF),
             ("ETF", Category.ETF),
-            (" CrYpTo ", Category.CRYPTO),
+            (" sPoT ", Category.SPOT),
         ],
     )
     def test_from_key_valid(self, raw: str, expected: Category) -> None:

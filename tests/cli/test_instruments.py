@@ -87,7 +87,7 @@ def test_cache_single_provider_and_empty_config(
     pack = InstrumentPack(
         Provider.BYBIT,
         Exchange.BYBIT,
-        Category.CRYPTO,
+        Category.SPOT,
         [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")],
     )
     monkeypatch.setattr(
@@ -101,7 +101,7 @@ def test_cache_single_provider_and_empty_config(
     assert "Caching instruments for Bybit..." in res.output
     assert "Total cached:" in res.output
     assert storage.is_exist(
-        InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+        InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     )
 
     configured.clear()
@@ -119,7 +119,7 @@ def test_cache_batch_continues_on_error_and_exits_one(
     pack = InstrumentPack(
         Provider.BYBIT,
         Exchange.BYBIT,
-        Category.CRYPTO,
+        Category.SPOT,
         [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")],
     )
     monkeypatch.setattr(
@@ -143,9 +143,7 @@ def test_info_and_prune(
     assert res_empty.exit_code == 0
     assert "No cached instruments found." in res_empty.output
 
-    bybit_key = InstrumentsKey(
-        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
-    )
+    bybit_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     tbank_key = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     storage.save(bybit_key, [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")])
     storage.save(
@@ -170,7 +168,7 @@ def test_delete_confirmation_and_force(
     env: tuple[CliRunner, InstrumentsStorage, list[Provider]],
 ) -> None:
     runner, storage, _ = env
-    key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     storage.save(key, [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")])
 
     res_abort = runner.invoke(
@@ -189,9 +187,7 @@ def test_list_and_search(
     env: tuple[CliRunner, InstrumentsStorage, list[Provider]],
 ) -> None:
     runner, storage, _ = env
-    bybit_key = InstrumentsKey(
-        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
-    )
+    bybit_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     tbank_key = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     storage.save(
         bybit_key,

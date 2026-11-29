@@ -19,7 +19,7 @@ class Category(enum.Enum):
     ETF = "ETF"
     CURRENCY = "Currency"
 
-    CRYPTO = "Crypto"
+    SPOT = "Spot"
     PERPETUAL = "Perpetual"
 
     def __str__(self) -> str:

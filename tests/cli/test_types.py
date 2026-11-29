@@ -64,7 +64,7 @@ def test_exchange_choice_invalid() -> None:
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("crypto", Category.CRYPTO),
+        ("crypto", Category.SPOT),
         ("PERPETUAL", Category.PERPETUAL),
         ("share", Category.SHARE),
         (Category.FUTURE, Category.FUTURE),

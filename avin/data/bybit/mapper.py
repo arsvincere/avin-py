@@ -22,7 +22,7 @@ from avin.domain.timeframe import TimeFrame
 _NANOS_PER_MS = 1_000_000
 
 _BYBIT_CATEGORY: dict[Category, str] = {
-    Category.CRYPTO: "spot",
+    Category.SPOT: "spot",
     Category.PERPETUAL: "linear",
 }
 
@@ -88,7 +88,7 @@ def from_bybit_crypto(cryptos: list[dict]) -> list[InstrumentInfo]:
 
         info = InstrumentInfo(
             provider=Provider.BYBIT,
-            iid=InstrumentId(Exchange.BYBIT, Category.CRYPTO, ticker),
+            iid=InstrumentId(Exchange.BYBIT, Category.SPOT, ticker),
             name=name,
             currency=currency,
             price_step=price_step,

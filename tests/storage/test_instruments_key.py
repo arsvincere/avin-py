@@ -52,7 +52,7 @@ def test_instrument_key_path_and_flags(
 
 def test_instrument_key_category_without_exchange() -> None:
     with pytest.raises(ValueError, match="without 'exchange'"):
-        InstrumentsKey(Provider.BYBIT, category=Category.CRYPTO)
+        InstrumentsKey(Provider.BYBIT, category=Category.SPOT)
 
 
 @pytest.mark.parametrize(

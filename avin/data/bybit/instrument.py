@@ -127,7 +127,7 @@ class BybitInstrument:
         pack = InstrumentPack(
             provider=Provider.BYBIT,
             exchange=Exchange.BYBIT,
-            category=Category.CRYPTO,
+            category=Category.SPOT,
             instruments=instruments,
         )
 
@@ -151,7 +151,7 @@ class BybitInstrument:
     def _fetch_raw_crypto(self) -> list[dict]:
         cryptos = []
         params = {
-            "category": mapper.to_bybit_category(Category.CRYPTO),
+            "category": mapper.to_bybit_category(Category.SPOT),
         }
 
         response = self._session.get_instruments_info(**params)

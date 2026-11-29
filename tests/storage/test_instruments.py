@@ -79,7 +79,7 @@ def test_load_requires_file_key(tmp_path: Path) -> None:
 
 def test_load_missing_file_raises(tmp_path: Path) -> None:
     storage = InstrumentsStorage(tmp_path)
-    key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
 
     with pytest.raises(FileNotFoundError, match="Instruments file not found"):
         storage.load(key)
@@ -100,7 +100,7 @@ def test_keys_returns_sorted_keys_and_filters_by_prefix(
         Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     )
     bybit_crypto = InstrumentsKey(
-        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+        Provider.BYBIT, Exchange.BYBIT, Category.SPOT
     )
     tbank_share = InstrumentsKey(
         Provider.TBANK, Exchange.MOEX, Category.SHARE
@@ -122,7 +122,7 @@ def test_keys_returns_sorted_keys_and_filters_by_prefix(
 
 def test_keys_with_file_key_raises(tmp_path: Path) -> None:
     storage = InstrumentsStorage(tmp_path)
-    file_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    file_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
 
     with pytest.raises(ValueError, match="Expected directory key"):
         storage.keys(file_key)
@@ -130,9 +130,7 @@ def test_keys_with_file_key_raises(tmp_path: Path) -> None:
 
 def test_size_file_and_directories(tmp_path: Path) -> None:
     storage = InstrumentsStorage(tmp_path)
-    crypto_key = InstrumentsKey(
-        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
-    )
+    crypto_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     perp_key = InstrumentsKey(
         Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     )
@@ -163,7 +161,7 @@ def test_size_file_and_directories(tmp_path: Path) -> None:
     [
         InstrumentsKey(Provider.BYBIT),
         InstrumentsKey(Provider.BYBIT, Exchange.BYBIT),
-        InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO),
+        InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT),
     ],
 )
 def test_size_missing_path_raises(
@@ -177,9 +175,7 @@ def test_size_missing_path_raises(
 
 def test_delete_file_prunes_empty_dirs(tmp_path: Path) -> None:
     storage = InstrumentsStorage(tmp_path)
-    crypto_key = InstrumentsKey(
-        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
-    )
+    crypto_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     perp_key = InstrumentsKey(
         Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     )
@@ -200,9 +196,7 @@ def test_delete_file_prunes_empty_dirs(tmp_path: Path) -> None:
 
 def test_delete_provider_dir(tmp_path: Path) -> None:
     storage = InstrumentsStorage(tmp_path)
-    crypto_key = InstrumentsKey(
-        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
-    )
+    crypto_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     perp_key = InstrumentsKey(
         Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     )
@@ -217,7 +211,7 @@ def test_delete_provider_dir(tmp_path: Path) -> None:
 
 def test_delete_nonexistent_is_noop(tmp_path: Path) -> None:
     storage = InstrumentsStorage(tmp_path)
-    key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
 
     storage.delete(key)
     assert list(tmp_path.iterdir()) == []

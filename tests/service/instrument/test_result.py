@@ -56,7 +56,7 @@ def _pack(
 
 def test_cache_result_valid_and_report() -> None:
     p1 = _pack(
-        category=Category.CRYPTO,
+        category=Category.SPOT,
         iids=("BYBIT.CRYPTO.BTCUSDT",),
     )
     p2 = _pack(
@@ -124,7 +124,7 @@ def test_info_result_empty() -> None:
 
 
 def test_info_result_valid_and_report() -> None:
-    k1 = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO)
+    k1 = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     k2 = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     res = InstrumentInfoResult(((k1, 500, 1024), (k2, 1000, 2048)))
 
@@ -153,7 +153,7 @@ def test_info_result_valid_and_report() -> None:
             (
                 (
                     InstrumentsKey(
-                        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+                        Provider.BYBIT, Exchange.BYBIT, Category.SPOT
                     ),
                     True,
                     100,
@@ -166,7 +166,7 @@ def test_info_result_valid_and_report() -> None:
             (
                 (
                     InstrumentsKey(
-                        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+                        Provider.BYBIT, Exchange.BYBIT, Category.SPOT
                     ),
                     0,
                     100,
@@ -179,7 +179,7 @@ def test_info_result_valid_and_report() -> None:
             (
                 (
                     InstrumentsKey(
-                        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+                        Provider.BYBIT, Exchange.BYBIT, Category.SPOT
                     ),
                     10,
                     False,
@@ -192,7 +192,7 @@ def test_info_result_valid_and_report() -> None:
             (
                 (
                     InstrumentsKey(
-                        Provider.BYBIT, Exchange.BYBIT, Category.CRYPTO
+                        Provider.BYBIT, Exchange.BYBIT, Category.SPOT
                     ),
                     10,
                     -1,

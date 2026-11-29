@@ -45,7 +45,7 @@ class TestInstrumentId:
             ),
             (
                 Exchange.BYBIT,
-                Category.CRYPTO,
+                Category.SPOT,
                 Ticker("BTCUSDT"),
                 "BYBIT.CRYPTO.BTCUSDT",
             ),
@@ -109,9 +109,7 @@ class TestInstrumentId:
     def test_equality_hashing_and_immutability(self) -> None:
         iid1 = InstrumentId(Exchange.MOEX, Category.SHARE, Ticker("SBER"))
         iid2 = InstrumentId.parse("moex.share.sber")
-        iid3 = InstrumentId(
-            Exchange.BYBIT, Category.CRYPTO, Ticker("BTCUSDT")
-        )
+        iid3 = InstrumentId(Exchange.BYBIT, Category.SPOT, Ticker("BTCUSDT"))
 
         assert iid1 == iid2
         assert iid1 != iid3
