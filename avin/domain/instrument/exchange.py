@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import enum
 
+from avin.domain.data.provider import Provider
+
 
 class Exchange(enum.Enum):
     BYBIT = "Bybit"
@@ -19,6 +21,13 @@ class Exchange(enum.Enum):
 
     def key(self) -> str:
         return self.name.lower()
+
+    def provider(self) -> Provider | None:
+        match self:
+            case Exchange.BYBIT:
+                return Provider.BYBIT
+            case Exchange.MOEX:
+                return None
 
     @classmethod
     def from_key(cls, key: str) -> Exchange:

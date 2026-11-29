@@ -27,7 +27,7 @@ Active development
 * Python 3.13
 * PyQt6
 * Polars / Parquet
-* uv / pytest / pyright / ruff
+* uv / pytest / basedpyright / ruff
 
 contact = [email](mailto:mr.alexavin@gmail.com)
 
