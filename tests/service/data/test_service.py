@@ -48,7 +48,7 @@ def _save_dummy_bar(storage: DataStorage, key: DataKey) -> None:
     bar = Bar(
         Time.from_str("2025-01-10 10:00"), 100.0, 105.0, 95.0, 102.0, 1.0
     )
-    storage.save(key, bars_to_df([bar]))
+    storage.save_file(key, bars_to_df([bar]))
 
 
 # __init__ -------------------------------------------------------------------

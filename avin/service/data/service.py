@@ -7,12 +7,21 @@
 
 from __future__ import annotations
 
+import polars as pl
+
+from avin.domain.asset.loader import Loader
+from avin.domain.chart.bar import Bar
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.instrument.instrument_info import InstrumentInfo
+from avin.domain.time_range import TimeRange
+from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
 from avin.service.data.converter import DataConverter
+from avin.service.data.df import bars_from_df
 from avin.service.data.downloader import DataDownloader
+from avin.service.data.loader import DataLoader
 from avin.service.data.result import (
     DataConvertResult,
     DataDeleteResult,
@@ -63,6 +72,81 @@ class DataService:
         )
 
         return DataInfoResult(items)
+
+    def loader(
+        self,
+        info: InstrumentInfo,
+        default_bars_count: int,
+    ) -> Loader:
+        return DataLoader(info, self._storage, default_bars_count)
+
+    def load_df_last(
+        self,
+        i: InstrumentInfo,
+        md: MarketData,
+        count: int,
+    ) -> pl.DataFrame:
+        if not isinstance(i, InstrumentInfo):
+            raise TypeError(
+                f"Expected InstrumentInfo, got {type(i).__name__}"
+            )
+        if not isinstance(md, MarketData):
+            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
+
+        md_key = DataKey(i.provider, i.iid, md)
+        df = self._storage.load_last(md_key, count)
+        if df is None:
+            raise LookupError(f"No data found for '{i}' ({md})")
+
+        return df
+
+    def load_df_range(
+        self,
+        i: InstrumentInfo,
+        md: MarketData,
+        time_range: TimeRange,
+    ) -> pl.DataFrame:
+        if not isinstance(i, InstrumentInfo):
+            raise TypeError(
+                f"Expected InstrumentInfo, got {type(i).__name__}"
+            )
+        if not isinstance(md, MarketData):
+            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
+
+        md_key = DataKey(i.provider, i.iid, md)
+        df = self._storage.load_range(md_key, time_range)
+        if df is None:
+            raise LookupError(
+                f"No data found for '{i.iid}' ({md}) in {time_range}"
+            )
+
+        return df
+
+    def load_bars_last(
+        self,
+        i: InstrumentInfo,
+        tf: TimeFrame,
+        count: int,
+    ) -> list[Bar]:
+        if not isinstance(tf, TimeFrame):
+            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
+
+        df = self.load_df_last(i, MarketData.from_tf(tf), count)
+
+        return bars_from_df(df)
+
+    def load_bars_range(
+        self,
+        info: InstrumentInfo,
+        tf: TimeFrame,
+        time_range: TimeRange,
+    ) -> list[Bar]:
+        if not isinstance(tf, TimeFrame):
+            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
+
+        df = self.load_df_range(info, MarketData.from_tf(tf), time_range)
+
+        return bars_from_df(df)
 
     def download(
         self,

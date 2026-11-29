@@ -99,11 +99,11 @@ def test_convert_bars_single_and_multiple_years(
     )
     b_2025 = _sample_bars(["2025-05-01 10:00", "2025-05-01 10:01"])
 
-    storage.save(
+    storage.save_file(
         DataKey(Provider.BYBIT, iid, MarketData.BAR_1M, Year(2024)),
         bars_to_df(b_2024),
     )
-    storage.save(
+    storage.save_file(
         DataKey(Provider.BYBIT, iid, MarketData.BAR_1M, Year(2025)),
         bars_to_df(b_2025),
     )
@@ -123,7 +123,7 @@ def test_convert_bars_single_and_multiple_years(
     assert res_one.items == ((Year(2024), 1),)
     dst_2024 = DataKey(Provider.BYBIT, iid, MarketData.BAR_5M, Year(2024))
     assert storage.is_exist(dst_2024)
-    assert len(bars_from_df(storage.load(dst_2024))) == 1
+    assert len(bars_from_df(storage.load_file(dst_2024))) == 1
 
     res_all = converter.convert(
         Provider.BYBIT, iid, MarketData.BAR_1M, MarketData.BAR_5M
@@ -147,10 +147,10 @@ def test_convert_not_implemented_branches(
         converter_mod._convert_ticks([], MarketData.BAR_1M)
 
     dummy_df = bars_to_df(_sample_bars(["2025-05-01 10:00"]))
-    storage.save(
+    storage.save_file(
         DataKey(Provider.BYBIT, iid, MarketData.TICK, Year(2025)), dummy_df
     )
-    storage.save(
+    storage.save_file(
         DataKey(Provider.BYBIT, iid, MarketData.BOOK, Year(2025)), dummy_df
     )
 

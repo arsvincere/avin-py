@@ -54,6 +54,42 @@ class DataKey:
     def __str__(self) -> str:
         return str(self.path())
 
+    def __add__(self, other: object) -> DataKey:
+        if isinstance(other, InstrumentId):
+            if not self.is_provider:
+                raise ValueError(
+                    f"Cannot add InstrumentId to DataKey '{self}'"
+                )
+            return DataKey(self.provider, other)
+
+        if isinstance(other, MarketData):
+            if not self.is_instrument:
+                raise ValueError(f"Cannot add MarketData to DataKey '{self}'")
+            return DataKey(self.provider, self.iid, other)
+
+        if isinstance(other, Year):
+            if not self.is_md:
+                raise ValueError(f"Cannot add Year to DataKey '{self}'")
+            return DataKey(self.provider, self.iid, self.md, other)
+
+        return NotImplemented
+
+    @property
+    def is_provider(self) -> bool:
+        return self.iid is None
+
+    @property
+    def is_instrument(self) -> bool:
+        return self.iid is not None and self.md is None
+
+    @property
+    def is_md(self) -> bool:
+        return self.md is not None and self.year is None
+
+    @property
+    def is_year(self) -> bool:
+        return self.year is not None
+
     @property
     def is_file(self) -> bool:
         return self.year is not None

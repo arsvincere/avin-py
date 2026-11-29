@@ -87,10 +87,10 @@ class DataUpdater:
             year_key = DataKey(p, iid, md, Year.from_time(tr.begin))
             df = bars_to_df(pack)
             if self._storage.is_exist(year_key):
-                old_df = self._storage.load(year_key)
+                old_df = self._storage.load_file(year_key)
                 df = pl.concat([old_df, df])
 
-            self._storage.save(year_key, df)
+            self._storage.save_file(year_key, df)
             saved_packs.append(pack)
 
         return saved_packs

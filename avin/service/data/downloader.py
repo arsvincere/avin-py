@@ -81,7 +81,7 @@ class DataDownloader:
 
             y = Year.from_time(tr.begin)
             key = DataKey(p, iid, md, y)
-            self._storage.save(key, bars_to_df(pack))
+            self._storage.save_file(key, bars_to_df(pack))
 
             saved_packs.append(pack)
 

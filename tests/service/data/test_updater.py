@@ -66,12 +66,12 @@ def test_update_skips_derived_and_up_to_date(
     iid = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
     # Если таймфрейм BAR_10M не поддерживается Bybit напрямую -> пропуск
     derived_key = DataKey(Provider.BYBIT, iid, MarketData.BAR_10M, Year(2025))
-    storage.save(derived_key, bars_to_df([_bar("2025-12-31 22:00")]))
+    storage.save_file(derived_key, bars_to_df([_bar("2025-12-31 22:00")]))
 
     # Нативный BAR_1H с последним баром 22:00 при now = 23:30 ->
     # begin == end == 23:00
     native_key = DataKey(Provider.BYBIT, iid, MarketData.BAR_1H, Year(2025))
-    storage.save(native_key, bars_to_df([_bar("2025-12-31 22:00")]))
+    storage.save_file(native_key, bars_to_df([_bar("2025-12-31 22:00")]))
 
     now = Time.from_str("2025-12-31 23:30")
     monkeypatch.setattr(updater_mod.Time, "now", lambda: now)
@@ -88,7 +88,7 @@ def test_update_appends_existing_year_and_creates_new_year(
     iid = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
     k2025 = DataKey(Provider.BYBIT, iid, MarketData.BAR_1H, Year(2025))
     k2026 = DataKey(Provider.BYBIT, iid, MarketData.BAR_1H, Year(2026))
-    storage.save(k2025, bars_to_df([_bar("2025-12-31 22:00")]))
+    storage.save_file(k2025, bars_to_df([_bar("2025-12-31 22:00")]))
 
     now = Time.from_str("2026-01-01 02:15")
     monkeypatch.setattr(updater_mod.Time, "now", lambda: now)
@@ -106,8 +106,8 @@ def test_update_appends_existing_year_and_creates_new_year(
 
     res = updater.update(DataKey(Provider.BYBIT))
     assert res.total == 3
-    assert len(bars_from_df(storage.load(k2025))) == 2
-    assert len(bars_from_df(storage.load(k2026))) == 2
+    assert len(bars_from_df(storage.load_file(k2025))) == 2
+    assert len(bars_from_df(storage.load_file(k2026))) == 2
 
 
 def test_update_skips_empty_fetch_pack(
@@ -117,7 +117,7 @@ def test_update_skips_empty_fetch_pack(
 ) -> None:
     iid = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
     k2025 = DataKey(Provider.BYBIT, iid, MarketData.BAR_1H, Year(2025))
-    storage.save(k2025, bars_to_df([_bar("2025-12-31 20:00")]))
+    storage.save_file(k2025, bars_to_df([_bar("2025-12-31 20:00")]))
 
     now = Time.from_str("2025-12-31 23:30")
     monkeypatch.setattr(updater_mod.Time, "now", lambda: now)
@@ -129,7 +129,7 @@ def test_update_skips_empty_fetch_pack(
 
     res = updater.update()
     assert res.is_empty
-    assert len(bars_from_df(storage.load(k2025))) == 1
+    assert len(bars_from_df(storage.load_file(k2025))) == 1
 
 
 def test_update_not_implemented_branches(
@@ -141,8 +141,8 @@ def test_update_not_implemented_branches(
     tick_key = DataKey(Provider.BYBIT, iid, MarketData.TICK, Year(2025))
     book_key = DataKey(Provider.BYBIT, iid, MarketData.BOOK, Year(2025))
     dummy_df = bars_to_df([_bar("2025-12-31 20:00")])
-    storage.save(tick_key, dummy_df)
-    storage.save(book_key, dummy_df)
+    storage.save_file(tick_key, dummy_df)
+    storage.save_file(book_key, dummy_df)
 
     monkeypatch.setattr(
         updater_mod.DataProvider,

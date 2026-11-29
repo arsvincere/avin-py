@@ -48,11 +48,11 @@ def test_save_load_and_is_exist(tmp_path: Path) -> None:
 
     assert not storage.is_exist(key)
 
-    storage.save(key, df)
+    storage.save_file(key, df)
 
     assert storage.is_exist(key)
     assert storage.is_exist(DataKey(Provider.TBANK))
-    loaded = storage.load(key)
+    loaded = storage.load_file(key)
     assert loaded.equals(df)
 
 
@@ -62,14 +62,14 @@ def test_save_validation_errors(tmp_path: Path) -> None:
     file_key = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
 
     with pytest.raises(ValueError, match="Expected file key"):
-        storage.save(dir_key, _sample_df([1_000_000_000]))
+        storage.save_file(dir_key, _sample_df([1_000_000_000]))
 
     with pytest.raises(TypeError, match="Expected pl.DataFrame"):
-        storage.save(file_key, [{"ts": 1}])  # type: ignore[arg-type]
+        storage.save_file(file_key, [{"ts": 1}])  # type: ignore[arg-type]
 
     empty_df = pl.DataFrame(schema=Schema.BAR)
     with pytest.raises(ValueError, match="empty DataFrame"):
-        storage.save(file_key, empty_df)
+        storage.save_file(file_key, empty_df)
 
 
 def test_load_validation_errors(tmp_path: Path) -> None:
@@ -78,10 +78,10 @@ def test_load_validation_errors(tmp_path: Path) -> None:
     file_key = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
 
     with pytest.raises(ValueError, match="Expected file key"):
-        storage.load(dir_key)
+        storage.load_file(dir_key)
 
     with pytest.raises(FileNotFoundError, match="MarketData file not found"):
-        storage.load(file_key)
+        storage.load_file(file_key)
 
 
 def test_available_years_and_last_time(tmp_path: Path) -> None:
@@ -98,8 +98,8 @@ def test_available_years_and_last_time(tmp_path: Path) -> None:
     t_2026_first = Time.from_str("2026-01-05 10:00:00")
     t_2026_last = Time.from_str("2026-03-15 14:30:00")
 
-    storage.save(k2026, _sample_df([t_2026_first.ts, t_2026_last.ts]))
-    storage.save(k2024, _sample_df([t_2024.ts]))
+    storage.save_file(k2026, _sample_df([t_2026_first.ts, t_2026_last.ts]))
+    storage.save_file(k2024, _sample_df([t_2024.ts]))
 
     assert storage.available_years(dir_key) == [Year(2024), Year(2026)]
     assert storage.last_time(dir_key) == t_2026_last
@@ -136,8 +136,8 @@ def test_delete_file_and_dir_prunes_empty_dirs(tmp_path: Path) -> None:
     k2025 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
     ts = Time.from_str("2025-01-10 10:00:00").ts
 
-    storage.save(k2024, _sample_df([ts]))
-    storage.save(k2025, _sample_df([ts]))
+    storage.save_file(k2024, _sample_df([ts]))
+    storage.save_file(k2025, _sample_df([ts]))
 
     storage.delete(k2024)
     assert not storage.is_exist(k2024)
@@ -161,8 +161,8 @@ def test_keys_and_size(tmp_path: Path) -> None:
     k2024 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2024))
     k2025 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
     ts = Time.from_str("2025-01-10 10:00:00").ts
-    storage.save(k2024, _sample_df([ts]))
-    storage.save(k2025, _sample_df([ts]))
+    storage.save_file(k2024, _sample_df([ts]))
+    storage.save_file(k2025, _sample_df([ts]))
 
     assert storage.keys() == [k2024, k2025]
     assert storage.keys(DataKey(Provider.TBANK)) == [k2024, k2025]
@@ -188,8 +188,8 @@ def test_last_time_for_file_key(tmp_path: Path) -> None:
 
     t_2024 = Time.from_str("2024-12-31 18:00:00")
     t_2025 = Time.from_str("2025-01-10 10:00:00")
-    storage.save(k2024, _sample_df([t_2024.ts]))
-    storage.save(k2025, _sample_df([t_2025.ts]))
+    storage.save_file(k2024, _sample_df([t_2024.ts]))
+    storage.save_file(k2025, _sample_df([t_2025.ts]))
 
     assert storage.last_time(k2024) == t_2024
     assert storage.last_time(k2025) == t_2025

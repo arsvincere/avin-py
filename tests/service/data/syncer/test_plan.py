@@ -161,8 +161,8 @@ def test_plan_update_and_convert_staleness_and_force(
     dst_key = DataKey(Provider.BYBIT, iid, MarketData.BAR_5M, Year(2025))
     # Исходник на 12:12, цель на 12:05 ->
     # нужно обновить BAR_1M и переконвертировать BAR_5M
-    storage.save(src_key, bars_to_df([_bar("2025-06-01 12:12")]))
-    storage.save(dst_key, bars_to_df([_bar("2025-06-01 12:05")]))
+    storage.save_file(src_key, bars_to_df([_bar("2025-06-01 12:12")]))
+    storage.save_file(dst_key, bars_to_df([_bar("2025-06-01 12:05")]))
 
     manifest = _write_manifest(
         tmp_path,
@@ -213,9 +213,9 @@ def test_plan_up_to_date_and_ticks_and_none_available_range(
     dst_key = DataKey(Provider.BYBIT, iid, MarketData.BAR_5M, Year(2025))
     tick_key = DataKey(Provider.BYBIT, iid, MarketData.TICK, Year(2025))
 
-    storage.save(src_key, bars_to_df([_bar("2025-06-01 12:00")]))
-    storage.save(dst_key, bars_to_df([_bar("2025-06-01 12:00")]))
-    storage.save(tick_key, bars_to_df([_bar("2025-06-01 11:59")]))
+    storage.save_file(src_key, bars_to_df([_bar("2025-06-01 12:00")]))
+    storage.save_file(dst_key, bars_to_df([_bar("2025-06-01 12:00")]))
+    storage.save_file(tick_key, bars_to_df([_bar("2025-06-01 11:59")]))
 
     monkeypatch.setattr(
         plan_mod.DataProvider,

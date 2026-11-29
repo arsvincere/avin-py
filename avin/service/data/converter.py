@@ -77,11 +77,11 @@ class DataConverter:
         converted: list[tuple[Year, int]] = []
         for y in years:
             src_key = DataKey(i.provider, i.iid, source, y)
-            bars = bars_from_df(self._storage.load(src_key))
+            bars = bars_from_df(self._storage.load_file(src_key))
             out_bars = _convert_bars(bars, in_tf, out_tf)
 
             dst_key = DataKey(i.provider, i.iid, target, y)
-            self._storage.save(dst_key, bars_to_df(out_bars))
+            self._storage.save_file(dst_key, bars_to_df(out_bars))
             converted.append((y, len(out_bars)))
 
         return DataConvertResult(i, source, target, tuple(converted))
