@@ -118,11 +118,11 @@ class BybitInstrument:
     def __init__(self) -> None:
         self._session = HTTP(testnet=False)
 
-    def fetch_crypto(self) -> InstrumentPack:
-        log.debug("Bybit fetching cryptos")
+    def fetch_spot(self) -> InstrumentPack:
+        log.debug("Bybit fetching spots")
 
-        raw_cryptos = self._fetch_raw_crypto()
-        instruments = mapper.from_bybit_crypto(raw_cryptos)
+        raw_spots = self._fetch_raw_spot()
+        instruments = mapper.from_bybit_spot(raw_spots)
 
         pack = InstrumentPack(
             provider=Provider.BYBIT,
@@ -148,8 +148,8 @@ class BybitInstrument:
 
         return pack
 
-    def _fetch_raw_crypto(self) -> list[dict]:
-        cryptos = []
+    def _fetch_raw_spot(self) -> list[dict]:
+        spots = []
         params = {
             "category": mapper.to_bybit_category(Category.SPOT),
         }
@@ -169,9 +169,9 @@ class BybitInstrument:
         for item in result.get("list", []):
             if item.get("status") != "Trading":
                 continue
-            cryptos.append(item)
+            spots.append(item)
 
-        return cryptos
+        return spots
 
     def _fetch_raw_perpetual(self) -> list[dict]:
         perpetuals = []

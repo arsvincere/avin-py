@@ -62,7 +62,7 @@ def mock_session(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     return session
 
 
-def test_fetch_crypto_success(mock_session: MagicMock) -> None:
+def test_fetch_spot_success(mock_session: MagicMock) -> None:
     active = _spot_item("ETHUSDT", tick_size="0.05", base_precision="0.0001")
     closed = _spot_item("OLDUSDT", status="Closed")
     mock_session.get_instruments_info.return_value = {
@@ -70,7 +70,7 @@ def test_fetch_crypto_success(mock_session: MagicMock) -> None:
         "result": {"list": [active, closed]},
     }
 
-    pack = BybitInstrument().fetch_crypto()
+    pack = BybitInstrument().fetch_spot()
 
     assert pack.provider is Provider.BYBIT
     assert pack.exchange is Exchange.BYBIT
@@ -78,7 +78,7 @@ def test_fetch_crypto_success(mock_session: MagicMock) -> None:
     assert len(pack) == 1
 
     i = pack.instruments[0]
-    assert i.iid == InstrumentId.parse("BYBIT.CRYPTO.ETHUSDT")
+    assert i.iid == InstrumentId.parse("BYBIT.SPOT.ETHUSDT")
     assert i.name == "ETHUSDT"
     assert i.currency == "USDT"
     assert i.price_step == Price(0.05)
@@ -87,7 +87,7 @@ def test_fetch_crypto_success(mock_session: MagicMock) -> None:
     mock_session.get_instruments_info.assert_called_once_with(category="spot")
 
 
-def test_fetch_crypto_empty_raises_value_error(
+def test_fetch_spot_empty_raises_value_error(
     mock_session: MagicMock,
 ) -> None:
     mock_session.get_instruments_info.return_value = {
@@ -96,7 +96,7 @@ def test_fetch_crypto_empty_raises_value_error(
     }
 
     with pytest.raises(ValueError, match="cannot be empty"):
-        BybitInstrument().fetch_crypto()
+        BybitInstrument().fetch_spot()
 
 
 def test_fetch_perpetual_pagination_and_filtering(
@@ -159,7 +159,7 @@ def test_fetch_perpetual_empty_raises_value_error(
         BybitInstrument().fetch_perpetual()
 
 
-@pytest.mark.parametrize("method_name", ["fetch_crypto", "fetch_perpetual"])
+@pytest.mark.parametrize("method_name", ["fetch_spot", "fetch_perpetual"])
 def test_fetch_unexpected_response_type(
     mock_session: MagicMock, method_name: str
 ) -> None:
@@ -170,7 +170,7 @@ def test_fetch_unexpected_response_type(
         fetcher()
 
 
-@pytest.mark.parametrize("method_name", ["fetch_crypto", "fetch_perpetual"])
+@pytest.mark.parametrize("method_name", ["fetch_spot", "fetch_perpetual"])
 def test_fetch_api_error(mock_session: MagicMock, method_name: str) -> None:
     mock_session.get_instruments_info.return_value = {
         "retCode": 10001,

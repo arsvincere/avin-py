@@ -88,7 +88,7 @@ def test_cache_single_provider_and_empty_config(
         Provider.BYBIT,
         Exchange.BYBIT,
         Category.SPOT,
-        [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")],
+        [_instrument(iid="BYBIT.SPOT.BTCUSDT")],
     )
     monkeypatch.setattr(
         BybitProvider,
@@ -120,7 +120,7 @@ def test_cache_batch_continues_on_error_and_exits_one(
         Provider.BYBIT,
         Exchange.BYBIT,
         Category.SPOT,
-        [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")],
+        [_instrument(iid="BYBIT.SPOT.BTCUSDT")],
     )
     monkeypatch.setattr(
         BybitProvider,
@@ -145,7 +145,7 @@ def test_info_and_prune(
 
     bybit_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     tbank_key = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
-    storage.save(bybit_key, [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")])
+    storage.save(bybit_key, [_instrument(iid="BYBIT.SPOT.BTCUSDT")])
     storage.save(
         tbank_key,
         [_instrument(Provider.TBANK, "MOEX.SHARE.SBER", "Sber")],
@@ -169,7 +169,7 @@ def test_delete_confirmation_and_force(
 ) -> None:
     runner, storage, _ = env
     key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
-    storage.save(key, [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")])
+    storage.save(key, [_instrument(iid="BYBIT.SPOT.BTCUSDT")])
 
     res_abort = runner.invoke(
         instruments, ["delete", "-p", "bybit"], input="n\n"
@@ -192,8 +192,8 @@ def test_list_and_search(
     storage.save(
         bybit_key,
         [
-            _instrument(iid="BYBIT.CRYPTO.BTCUSDT", name="Bitcoin"),
-            _instrument(iid="BYBIT.CRYPTO.ETHUSDT", name="Ethereum"),
+            _instrument(iid="BYBIT.SPOT.BTCUSDT", name="Bitcoin"),
+            _instrument(iid="BYBIT.SPOT.ETHUSDT", name="Ethereum"),
         ],
     )
     storage.save(
@@ -204,7 +204,7 @@ def test_list_and_search(
     res_list = runner.invoke(instruments, ["list", "-p", "bybit", "-l", "1"])
     assert res_list.exit_code == 0
     lines = res_list.output.strip().splitlines()
-    assert lines == ["BYBIT.CRYPTO.BTCUSDT", "... (1 of 2)"]
+    assert lines == ["BYBIT.SPOT.BTCUSDT", "... (1 of 2)"]
 
     res_search = runner.invoke(instruments, ["search", "sber"])
     assert res_search.exit_code == 0

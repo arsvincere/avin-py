@@ -78,7 +78,7 @@ class BybitProvider:
         result: list[InstrumentPack] = []
         bybit = BybitInstrument()
         tasks = (
-            ("fetch Bybit crypto instruments", bybit.fetch_crypto),
+            ("fetch Bybit spot instruments", bybit.fetch_spot),
             ("fetch Bybit perpetual instruments", bybit.fetch_perpetual),
         )
 

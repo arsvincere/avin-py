@@ -67,7 +67,7 @@ def test_instrument_key_category_without_exchange() -> None:
             {
                 "provider": Provider.BYBIT,
                 "exchange": Exchange.BYBIT,
-                "category": "crypto",
+                "category": "spot",
             },
             "Expected Category",
         ),
@@ -101,9 +101,7 @@ def test_instrument_key_from_path_valid(
     assert InstrumentsKey.from_path(path) == expected
 
 
-@pytest.mark.parametrize(
-    "invalid_arg", ["bybit/bybit/crypto.json", 123, None]
-)
+@pytest.mark.parametrize("invalid_arg", ["bybit/bybit/spot.json", 123, None])
 def test_instrument_key_from_path_invalid_type(invalid_arg: object) -> None:
     with pytest.raises(TypeError, match="Expected Path"):
         InstrumentsKey.from_path(invalid_arg)  # type: ignore[arg-type]
@@ -111,7 +109,7 @@ def test_instrument_key_from_path_invalid_type(invalid_arg: object) -> None:
 
 def test_instrument_key_from_path_absolute_raises() -> None:
     with pytest.raises(ValueError, match="Expected relative path"):
-        InstrumentsKey.from_path(Path("/bybit/bybit/crypto.json"))
+        InstrumentsKey.from_path(Path("/bybit/bybit/spot.json"))
 
 
 @pytest.mark.parametrize(
@@ -119,9 +117,9 @@ def test_instrument_key_from_path_absolute_raises() -> None:
     [
         Path("bybit"),
         Path("bybit/bybit"),
-        Path("bybit/bybit/crypto/extra.json"),
-        Path("bybit/bybit/crypto.txt"),
-        Path("bybit/bybit/crypto"),
+        Path("bybit/bybit/spot/extra.json"),
+        Path("bybit/bybit/spot.txt"),
+        Path("bybit/bybit/spot"),
     ],
 )
 def test_instrument_key_from_path_invalid_structure(bad_path: Path) -> None:
@@ -132,8 +130,8 @@ def test_instrument_key_from_path_invalid_structure(bad_path: Path) -> None:
 @pytest.mark.parametrize(
     "unknown_path",
     [
-        Path("unknown/bybit/crypto.json"),
-        Path("bybit/unknown/crypto.json"),
+        Path("unknown/bybit/spot.json"),
+        Path("bybit/unknown/spot.json"),
         Path("bybit/bybit/unknown.json"),
     ],
 )

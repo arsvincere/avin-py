@@ -64,7 +64,7 @@ def test_exchange_choice_invalid() -> None:
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("crypto", Category.SPOT),
+        ("spot", Category.SPOT),
         ("PERPETUAL", Category.PERPETUAL),
         ("share", Category.SHARE),
         (Category.FUTURE, Category.FUTURE),
@@ -91,8 +91,8 @@ def test_category_choice_invalid() -> None:
             InstrumentId.parse("MOEX.SHARE.SBER"),
         ),
         (
-            InstrumentId.parse("BYBIT.CRYPTO.ETHUSDT"),
-            InstrumentId.parse("BYBIT.CRYPTO.ETHUSDT"),
+            InstrumentId.parse("BYBIT.SPOT.ETHUSDT"),
+            InstrumentId.parse("BYBIT.SPOT.ETHUSDT"),
         ),
     ],
 )

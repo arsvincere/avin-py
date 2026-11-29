@@ -104,7 +104,7 @@ def test_format_table_with_summary() -> None:
     result = format_table(
         headers=("Exchange", "Category", "Instruments"),
         rows=[
-            ("Bybit", "Crypto", "499"),
+            ("Bybit", "Spot", "499"),
             ("Bybit", "Perpetual", "906"),
         ],
         alignments=("left", "left", "right"),
@@ -115,7 +115,7 @@ def test_format_table_with_summary() -> None:
             "┌──────────┬───────────┬─────────────┐",
             "│ Exchange │ Category  │ Instruments │",
             "├──────────┼───────────┼─────────────┤",
-            "│ Bybit    │ Crypto    │         499 │",
+            "│ Bybit    │ Spot      │         499 │",
             "│ Bybit    │ Perpetual │         906 │",
             "├──────────┴───────────┴─────────────┤",
             "│ Total cached:                1 405 │",

@@ -58,7 +58,7 @@ class TestCategory:
         assert Category.from_key(raw) is expected
 
     @pytest.mark.parametrize(
-        "invalid_key", ["", "   ", "spot", "linear", "stock", "unknown"]
+        "invalid_key", ["", "   ", "spotttt", "linear", "stock", "unknown"]
     )
     def test_from_key_unknown_raises_value_error(
         self, invalid_key: str

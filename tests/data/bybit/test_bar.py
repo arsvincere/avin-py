@@ -111,7 +111,7 @@ def test_fetch_bars_pagination(mock_session: MagicMock) -> None:
     ]
 
     pack = BybitBar().fetch_bars(
-        _instrument("BYBIT.CRYPTO.BTCUSDT"), TimeFrame.M1, tr
+        _instrument("BYBIT.SPOT.BTCUSDT"), TimeFrame.M1, tr
     )
 
     assert len(pack) == 4

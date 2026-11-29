@@ -47,7 +47,7 @@ class TestInstrumentId:
                 Exchange.BYBIT,
                 Category.SPOT,
                 Ticker("BTCUSDT"),
-                "BYBIT.CRYPTO.BTCUSDT",
+                "BYBIT.SPOT.BTCUSDT",
             ),
             (
                 Exchange.BYBIT,

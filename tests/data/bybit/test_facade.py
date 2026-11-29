@@ -78,38 +78,38 @@ def test_available_market_data() -> None:
 
 
 def test_fetch_instruments_success(monkeypatch: pytest.MonkeyPatch) -> None:
-    crypto_pack = _pack(Category.SPOT)
+    spot_pack = _pack(Category.SPOT)
     perp_pack = _pack(Category.PERPETUAL)
 
     inst_mock = MagicMock()
-    inst_mock.fetch_crypto.return_value = crypto_pack
+    inst_mock.fetch_spot.return_value = spot_pack
     inst_mock.fetch_perpetual.return_value = perp_pack
     monkeypatch.setattr(facade_mod, "BybitInstrument", lambda: inst_mock)
 
     result = BybitProvider.fetch_instruments()
 
-    assert result == [crypto_pack, perp_pack]
+    assert result == [spot_pack, perp_pack]
 
 
 def test_fetch_instruments_retry_then_success(
     monkeypatch: pytest.MonkeyPatch, no_sleep: MagicMock
 ) -> None:
-    crypto_pack = _pack(Category.SPOT)
+    spot_pack = _pack(Category.SPOT)
     perp_pack = _pack(Category.PERPETUAL)
 
     inst_mock = MagicMock()
-    inst_mock.fetch_crypto.side_effect = [
+    inst_mock.fetch_spot.side_effect = [
         RuntimeError("temp error 1"),
         RuntimeError("temp error 2"),
-        crypto_pack,
+        spot_pack,
     ]
     inst_mock.fetch_perpetual.return_value = perp_pack
     monkeypatch.setattr(facade_mod, "BybitInstrument", lambda: inst_mock)
 
     result = BybitProvider.fetch_instruments()
 
-    assert result == [crypto_pack, perp_pack]
-    assert inst_mock.fetch_crypto.call_count == 3
+    assert result == [spot_pack, perp_pack]
+    assert inst_mock.fetch_spot.call_count == 3
     assert no_sleep.call_count == 2
 
 
@@ -117,16 +117,16 @@ def test_fetch_instruments_fails_after_max_attempts(
     monkeypatch: pytest.MonkeyPatch, no_sleep: MagicMock
 ) -> None:
     inst_mock = MagicMock()
-    inst_mock.fetch_crypto.side_effect = RuntimeError("network down")
+    inst_mock.fetch_spot.side_effect = RuntimeError("network down")
     monkeypatch.setattr(facade_mod, "BybitInstrument", lambda: inst_mock)
 
     with pytest.raises(
         RuntimeError,
-        match="Failed to fetch Bybit crypto instruments after 3 attempts.",
+        match="Failed to fetch Bybit spot instruments after 3 attempts.",
     ):
         BybitProvider.fetch_instruments()
 
-    assert inst_mock.fetch_crypto.call_count == 3
+    assert inst_mock.fetch_spot.call_count == 3
     assert no_sleep.call_count == 2
     inst_mock.fetch_perpetual.assert_not_called()
 
@@ -211,7 +211,7 @@ def test_available_range_perpetual_with_launch_time(
     assert tr == TimeRange(launch, Time.from_str("2026-01-10 12:00"))
 
 
-def test_available_range_perpetual_default_and_crypto_spot(
+def test_available_range_perpetual_default_and_spot(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     now = Time.from_str("2026-01-10 12:35")
@@ -226,7 +226,7 @@ def test_available_range_perpetual_default_and_crypto_spot(
         Time.from_str("2026-01-10 00:00"),
     )
 
-    spot = _instrument(iid="BYBIT.CRYPTO.BTCUSDT")
+    spot = _instrument(iid="BYBIT.SPOT.BTCUSDT")
     tr_spot = BybitProvider.available_range(spot, MarketData.BAR_1H)
     assert tr_spot == TimeRange(
         Time.from_str("2021-07-01"),
@@ -256,7 +256,7 @@ def test_available_range_non_bar_market_data(
         classmethod(lambda cls: {MarketData.TICK}),
     )
 
-    inst = _instrument(iid="BYBIT.CRYPTO.BTCUSDT")
+    inst = _instrument(iid="BYBIT.SPOT.BTCUSDT")
     tr = BybitProvider.available_range(inst, MarketData.TICK)
     assert tr == TimeRange(Time.from_str("2021-07-01"), now)
 

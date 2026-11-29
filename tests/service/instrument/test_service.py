@@ -63,9 +63,9 @@ def _pack(
 def test_cache_bybit_saves_and_populates_memory_cache(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    crypto = _pack(
+    spot = _pack(
         category=Category.SPOT,
-        items=[_instrument(iid="BYBIT.CRYPTO.BTCUSDT", name="Bitcoin Spot")],
+        items=[_instrument(iid="BYBIT.SPOT.BTCUSDT", name="Bitcoin Spot")],
     )
     perp = _pack(
         category=Category.PERPETUAL,
@@ -77,7 +77,7 @@ def test_cache_bybit_saves_and_populates_memory_cache(
     monkeypatch.setattr(
         BybitProvider,
         "fetch_instruments",
-        classmethod(lambda cls: [crypto, perp]),
+        classmethod(lambda cls: [spot, perp]),
     )
 
     storage = InstrumentsStorage(tmp_path)
@@ -194,7 +194,7 @@ def test_info_empty_and_populated(tmp_path: Path) -> None:
 
     k1 = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     k2 = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
-    storage.save(k1, [_instrument(iid="BYBIT.CRYPTO.BTCUSDT")])
+    storage.save(k1, [_instrument(iid="BYBIT.SPOT.BTCUSDT")])
     storage.save(
         k2,
         [
@@ -230,7 +230,7 @@ def test_get_instrument_success_and_errors(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         service.get_instrument(
             Provider.BYBIT,
-            InstrumentId.parse("BYBIT.CRYPTO.BTCUSDT"),
+            InstrumentId.parse("BYBIT.SPOT.BTCUSDT"),
         )
 
 
@@ -238,11 +238,11 @@ def test_get_instrument_success_and_errors(tmp_path: Path) -> None:
     ("args", "match"),
     [
         (
-            ("bybit", InstrumentId.parse("BYBIT.CRYPTO.BTCUSDT")),
+            ("bybit", InstrumentId.parse("BYBIT.SPOT.BTCUSDT")),
             "Expected DataProvider",
         ),
         (
-            (Provider.BYBIT, "BYBIT.CRYPTO.BTCUSDT"),
+            (Provider.BYBIT, "BYBIT.SPOT.BTCUSDT"),
             "Expected InstrumentId",
         ),
     ],
@@ -261,17 +261,17 @@ def test_get_instrument_invalid_types(
 
 def test_get_list_filters_and_missing_raises(tmp_path: Path) -> None:
     storage = InstrumentsStorage(tmp_path)
-    crypto_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
+    spot_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     perp_key = InstrumentsKey(
         Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     )
-    btc_spot = _instrument(iid="BYBIT.CRYPTO.BTCUSDT")
+    btc_spot = _instrument(iid="BYBIT.SPOT.BTCUSDT")
     btc_perp = _instrument(iid="BYBIT.PERPETUAL.BTCUSDT")
-    storage.save(crypto_key, [btc_spot])
+    storage.save(spot_key, [btc_spot])
     storage.save(perp_key, [btc_perp])
 
     service = InstrumentsService(storage)
-    assert service.get_list(Provider.BYBIT) == [btc_spot, btc_perp]
+    assert service.get_list(Provider.BYBIT) == [btc_perp, btc_spot]
     assert service.get_list(
         Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
     ) == [btc_perp]
@@ -295,7 +295,7 @@ def test_search_ranking_and_filters(tmp_path: Path) -> None:
     name_match = _instrument(
         Provider.TBANK, "MOEX.SHARE.SBER", "Wrapped BTC ETF"
     )
-    id_match = _instrument(Provider.BYBIT, "BYBIT.CRYPTO.BTCUSDT", "Bitcoin")
+    id_match = _instrument(Provider.BYBIT, "BYBIT.SPOT.BTCUSDT", "Bitcoin")
     other = _instrument(Provider.TBANK, "MOEX.SHARE.GAZP", "Gazprom")
 
     storage.save(tbank_key, [name_match, other])
@@ -316,7 +316,7 @@ def test_search_ranking_and_filters(tmp_path: Path) -> None:
         ({"query": 123}, "Expected str"),
         ({"provider": "bybit"}, "Expected DataProvider"),
         ({"exchange": "bybit"}, "Expected Exchange"),
-        ({"category": "crypto"}, "Expected Category"),
+        ({"category": "spot"}, "Expected Category"),
     ],
 )
 def test_search_invalid_types(
@@ -341,7 +341,7 @@ def test_init_invalid_storage_type() -> None:
     [
         (("bybit",), "Expected DataProvider"),
         ((Provider.BYBIT, "bybit"), "Expected Exchange"),
-        ((Provider.BYBIT, Exchange.BYBIT, "crypto"), "Expected Category"),
+        ((Provider.BYBIT, Exchange.BYBIT, "spot"), "Expected Category"),
     ],
 )
 def test_get_list_invalid_types(

@@ -57,7 +57,7 @@ def _pack(
 def test_cache_result_valid_and_report() -> None:
     p1 = _pack(
         category=Category.SPOT,
-        iids=("BYBIT.CRYPTO.BTCUSDT",),
+        iids=("BYBIT.SPOT.BTCUSDT",),
     )
     p2 = _pack(
         category=Category.PERPETUAL,
@@ -68,7 +68,7 @@ def test_cache_result_valid_and_report() -> None:
     assert res.total == 3
     report = res.report()
     assert "Exchange" in report
-    assert "Crypto" in report
+    assert "Spot" in report
     assert "Perpetual" in report
     assert "Total cached:" in report
     assert "3" in report

@@ -74,10 +74,10 @@ def from_bybit_bar(item: list[str]) -> Bar:
     )
 
 
-def from_bybit_crypto(cryptos: list[dict]) -> list[InstrumentInfo]:
+def from_bybit_spot(spots: list[dict]) -> list[InstrumentInfo]:
     result = []
 
-    for item in cryptos:
+    for item in spots:
         ticker = Ticker(item["symbol"])
         name = item["symbol"]
         currency = item["quoteCoin"]

@@ -83,7 +83,7 @@ def test_from_bybit_bar() -> None:
     assert bar == Bar(t=t, o=100.0, h=110.5, l=95.0, c=105.2, v=42.5)
 
 
-def test_from_bybit_crypto() -> None:
+def test_from_bybit_spot() -> None:
     raw = [
         {
             "symbol": "ETHUSDT",
@@ -93,12 +93,12 @@ def test_from_bybit_crypto() -> None:
         }
     ]
 
-    result = mapper.from_bybit_crypto(raw)
+    result = mapper.from_bybit_spot(raw)
 
     assert len(result) == 1
     info = result[0]
     assert info.provider is Provider.BYBIT
-    assert info.iid == InstrumentId.parse("BYBIT.CRYPTO.ETHUSDT")
+    assert info.iid == InstrumentId.parse("BYBIT.SPOT.ETHUSDT")
     assert info.name == "ETHUSDT"
     assert info.currency == "USDT"
     assert info.price_step == Price(0.01)
