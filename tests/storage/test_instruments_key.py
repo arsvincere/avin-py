@@ -142,3 +142,23 @@ def test_instrument_key_from_path_unknown_domain_key(
 ) -> None:
     with pytest.raises(ValueError):
         InstrumentsKey.from_path(unknown_path)
+
+
+def test_instrument_key_as_unpack_helpers() -> None:
+    p_key = InstrumentsKey(Provider.BYBIT)
+    ex_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT)
+    cat_key = InstrumentsKey(
+        Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL
+    )
+
+    assert ex_key.as_provider_exchange() == (Provider.BYBIT, Exchange.BYBIT)
+    assert cat_key.as_provider_exchange_category() == (
+        Provider.BYBIT,
+        Exchange.BYBIT,
+        Category.PERPETUAL,
+    )
+
+    with pytest.raises(ValueError, match="Expected exchange InstrumentsKey"):
+        p_key.as_provider_exchange()
+    with pytest.raises(ValueError, match="Expected category InstrumentsKey"):
+        ex_key.as_provider_exchange_category()

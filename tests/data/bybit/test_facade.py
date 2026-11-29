@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import MagicMock
 
+import avin.data.bybit.mapper as mapper
 import pytest
 from avin.data.bybit import facade as facade_mod
 from avin.data.bybit.facade import BybitProvider
@@ -193,3 +194,85 @@ def test_fetch_bars_fails_after_max_attempts(
 
     assert bar_mock.fetch_bars.call_count == 3
     assert no_sleep.call_count == 2
+
+
+def test_available_range_perpetual_with_launch_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    launch = Time.from_str("2022-05-10 08:00")
+    now = Time.from_str("2026-01-10 12:35")
+    monkeypatch.setattr(facade_mod.Time, "now", lambda: now)
+
+    inst = _instrument(
+        raw_info={"launchTime": str(mapper.to_bybit_time(launch))}
+    )
+    tr = BybitProvider.available_range(inst, MarketData.BAR_1H)
+
+    assert tr == TimeRange(launch, Time.from_str("2026-01-10 12:00"))
+
+
+def test_available_range_perpetual_default_and_crypto_spot(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    now = Time.from_str("2026-01-10 12:35")
+    monkeypatch.setattr(facade_mod.Time, "now", lambda: now)
+
+    perp_no_launch = _instrument(raw_info={"launchTime": "0"})
+    tr_perp = BybitProvider.available_range(
+        perp_no_launch, MarketData.BAR_DAY
+    )
+    assert tr_perp == TimeRange(
+        Time.from_str("2018-03-01"),
+        Time.from_str("2026-01-10 00:00"),
+    )
+
+    spot = _instrument(iid="BYBIT.CRYPTO.BTCUSDT")
+    tr_spot = BybitProvider.available_range(spot, MarketData.BAR_1H)
+    assert tr_spot == TimeRange(
+        Time.from_str("2021-07-01"),
+        Time.from_str("2026-01-10 12:00"),
+    )
+
+
+def test_available_range_returns_none_when_just_listed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    launch = Time.from_str("2026-01-10 12:15")
+    now = Time.from_str("2026-01-10 12:35")
+    monkeypatch.setattr(facade_mod.Time, "now", lambda: now)
+
+    inst = _instrument(raw_info={"launchTime": str(launch.ts * 1000)})
+    assert BybitProvider.available_range(inst, MarketData.BAR_1H) is None
+
+
+def test_available_range_non_bar_market_data(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    now = Time.from_str("2026-01-10 12:35")
+    monkeypatch.setattr(facade_mod.Time, "now", lambda: now)
+    monkeypatch.setattr(
+        BybitProvider,
+        "available_market_data",
+        classmethod(lambda cls: {MarketData.TICK}),
+    )
+
+    inst = _instrument(iid="BYBIT.CRYPTO.BTCUSDT")
+    tr = BybitProvider.available_range(inst, MarketData.TICK)
+    assert tr == TimeRange(Time.from_str("2021-07-01"), now)
+
+
+def test_available_range_validation_errors() -> None:
+    inst = _instrument()
+
+    with pytest.raises(TypeError, match="Expected InstrumentInfo"):
+        BybitProvider.available_range("not_inst", MarketData.BAR_1H)  # type: ignore[arg-type]
+
+    wrong_provider = _instrument(provider=Provider.TBANK)
+    with pytest.raises(ValueError, match="Expected BYBIT instrument"):
+        BybitProvider.available_range(wrong_provider, MarketData.BAR_1H)
+
+    with pytest.raises(TypeError, match="Expected MarketData"):
+        BybitProvider.available_range(inst, "bar_1h")  # type: ignore[arg-type]
+
+    with pytest.raises(ValueError, match="Unsupported Bybit market data"):
+        BybitProvider.available_range(inst, MarketData.BAR_10M)

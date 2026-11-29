@@ -147,3 +147,49 @@ def test_delete_file_and_dir_prunes_empty_dirs(tmp_path: Path) -> None:
     assert not storage.is_exist(k2025)
     assert not storage.is_exist(DataKey(Provider.TBANK))
     assert list(tmp_path.iterdir()) == []
+
+
+def test_init_invalid_root_type() -> None:
+    with pytest.raises(TypeError, match="Expected Path"):
+        DataStorage("/tmp/bad")  # type: ignore[arg-type]
+
+
+def test_keys_and_size(tmp_path: Path) -> None:
+    storage = DataStorage(tmp_path)
+    assert storage.keys() == []
+
+    k2024 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2024))
+    k2025 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
+    ts = Time.from_str("2025-01-10 10:00:00").ts
+    storage.save(k2024, _sample_df([ts]))
+    storage.save(k2025, _sample_df([ts]))
+
+    assert storage.keys() == [k2024, k2025]
+    assert storage.keys(DataKey(Provider.TBANK)) == [k2024, k2025]
+    assert storage.keys(DataKey(Provider.BYBIT)) == []
+
+    with pytest.raises(ValueError, match="Expected directory key"):
+        storage.keys(k2024)
+
+    file_size = storage.size(k2024)
+    assert file_size > 0
+    assert storage.size(DataKey(Provider.TBANK)) == file_size * 2
+
+    with pytest.raises(FileNotFoundError, match="Market data path not found"):
+        storage.size(DataKey(Provider.BYBIT))
+
+
+def test_last_time_for_file_key(tmp_path: Path) -> None:
+    storage = DataStorage(tmp_path)
+    k2024 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2024))
+    k2025 = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
+
+    assert storage.last_time(k2024) is None
+
+    t_2024 = Time.from_str("2024-12-31 18:00:00")
+    t_2025 = Time.from_str("2025-01-10 10:00:00")
+    storage.save(k2024, _sample_df([t_2024.ts]))
+    storage.save(k2025, _sample_df([t_2025.ts]))
+
+    assert storage.last_time(k2024) == t_2024
+    assert storage.last_time(k2025) == t_2025

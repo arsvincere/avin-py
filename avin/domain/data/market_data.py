@@ -50,26 +50,17 @@ class MarketData(enum.Enum):
 
         return tf
 
-    def can_convert_to(self, target: MarketData) -> bool:
+    @classmethod
+    def can_convert(cls, source: MarketData, target: MarketData) -> bool:
+        if not isinstance(source, MarketData):
+            raise TypeError(
+                f"Expected MarketData, got {type(target).__name__}"
+            )
         if not isinstance(target, MarketData):
             raise TypeError(
                 f"Expected MarketData, got {type(target).__name__}"
             )
 
-        if self is target:
-            return False
-
-        if self.is_bar and target.is_bar:
-            if self is MarketData.BAR_MONTH:
-                return False
-            if target is MarketData.BAR_MONTH:
-                return self.to_tf() <= TimeFrame.DAY
-            return target.to_tf().seconds % self.to_tf().seconds == 0
-
-        return False
-
-    @classmethod
-    def can_convert(cls, source: MarketData, target: MarketData) -> bool:
         if source is target:
             return False
 
@@ -87,11 +78,7 @@ class MarketData(enum.Enum):
         if not isinstance(tf, TimeFrame):
             raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
 
-        md = _TF_MD.get(tf)
-        if md is None:
-            raise ValueError(f"Unknown TimeFrame: {tf}")
-
-        return md
+        return _TF_MD[tf]
 
     @classmethod
     def from_key(cls, key: str) -> MarketData:

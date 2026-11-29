@@ -112,3 +112,45 @@ def test_market_data_key_invalid_types(
 ) -> None:
     with pytest.raises(TypeError, match=error_msg):
         DataKey(**kwargs)  # type: ignore[arg-type]
+
+
+def test_data_key_as_unpack_helpers() -> None:
+    p_key = DataKey(Provider.TBANK)
+    iid_key = DataKey(Provider.TBANK, _IID)
+    md_key = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M)
+    file_key = DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
+
+    assert iid_key.as_provider_iid() == (Provider.TBANK, _IID)
+    assert md_key.as_provider_iid_md() == (
+        Provider.TBANK,
+        _IID,
+        MarketData.BAR_1M,
+    )
+    assert file_key.as_provider_iid_md_year() == (
+        Provider.TBANK,
+        _IID,
+        MarketData.BAR_1M,
+        Year(2025),
+    )
+
+    with pytest.raises(ValueError, match="Expected instrument DataKey"):
+        p_key.as_provider_iid()
+    with pytest.raises(ValueError, match="Expected market data DataKey"):
+        iid_key.as_provider_iid_md()
+    with pytest.raises(ValueError, match="Expected file DataKey"):
+        md_key.as_provider_iid_md_year()
+
+
+def test_data_key_from_path_and_errors() -> None:
+    rel = Path("tbank/moex/share/sber/bar_1m/2025.parquet")
+    key = DataKey.from_path(rel)
+    assert key == DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
+
+    with pytest.raises(TypeError, match="Expected Path"):
+        DataKey.from_path("tbank/moex/share/sber/bar_1m/2025.parquet")  # type: ignore[arg-type]
+
+    with pytest.raises(ValueError, match="Expected relative path"):
+        DataKey.from_path(Path("/tbank/moex/share/sber/bar_1m/2025.parquet"))
+
+    with pytest.raises(ValueError, match="Invalid market data key path"):
+        DataKey.from_path(Path("tbank/moex/share/sber/2025.parquet"))

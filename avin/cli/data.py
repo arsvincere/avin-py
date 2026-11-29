@@ -276,11 +276,6 @@ def sync(
 ) -> None:
     """Sync market data with data.toml manifest."""
 
-    if force and status:
-        raise click.UsageError(
-            "Cannot specify both '--force' and '--status'."
-        )
-
     manifest = Workspace.get().data
     result = Service.data().sync(manifest, force=force, status=status)
     click.echo(result.report())

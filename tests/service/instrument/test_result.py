@@ -77,7 +77,7 @@ def test_cache_result_valid_and_report() -> None:
 @pytest.mark.parametrize(
     ("args", "exc_type", "match"),
     [
-        (("bybit", (_pack(),)), TypeError, "Expected DataProvider"),
+        (("bybit", (_pack(),)), TypeError, "Expected Provider"),
         ((Provider.BYBIT, [_pack()]), TypeError, "Expected tuple"),
         ((Provider.BYBIT, ()), ValueError, "packs cannot be empty"),
         (
@@ -233,7 +233,7 @@ def test_prune_result_non_empty() -> None:
     ("removed", "exc_type", "match"),
     [
         ([Provider.BYBIT], TypeError, "Expected tuple"),
-        (("bybit",), TypeError, "Expected DataProvider"),
+        (("bybit",), TypeError, "Expected Provider"),
     ],
 )
 def test_prune_result_validation(
@@ -263,7 +263,7 @@ def test_delete_result_report(deleted: bool, expected: str) -> None:
 @pytest.mark.parametrize(
     ("args", "match"),
     [
-        (("bybit", True), "Expected DataProvider"),
+        (("bybit", True), "Expected Provider"),
         ((Provider.BYBIT, 1), "Expected bool for 'deleted'"),
     ],
 )

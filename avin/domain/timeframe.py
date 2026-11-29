@@ -70,8 +70,6 @@ class TimeFrame(enum.Enum):
                 return TimeDelta(seconds=604_800)
             case TimeFrame.MONTH:
                 raise ValueError("MONTH has no fixed timedelta")
-            case _:
-                raise ValueError(f"Unknown TimeFrame: {self}")
 
     @property
     def seconds(self) -> int:

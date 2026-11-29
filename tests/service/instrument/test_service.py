@@ -330,3 +330,28 @@ def test_search_invalid_types(
 
     with pytest.raises(TypeError, match=match):
         service.search(**kwargs)  # type: ignore[arg-type]
+
+
+# --
+
+
+def test_init_invalid_storage_type() -> None:
+    with pytest.raises(TypeError, match="Expected InstrumentsStorage"):
+        InstrumentsService("bad")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("args", "match"),
+    [
+        (("bybit",), "Expected DataProvider"),
+        ((Provider.BYBIT, "bybit"), "Expected Exchange"),
+        ((Provider.BYBIT, Exchange.BYBIT, "crypto"), "Expected Category"),
+    ],
+)
+def test_get_list_invalid_types(
+    tmp_path: Path, args: tuple[object, ...], match: str
+) -> None:
+    service = InstrumentsService(InstrumentsStorage(tmp_path))
+
+    with pytest.raises(TypeError, match=match):
+        service.get_list(*args)  # type: ignore[arg-type]

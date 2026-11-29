@@ -75,18 +75,22 @@ class DataStorage:
         return years
 
     def last_time(self, key: DataKey) -> Time | None:
-        available_years = self.available_years(key)
-        if not available_years:
-            return None
+        if key.is_file:
+            last_key = key
+            if not self.is_exist(last_key):
+                return None
+        else:
+            available_years = self.available_years(key)
+            if not available_years:
+                return None
+            last_key = DataKey(
+                provider=key.provider,
+                iid=key.iid,
+                md=key.md,
+                year=available_years[-1],
+            )
 
-        last_key = DataKey(
-            provider=key.provider,
-            iid=key.iid,
-            md=key.md,
-            year=available_years[-1],
-        )
         path = self._root / last_key.path()
-
         last_ts = (
             pl.scan_parquet(path)
             .select(pl.col("timestamp").max())
