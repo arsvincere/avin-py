@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from abc import ABC
+from abc import ABC, abstractmethod
 
 from avin.domain.asset.loader import Loader
 from avin.domain.chart.chart import Chart
@@ -24,14 +24,12 @@ from avin.domain.timeframe import TimeFrame
 
 
 class BaseAsset(ABC):
+    @abstractmethod
     def __init__(
         self,
         info: InstrumentInfo,
         loader: Loader | None = None,
     ) -> None:
-        if type(self) is BaseAsset:
-            raise TypeError("BaseAsset cannot be instantiated directly")
-
         if not isinstance(info, InstrumentInfo):
             raise TypeError(
                 f"Expected InstrumentInfo, got {type(info).__name__}"
@@ -86,12 +84,6 @@ class BaseAsset(ABC):
 
     def info(self) -> InstrumentInfo:
         return self._info
-
-    def round_price(self, price: Price) -> Price:
-        return self._info.round_price(price)
-
-    def round_quantity(self, quantity: Quantity) -> Quantity:
-        return self._info.round_quantity(quantity)
 
     def has_chart(self, tf: TimeFrame) -> bool:
         if not isinstance(tf, TimeFrame):
