@@ -10,7 +10,6 @@ from __future__ import annotations
 import weakref
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterator
-from typing import overload
 
 from avin.domain.chart.bar import Bar
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -42,14 +41,11 @@ class Chart:
     def __iter__(self) -> Iterator[Bar]:
         return iter(self._bars)
 
-    @overload
-    def __getitem__(self, index: int) -> Bar: ...
+    def __getitem__(self, index: int) -> Bar:
+        if index < 0:
+            raise IndexError("Chart index must be >= 0")
 
-    @overload
-    def __getitem__(self, index: slice) -> list[Bar]: ...
-
-    def __getitem__(self, index: int | slice) -> Bar | list[Bar]:
-        return self._bars[index]
+        return self._bars[-index - 1]
 
     def __str__(self) -> str:
         return f"Chart {self.ticker} {self.tf}"

@@ -71,10 +71,13 @@ class TestChart:
         assert chart.first == b1
         assert chart.last == b3
         assert chart.last_price == 110.0
-        assert chart[0] == b1
-        assert chart[-1] == b3
-        assert chart[0:2] == [b1, b2]
+        assert chart[0] == b3
+        assert chart[1] == b2
+        assert chart[2] == b1
         assert list(chart) == [b1, b2, b3]
+
+        with pytest.raises(IndexError):
+            _ = chart[-1]
 
     def test_add_all_scenarios(self) -> None:
         chart = Chart(InstrumentId.parse("MOEX.SHARE.SBER"), TimeFrame.H1)

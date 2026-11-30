@@ -25,6 +25,11 @@ def runner() -> CliRunner:
     return CliRunner()
 
 
+@pytest.fixture(autouse=True)
+def _use_tmp_workspace(tmp_workspace: object) -> None:
+    pass
+
+
 @pytest.fixture
 def mock_data_service(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     service = MagicMock()
@@ -42,11 +47,13 @@ def mock_data_service(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
 
 
 @pytest.fixture
-def mock_manifest(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+def mock_manifest(
+    tmp_workspace: object, monkeypatch: pytest.MonkeyPatch
+) -> MagicMock:
     manifest = MagicMock()
-    ws = MagicMock(data=manifest)
-    ws.cfg.log_level = "off"
-    monkeypatch.setattr(main_mod.Workspace, "get", lambda: ws)
+    monkeypatch.setattr(
+        type(tmp_workspace), "data", property(lambda self: manifest)
+    )
     return manifest
 
 

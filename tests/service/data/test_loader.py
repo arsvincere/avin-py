@@ -53,7 +53,7 @@ def test_load_chart_uses_explicit_and_default_bars_count(
 
     chart_explicit = loader.load_chart(TimeFrame.H1, bars_count=10)
     assert len(chart_explicit) == 10
-    assert chart_explicit[-1] == chart_default[-1]
+    assert chart_explicit.last == chart_default.last
 
 
 def test_load_chart_range_returns_filtered_chart(
