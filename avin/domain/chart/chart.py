@@ -7,15 +7,20 @@
 
 from __future__ import annotations
 
+import weakref
 from bisect import bisect_left, bisect_right
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterator
 from typing import overload
 
 from avin.domain.chart.bar import Bar
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.ticker import Ticker
 from avin.domain.time import Time
+from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
+
+BarCallback = Callable[["Chart", Bar], None]
+_WeakBarCallback = weakref.ref[BarCallback]
 
 
 class Chart:
@@ -23,30 +28,13 @@ class Chart:
         self,
         iid: InstrumentId,
         tf: TimeFrame,
-        bars: Iterable[Bar] | None = None,
+        bars: list[Bar] | None = None,
     ) -> None:
-        if not isinstance(iid, InstrumentId):
-            raise TypeError(
-                f"Expected InstrumentId, got {type(iid).__name__}"
-            )
-
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
-
         self._iid = iid
         self._tf = tf
-        self._bars: list[Bar] = []
-
-        if bars is not None:
-            for bar in bars:
-                if not isinstance(bar, Bar):
-                    raise TypeError(f"Expected Bar, got {type(bar).__name__}")
-                if self._bars and bar.t <= self._bars[-1].t:
-                    raise ValueError(
-                        f"Bars must be strictly sorted by time: "
-                        f"{self._bars[-1].t} >= {bar.t}"
-                    )
-                self._bars.append(bar)
+        self._bars: list[Bar] = bars if bars is not None else []
+        self._on_new: list[_WeakBarCallback] = []
+        self._on_upd: list[_WeakBarCallback] = []
 
     def __len__(self) -> int:
         return len(self._bars)
@@ -61,12 +49,6 @@ class Chart:
     def __getitem__(self, index: slice) -> list[Bar]: ...
 
     def __getitem__(self, index: int | slice) -> Bar | list[Bar]:
-        if not isinstance(index, int | slice):
-            raise TypeError(
-                f"Chart index must be int or slice, "
-                f"got {type(index).__name__}"
-            )
-
         return self._bars[index]
 
     def __str__(self) -> str:
@@ -115,9 +97,6 @@ class Chart:
         return not self._bars
 
     def select(self, from_t: Time, till_t: Time) -> list[Bar]:
-        if not isinstance(from_t, Time) or not isinstance(till_t, Time):
-            raise TypeError("Expected Time instances for from_t and till_t")
-
         if from_t > till_t:
             raise ValueError("Chart select from_t > till_t")
 
@@ -126,27 +105,100 @@ class Chart:
 
         return self._bars[left:right]
 
-    def upsert(self, bar: Bar) -> None:
-        if not isinstance(bar, Bar):
-            raise TypeError(f"Expected Bar, got {type(bar).__name__}")
+    def select_range(self, time_range: TimeRange) -> list[Bar]:
+        left = bisect_left(self._bars, time_range.begin, key=lambda b: b.t)
+        right = bisect_left(self._bars, time_range.end, key=lambda b: b.t)
 
+        return self._bars[left:right]
+
+    def subscribe(
+        self,
+        on_new: BarCallback | None = None,
+        on_upd: BarCallback | None = None,
+    ) -> Callable[[], None]:
+        weak_new = _make_weak(on_new) if on_new is not None else None
+        weak_upd = _make_weak(on_upd) if on_upd is not None else None
+
+        if weak_new is not None:
+            self._on_new.append(weak_new)
+        if weak_upd is not None:
+            self._on_upd.append(weak_upd)
+
+        def unsubscribe() -> None:
+            if weak_new is not None and weak_new in self._on_new:
+                self._on_new.remove(weak_new)
+            if weak_upd is not None and weak_upd in self._on_upd:
+                self._on_upd.remove(weak_upd)
+
+        return unsubscribe
+
+    def clear_subscribers(self) -> None:
+        self._on_new.clear()
+        self._on_upd.clear()
+
+    def add(self, bar: Bar) -> None:
         # 1. График пустой — добавляем первый бар.
         if not self._bars:
             self._bars.append(bar)
+            self._notify_new(bar)
             return
 
-        # 2. Бар новее последнего — добавляем в конец.
-        if bar.t > self._bars[-1].t:
+        last_bar = self._bars[-1]
+
+        # 2. Самый частый случай — обновление текущего последнего бара.
+        if bar.t == last_bar.t:
+            self._bars[-1] = bar
+            self._notify_upd(bar)
+            return
+
+        # 3. Новый правый бар — добавляем в конец.
+        if bar.t > last_bar.t:
             self._bars.append(bar)
+            self._notify_new(bar)
             return
 
-        # 3. Ищем позицию бара по timestamp.
+        # 4. Редкий случай — бар из прошлого: ищем позицию через bisect.
         index = bisect_left(self._bars, bar.t, key=lambda b: b.t)
-
-        # 4. Бар с таким timestamp уже есть — заменяем.
-        if index < len(self._bars) and self._bars[index].t == bar.t:
+        if self._bars[index].t == bar.t:
+            if self._bars[index] == bar:
+                return
             self._bars[index] = bar
+            self._notify_upd(bar)
             return
 
-        # 5. Бара с таким timestamp нет — вставляем в правильное место.
+        # 5. Бара с таким timestamp нет — вставляем в историю.
         self._bars.insert(index, bar)
+        self._notify_upd(bar)
+
+    def _notify_new(self, bar: Bar) -> None:
+        if not self._on_new:
+            return
+
+        alive: list[_WeakBarCallback] = []
+        for weak_cb in self._on_new:
+            callback = weak_cb()
+            if callback is not None:
+                alive.append(weak_cb)
+                callback(self, bar)
+
+        self._on_new = alive
+
+    def _notify_upd(self, bar: Bar) -> None:
+        if not self._on_upd:
+            return
+
+        alive: list[_WeakBarCallback] = []
+        for weak_cb in self._on_upd:
+            callback = weak_cb()
+            if callback is not None:
+                alive.append(weak_cb)
+                callback(self, bar)
+
+        self._on_upd = alive
+
+
+def _make_weak(callback: BarCallback) -> _WeakBarCallback:
+    if hasattr(callback, "__self__"):
+        return weakref.WeakMethod(callback)  # type: ignore[arg-type]
+
+    return weakref.ref(callback)
