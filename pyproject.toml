@@ -17,6 +17,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "PyQt6==6.11.0",
     "click>=8.1,<9",
+    "msgspec==0.23",
     "polars[rtcompat]",
     "pybit>=5.17",
 ]
@@ -27,7 +28,6 @@ Repository = "https://github.com/arsvincere/avin-prototype"
 
 [project.scripts]
 avin = "avin.cli.main:main"
-avin-gui = "avin.gui.app:run"
 
 [dependency-groups]
 dev = [
