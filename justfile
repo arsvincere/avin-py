@@ -8,7 +8,6 @@
 set shell := ["bash", "-uc"]
 python_version := "3.13"
 venv := ".venv"
-python := venv + "/bin/python"
 
 # List of all commands
 default:
@@ -74,6 +73,14 @@ lint:
 [group('Code quality')]
 type:
     uv run basedpyright avin
+
+# Check private workspace
+[group('Code quality')]
+check-ws:
+    uv run ruff check --select I --fix workspace
+    uv run ruff format workspace
+    uv run ruff check workspace
+    uv run basedpyright workspace
 
 # ----------------------------------------------------------------------------
 # Tests

@@ -101,9 +101,8 @@ class BybitProvider:
 
         bybit = BybitBar()
         task = f"fetch Bybit {i.iid} {tf} bars {tr}"
-        pack = _fetch_with_retry(task, bybit.fetch_bars, i, tf, tr)
+        return _fetch_with_retry(task, bybit.fetch_bars, i, tf, tr)
 
-        return pack
 
 
 def _first_available_time(i: InstrumentInfo) -> Time:

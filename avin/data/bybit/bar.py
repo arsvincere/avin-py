@@ -34,9 +34,8 @@ class BybitBar:
         )
 
         bars = [mapper.from_bybit_bar(b) for b in raw_bars]
-        pack = BarPack(i, tf, tr, bars)
+        return BarPack(i, tf, tr, bars)
 
-        return pack
 
     def _fetch_raw_bars(
         self,

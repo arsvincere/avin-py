@@ -124,14 +124,13 @@ class BybitInstrument:
         raw_spots = self._fetch_raw_spot()
         instruments = mapper.from_bybit_spot(raw_spots)
 
-        pack = InstrumentPack(
+        return InstrumentPack(
             provider=Provider.BYBIT,
             exchange=Exchange.BYBIT,
             category=Category.SPOT,
             instruments=instruments,
         )
 
-        return pack
 
     def fetch_perpetual(self) -> InstrumentPack:
         log.debug("Bybit fetching perpetuals")
@@ -139,14 +138,13 @@ class BybitInstrument:
         raw_perpetuals = self._fetch_raw_perpetual()
         instruments = mapper.from_bybit_perpetual(raw_perpetuals)
 
-        pack = InstrumentPack(
+        return InstrumentPack(
             provider=Provider.BYBIT,
             exchange=Exchange.BYBIT,
             category=Category.PERPETUAL,
             instruments=instruments,
         )
 
-        return pack
 
     def _fetch_raw_spot(self) -> list[dict]:
         spots = []
