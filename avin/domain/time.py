@@ -8,9 +8,10 @@
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
 from datetime import UTC
 from datetime import datetime as DateTime
+
+import msgspec
 
 _EPOCH = DateTime(1970, 1, 1, tzinfo=UTC)
 _NANOS_PER_SECOND = 1_000_000_000
@@ -24,13 +25,8 @@ _STR_FORMATS = (
 )
 
 
-@dataclass(frozen=True, slots=True, order=True)
-class Time:
+class Time(msgspec.Struct, frozen=True, order=True):
     ts: int
-
-    def __post_init__(self) -> None:
-        if not isinstance(self.ts, int) or isinstance(self.ts, bool):
-            raise TypeError(f"Expected int, got {type(self.ts).__name__}")
 
     def __str__(self) -> str:
         dt = self.dt()

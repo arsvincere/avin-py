@@ -131,7 +131,6 @@ class BybitInstrument:
             instruments=instruments,
         )
 
-
     def fetch_perpetual(self) -> InstrumentPack:
         log.debug("Bybit fetching perpetuals")
 
@@ -144,7 +143,6 @@ class BybitInstrument:
             category=Category.PERPETUAL,
             instruments=instruments,
         )
-
 
     def _fetch_raw_spot(self) -> list[dict]:
         spots = []

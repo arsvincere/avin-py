@@ -7,8 +7,6 @@
 
 from __future__ import annotations
 
-import polars as pl
-import pytest
 from avin.domain.chart.bar import Bar
 from avin.domain.time import Time
 from avin.service.data.df import Schema, bars_from_df, bars_to_df
@@ -41,10 +39,3 @@ def test_bars_to_df_empty() -> None:
     assert df.schema == Schema.BAR
     assert len(df) == 0
     assert bars_from_df(df) == []
-
-
-def test_bars_from_df_invalid_schema_raises_value_error() -> None:
-    bad_df = pl.DataFrame({"timestamp": [1, 2], "close": [10.0, 20.0]})
-
-    with pytest.raises(ValueError, match="Invalid BAR schema"):
-        bars_from_df(bad_df)

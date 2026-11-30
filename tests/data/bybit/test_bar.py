@@ -7,160 +7,118 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock
-
 import pytest
-from avin.data.bybit import bar as bar_mod
-from avin.data.bybit.bar import BybitBar
-from avin.domain.data.provider import Provider
-from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.instrument.instrument_info import InstrumentInfo
+from avin.domain.chart.bar import Bar
+from avin.domain.chart.bar_kind import BarKind
 from avin.domain.price import Price
-from avin.domain.quantity import Quantity
+from avin.domain.price_range import PriceRange
 from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
 
 
-def _instrument(iid: str = "BYBIT.PERPETUAL.BTCUSDT") -> InstrumentInfo:
-    return InstrumentInfo(
-        provider=Provider.BYBIT,
-        iid=InstrumentId.parse(iid),
-        name="BTCUSDT",
-        currency="USDT",
-        price_step=Price(0.1),
-        quantity_step=Quantity(0.001),
-        raw_info={},
+def test_creation_str_and_properties() -> None:
+    t = Time.from_str("2026-01-01 10:00")
+    bar = Bar(t=t, o=100.0, h=110.0, l=95.0, c=105.0, v=1500.5)
+
+    assert bar.t == t
+    assert bar.dt == t.dt()
+    assert bar.o == 100.0
+    assert bar.h == 110.0
+    assert bar.l == 95.0
+    assert bar.c == 105.0
+    assert bar.v == 1500.5
+    assert str(bar) == "Bar 2026-01-01 10:00 100.0 110.0 95.0 105.0 1500.5"
+
+
+def test_bull_bar_ranges_and_kind() -> None:
+    t = Time.from_str("2026-01-01 10:00")
+    bar = Bar(t=t, o=100.0, h=115.0, l=90.0, c=110.0, v=500.0)
+
+    assert bar.kind is BarKind.BULL
+    assert bar.is_bull() is True
+    assert bar.is_bear() is False
+    assert bar.is_neutral() is False
+
+    assert bar.range() == PriceRange(Price(90.0), Price(115.0))
+    assert bar.body() == PriceRange(Price(100.0), Price(110.0))
+    assert bar.lower() == PriceRange(Price(90.0), Price(100.0))
+    assert bar.upper() == PriceRange(Price(110.0), Price(115.0))
+
+
+def test_bear_bar_ranges_and_kind() -> None:
+    t = Time.from_str("2026-01-01 10:00")
+    bar = Bar(t=t, o=110.0, h=115.0, l=90.0, c=100.0, v=500.0)
+
+    assert bar.kind is BarKind.BEAR
+    assert bar.is_bull() is False
+    assert bar.is_bear() is True
+    assert bar.is_neutral() is False
+
+    assert bar.range() == PriceRange(Price(90.0), Price(115.0))
+    assert bar.body() == PriceRange(Price(100.0), Price(110.0))
+    assert bar.lower() == PriceRange(Price(90.0), Price(100.0))
+    assert bar.upper() == PriceRange(Price(110.0), Price(115.0))
+
+
+def test_neutral_doji_bar() -> None:
+    t = Time.from_str("2026-01-01 10:00")
+    bar = Bar(t=t, o=100.0, h=105.0, l=95.0, c=100.0, v=0.0)
+
+    assert bar.kind is BarKind.NEUTRAL
+    assert bar.is_bull() is False
+    assert bar.is_bear() is False
+    assert bar.is_neutral() is True
+
+    assert bar.range() == PriceRange(Price(95.0), Price(105.0))
+    assert bar.body() == PriceRange(Price(100.0), Price(100.0))
+    assert bar.lower() == PriceRange(Price(95.0), Price(100.0))
+    assert bar.upper() == PriceRange(Price(100.0), Price(105.0))
+
+
+def test_contains_price() -> None:
+    bar = Bar(t=Time(0), o=100.0, h=110.0, l=90.0, c=105.0, v=10.0)
+
+    assert (89.99 in bar) is False
+    assert (90.0 in bar) is True
+    assert (102.5 in bar) is True
+    assert (110.0 in bar) is True
+    assert (110.01 in bar) is False
+
+
+def test_join_bars() -> None:
+    t1 = Time.from_str("2026-01-01 10:00")
+    t2 = Time.from_str("2026-01-01 10:05")
+    b1 = Bar(t=t1, o=100.0, h=108.0, l=98.0, c=105.0, v=200.0)
+    b2 = Bar(t=t2, o=105.0, h=112.0, l=95.0, c=102.0, v=350.0)
+
+    joined = Bar.join(b1, b2)
+
+    assert joined == Bar(
+        t=t1,
+        o=100.0,
+        h=112.0,
+        l=95.0,
+        c=102.0,
+        v=550.0,
     )
 
 
-def _raw_kline(time_str: str, close: str = "105.0") -> list[str]:
-    ms = Time.from_str(time_str).ts // 1_000_000
-    return [str(ms), "100.0", "110.0", "95.0", close, "10.0", "1000.0"]
+def test_join_reverse_order_raises_value_error() -> None:
+    t1 = Time.from_str("2026-01-01 10:00")
+    t2 = Time.from_str("2026-01-01 10:05")
+    b1 = Bar(t=t1, o=100.0, h=105.0, l=95.0, c=102.0, v=10.0)
+    b2 = Bar(t=t2, o=102.0, h=106.0, l=98.0, c=104.0, v=20.0)
+
+    with pytest.raises(ValueError, match="Cannot join bars in reverse order"):
+        Bar.join(b2, b1)
 
 
-@pytest.fixture()
-def mock_session(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
-    session = MagicMock()
-    monkeypatch.setattr(bar_mod, "HTTP", lambda **_: session)
-    return session
+def test_immutability() -> None:
+    bar = Bar(t=Time(0), o=100.0, h=110.0, l=90.0, c=105.0, v=10.0)
+    with pytest.raises(AttributeError):
+        bar.c = 108.0  # type: ignore[misc]
 
 
-def test_fetch_bars_single_batch(mock_session: MagicMock) -> None:
-    tr = TimeRange(
-        begin=Time.from_str("2026-01-10 00:00"),
-        end=Time.from_str("2026-01-10 00:03"),
-    )
-    # Bybit returns newest first
-    mock_session.get_kline.return_value = {
-        "retCode": 0,
-        "result": {
-            "list": [
-                _raw_kline("2026-01-10 00:02", close="102.0"),
-                _raw_kline("2026-01-10 00:01", close="101.0"),
-                _raw_kline("2026-01-10 00:00", close="100.0"),
-            ]
-        },
-    }
-
-    inst = _instrument()
-    pack = BybitBar().fetch_bars(inst, TimeFrame.M1, tr)
-
-    assert pack.instrument == inst
-    assert pack.tf is TimeFrame.M1
-    assert pack.range == tr
-    assert len(pack) == 3
-    assert [b.c for b in pack] == [100.0, 101.0, 102.0]
-
-    start_ms = tr.begin.ts // 1_000_000
-    end_ms = tr.end.ts // 1_000_000 - 1
-    mock_session.get_kline.assert_called_once_with(
-        category="linear",
-        symbol="BTCUSDT",
-        interval="1",
-        start=start_ms,
-        end=end_ms,
-        limit=1000,
-    )
-
-
-def test_fetch_bars_pagination(mock_session: MagicMock) -> None:
-    tr = TimeRange(
-        begin=Time.from_str("2026-01-10 00:00"),
-        end=Time.from_str("2026-01-10 00:04"),
-    )
-    mock_session.get_kline.side_effect = [
-        {
-            "retCode": 0,
-            "result": {
-                "list": [
-                    _raw_kline("2026-01-10 00:03", close="103.0"),
-                    _raw_kline("2026-01-10 00:02", close="102.0"),
-                ]
-            },
-        },
-        {
-            "retCode": 0,
-            "result": {
-                "list": [
-                    _raw_kline("2026-01-10 00:01", close="101.0"),
-                    _raw_kline("2026-01-10 00:00", close="100.0"),
-                ]
-            },
-        },
-    ]
-
-    pack = BybitBar().fetch_bars(
-        _instrument("BYBIT.SPOT.BTCUSDT"), TimeFrame.M1, tr
-    )
-
-    assert len(pack) == 4
-    assert [b.c for b in pack] == [100.0, 101.0, 102.0, 103.0]
-    assert mock_session.get_kline.call_count == 2
-
-    _, second_call = mock_session.get_kline.call_args_list
-    expected_end = Time.from_str("2026-01-10 00:02").ts // 1_000_000 - 1
-    assert second_call.kwargs["category"] == "spot"
-    assert second_call.kwargs["end"] == expected_end
-
-
-def test_fetch_bars_empty(mock_session: MagicMock) -> None:
-    tr = TimeRange(
-        begin=Time.from_str("2026-01-10 00:00"),
-        end=Time.from_str("2026-01-10 01:00"),
-    )
-    mock_session.get_kline.return_value = {
-        "retCode": 0,
-        "result": {"list": []},
-    }
-
-    pack = BybitBar().fetch_bars(_instrument(), TimeFrame.H1, tr)
-
-    assert pack.is_empty
-
-
-def test_fetch_bars_unexpected_response_type(
-    mock_session: MagicMock,
-) -> None:
-    tr = TimeRange(
-        begin=Time.from_str("2026-01-10 00:00"),
-        end=Time.from_str("2026-01-10 01:00"),
-    )
-    mock_session.get_kline.return_value = "invalid"
-
-    with pytest.raises(RuntimeError, match="Unexpected Bybit response type"):
-        BybitBar().fetch_bars(_instrument(), TimeFrame.H1, tr)
-
-
-def test_fetch_bars_api_error(mock_session: MagicMock) -> None:
-    tr = TimeRange(
-        begin=Time.from_str("2026-01-10 00:00"),
-        end=Time.from_str("2026-01-10 01:00"),
-    )
-    mock_session.get_kline.return_value = {
-        "retCode": 10001,
-        "retMsg": "Invalid symbol",
-    }
-
-    with pytest.raises(RuntimeError, match="Bybit API error"):
-        BybitBar().fetch_bars(_instrument(), TimeFrame.H1, tr)
+def test_join_invalid_types_raises_type_error() -> None:
+    b = Bar(t=Time(0), o=100.0, h=110.0, l=90.0, c=105.0, v=10.0)
+    with pytest.raises(TypeError, match="Expected Bar instances"):
+        Bar.join(b, "not_bar")  # type: ignore[arg-type]

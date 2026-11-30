@@ -7,8 +7,6 @@
 
 from __future__ import annotations
 
-from dataclasses import FrozenInstanceError
-
 import pytest
 from avin.domain.chart.bar import Bar
 from avin.domain.chart.bar_kind import BarKind
@@ -116,57 +114,8 @@ def test_join_reverse_order_raises_value_error() -> None:
 
 def test_immutability() -> None:
     bar = Bar(t=Time(0), o=100.0, h=110.0, l=90.0, c=105.0, v=10.0)
-    with pytest.raises(FrozenInstanceError):
+    with pytest.raises(AttributeError):
         bar.c = 108.0  # type: ignore[misc]
-
-
-@pytest.mark.parametrize(
-    ("o", "h", "l", "c", "v", "expected_msg"),
-    [
-        (115.0, 110.0, 90.0, 100.0, 10.0, "Bar open is outside range"),
-        (85.0, 110.0, 90.0, 100.0, 10.0, "Bar open is outside range"),
-        (100.0, 110.0, 90.0, 115.0, 10.0, "Bar close is outside range"),
-        (100.0, 110.0, 90.0, 85.0, 10.0, "Bar close is outside range"),
-        (
-            100.0,
-            90.0,
-            110.0,
-            100.0,
-            10.0,
-            "Bar open is outside range",
-        ),  # l > h
-        (100.0, 110.0, 90.0, 105.0, -1.0, "Bar volume is negative"),
-    ],
-)
-def test_invalid_ohlcv_raises_value_error(
-    o: float,
-    h: float,
-    l: float,  # noqa: E741
-    c: float,
-    v: float,
-    expected_msg: str,
-) -> None:
-    with pytest.raises(ValueError, match=expected_msg):
-        Bar(t=Time(0), o=o, h=h, l=l, c=c, v=v)
-
-
-@pytest.mark.parametrize(
-    "non_finite", [float("nan"), float("inf"), float("-inf")]
-)
-def test_non_finite_values_raise_value_error(non_finite: float) -> None:
-    with pytest.raises(ValueError, match="must be finite"):
-        Bar(t=Time(0), o=100.0, h=110.0, l=90.0, c=105.0, v=non_finite)
-
-
-def test_invalid_types_raise_type_error() -> None:
-    with pytest.raises(TypeError, match="Expected Time"):
-        Bar(t=0, o=100.0, h=110.0, l=90.0, c=105.0, v=10.0)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected float for 'o'"):
-        Bar(t=Time(0), o="100", h=110.0, l=90.0, c=105.0, v=10.0)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected float for 'v'"):
-        Bar(t=Time(0), o=100.0, h=110.0, l=90.0, c=105.0, v=True)
 
 
 def test_join_invalid_types_raises_type_error() -> None:

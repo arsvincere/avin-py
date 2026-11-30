@@ -15,6 +15,33 @@ from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
 
+# def __post_init__(self) -> None:
+#     if not isinstance(self.t, Time):
+#         raise TypeError(f"Expected Time, got {type(self.t).__name__}")
+#
+#     for name, val in (
+#         ("o", self.o),
+#         ("h", self.h),
+#         ("l", self.l),
+#         ("c", self.c),
+#         ("v", self.v),
+#     ):
+#         if not isinstance(val, (int, float)) or isinstance(val, bool):
+#             raise TypeError(
+#                 f"Expected float for '{name}', got {type(val).__name__}"
+#             )
+#         if not math.isfinite(val):
+#             raise ValueError(f"Bar '{name}' must be finite, got {val!r}")
+#
+#     if not self.l <= self.o <= self.h:
+#         raise ValueError("Bar open is outside range")
+#
+#     if not self.l <= self.c <= self.h:
+#         raise ValueError("Bar close is outside range")
+#
+#     if self.v < 0:
+#         raise ValueError("Bar volume is negative")
+
 
 class BarPack:
     def __init__(

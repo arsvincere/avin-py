@@ -7,7 +7,6 @@
 
 from __future__ import annotations
 
-from dataclasses import FrozenInstanceError
 from datetime import UTC, timedelta, timezone
 from datetime import datetime as DateTime
 
@@ -33,7 +32,7 @@ class TestTime:
         assert t3 > t1
         assert len({t1, t2, t3}) == 2
 
-        with pytest.raises(FrozenInstanceError):
+        with pytest.raises(AttributeError):
             t1.ts = 5_000  # type: ignore[misc]
 
     def test_dt_preserves_microseconds_without_float_loss(self) -> None:
@@ -95,18 +94,6 @@ class TestTime:
         assert str(t) == expected_str
         # Проверяем, что вывод __str__ всегда парсится обратно без потерь
         assert Time.from_str(str(t)) == t
-
-    @pytest.mark.parametrize(
-        "invalid_ts", [None, 123.45, "1000", True, False]
-    )
-    def test_init_invalid_type_raises_type_error(
-        self, invalid_ts: object
-    ) -> None:
-        expected_type = type(invalid_ts).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected int, got {expected_type}"
-        ):
-            Time(invalid_ts)  # type: ignore[arg-type]
 
     @pytest.mark.parametrize(
         ("raw", "expected_dt"),

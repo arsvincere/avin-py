@@ -73,11 +73,6 @@ def bars_to_df(bars: Iterable[Bar]) -> pl.DataFrame:
 
 
 def bars_from_df(df: pl.DataFrame) -> list[Bar]:
-    if df.schema != Schema.BAR:
-        raise ValueError(
-            f"Invalid BAR schema: expected {Schema.BAR}, got {df.schema}"
-        )
-
     rows = df.select(
         "open", "high", "low", "close", "volume", "timestamp"
     ).iter_rows()

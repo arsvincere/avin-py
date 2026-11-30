@@ -7,9 +7,9 @@
 
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass
 from datetime import datetime as DateTime
+
+import msgspec
 
 from avin.domain.chart.bar_kind import BarKind
 from avin.domain.price import Price
@@ -17,41 +17,14 @@ from avin.domain.price_range import PriceRange
 from avin.domain.time import Time
 
 
-@dataclass(frozen=True, slots=True)
-class Bar:
+# @dataclass(frozen=True, slots=True)
+class Bar(msgspec.Struct, frozen=True):
     t: Time
     o: float
     h: float
     l: float  # noqa: E741
     c: float
     v: float
-
-    def __post_init__(self) -> None:
-        if not isinstance(self.t, Time):
-            raise TypeError(f"Expected Time, got {type(self.t).__name__}")
-
-        for name, val in (
-            ("o", self.o),
-            ("h", self.h),
-            ("l", self.l),
-            ("c", self.c),
-            ("v", self.v),
-        ):
-            if not isinstance(val, (int, float)) or isinstance(val, bool):
-                raise TypeError(
-                    f"Expected float for '{name}', got {type(val).__name__}"
-                )
-            if not math.isfinite(val):
-                raise ValueError(f"Bar '{name}' must be finite, got {val!r}")
-
-        if not self.l <= self.o <= self.h:
-            raise ValueError("Bar open is outside range")
-
-        if not self.l <= self.c <= self.h:
-            raise ValueError("Bar close is outside range")
-
-        if self.v < 0:
-            raise ValueError("Bar volume is negative")
 
     def __str__(self) -> str:
         return f"Bar {self.t} {self.o} {self.h} {self.l} {self.c} {self.v}"

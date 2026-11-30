@@ -104,7 +104,6 @@ class BybitProvider:
         return _fetch_with_retry(task, bybit.fetch_bars, i, tf, tr)
 
 
-
 def _first_available_time(i: InstrumentInfo) -> Time:
     if i.category is Category.PERPETUAL:
         launch_ms = i.raw_info.get("launchTime")
