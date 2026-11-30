@@ -1,0 +1,97 @@
+# ────────────────────────────────────────────────────────────────────────────
+#  AVIN
+#  Understand the market before trading it.
+#
+#  https://avin.info
+# ────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import override
+
+import msgspec
+
+from avin.domain.chart.bar import Bar
+from avin.domain.price import Price
+from avin.domain.price_range import PriceRange
+from avin.domain.time_range import TimeRange
+from avin.indicator.waves.extremum import Extremum
+from avin.indicator.waves.rank import Rank
+from avin.indicator.waves.trend_kind import TrendKind
+
+
+class Trend(msgspec.Struct, frozen=True):
+    begin: Extremum
+    end: Extremum
+    length: int
+    vol: float
+    kind: TrendKind
+
+    @classmethod
+    def from_bars(
+        cls, e1: Extremum, e2: Extremum, bars: Sequence[Bar]
+    ) -> Trend:
+        vol = sum(b.v for b in bars)
+        kind = TrendKind.BULL if e1.price < e2.price else TrendKind.BEAR
+        return cls(
+            begin=e1,
+            end=e2,
+            length=len(bars),
+            vol=vol,
+            kind=kind,
+        )
+
+    @override
+    def __str__(self) -> str:
+        sign = "+" if self.is_bull else "-"
+        return (
+            f"Trend {sign}{self.amp_p}% / {self.length} = {self.speed_p} "
+            f"[vol: {self.vol} {self.begin.t} -> {self.end.t}]"
+        )
+
+    @property
+    def rank(self) -> Rank:
+        return Rank(min(self.begin.rank, self.end.rank))
+
+    @property
+    def is_bear(self) -> bool:
+        return self.kind is TrendKind.BEAR
+
+    @property
+    def is_bull(self) -> bool:
+        return self.kind is TrendKind.BULL
+
+    @property
+    def price_range(self) -> PriceRange:
+        low = min(self.begin.price, self.end.price)
+        high = max(self.begin.price, self.end.price)
+        return PriceRange(Price(low), Price(high))
+
+    @property
+    def time_range(self) -> TimeRange:
+        return TimeRange(self.begin.t, self.end.t)
+
+    @property
+    def amp(self) -> float:
+        return abs(self.end.price - self.begin.price)
+
+    @property
+    def amp_n(self) -> float:
+        return self.amp / self.begin.price
+
+    @property
+    def amp_p(self) -> float:
+        return round(self.amp_n * 100.0, 2)
+
+    @property
+    def speed(self) -> float:
+        return self.amp / self.length
+
+    @property
+    def speed_n(self) -> float:
+        return self.amp_n / self.length
+
+    @property
+    def speed_p(self) -> float:
+        return round(self.amp_p / self.length, 2)
