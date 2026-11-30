@@ -36,6 +36,7 @@ dev = [
     "pytest-asyncio",
     "pytest-cov>=7.1.0",
     "ruff",
+    "plotly",
 ]
 
 [build-system]

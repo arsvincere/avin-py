@@ -35,12 +35,12 @@ venv:
 # Install AVIN in editable mode
 [group('Environment')]
 install: venv cache
-    uv pip install -e .
+    uv sync --no-dev --inexact
 
 # Install AVIN with dev dependencies
 [group('Environment')]
 install-dev: venv cache
-    uv pip install -e ".[dev]"
+    uv sync --group dev --inexact
     just install-tbank
 
 # Install T-Bank SDK from custom registry
@@ -113,30 +113,17 @@ test-all:
 # Coverage
 # ----------------------------------------------------------------------------
 
+# Run test coverage for a specific submodule (e.g. just cov domain)
+[group('Coverage')]
+cov module:
+    uv run pytest "tests/{{module}}" --cov="avin.{{module}}" \
+        --cov-report=term-missing
+
 # Run full test coverage
 [group('Coverage')]
 cov-all:
     uv run pytest --cov=avin --cov-report=term-missing
 
-[group('Coverage')]
-cov-data:
-    uv run pytest tests/data --cov=avin.data --cov-report=term-missing
-
-[group('Coverage')]
-cov-domain:
-    uv run pytest tests/domain --cov=avin.domain --cov-report=term-missing
-
-[group('Coverage')]
-cov-service:
-    uv run pytest tests/service --cov=avin.service --cov-report=term-missing
-
-[group('Coverage')]
-cov-storage:
-    uv run pytest tests/storage --cov=avin.storage --cov-report=term-missing
-
-[group('Coverage')]
-cov-workspace:
-    uv run pytest tests/workspace --cov=avin.workspace --cov-report=term-missing
 
 # ----------------------------------------------------------------------------
 # Benchmarks
