@@ -41,6 +41,10 @@ Session.vim*
 # Benchmark results
 /bench/results/*.csv
 
+# Scripts results
+/script/results/*.csv
+/script/*.csv
+
 # Project-local temporary folders
 /.archive/
 /bak/
