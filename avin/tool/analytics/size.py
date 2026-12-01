@@ -7,16 +7,21 @@
 
 from __future__ import annotations
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from enum import IntEnum
-from typing import override
 
 import msgspec
-import polars as pl
-from avin.tool.analyse.sz import Sz
+from avin.fmt import format_compact, format_table
+from avin.tool.analytics.dist import Dist
+from avin.tool.analytics.sz import Sz
 
 
 class Size(IntEnum):
+    """Quantile levels / Probabilities (p-values)
+
+    Уровни квантилей, точки на CDF
+    """
+
     GREATEST_SMALL = -7
     ANOMAL_SMALL = -6
     EXTRA_SMALL = -5
@@ -33,13 +38,20 @@ class Size(IntEnum):
     ANOMAL_BIG = 6
     GREATEST_BIG = 7
 
-    @override
     def __str__(self) -> str:
         return _SIZE_NAMES[self]
 
     @property
-    def range(self) -> tuple[float, float]:
-        return _SIZE_RANGES[self]
+    def begin(self) -> float:
+        return _SIZE_PROBS[self][0]
+
+    @property
+    def end(self) -> float:
+        return _SIZE_PROBS[self][1]
+
+    @property
+    def probs(self) -> tuple[float, float]:
+        return _SIZE_PROBS[self]
 
     @property
     def sz(self) -> Sz:
@@ -58,53 +70,76 @@ class Size(IntEnum):
 
 
 class SizeBins(msgspec.Struct, frozen=True):
+    """Quantiles / Bin edges / Cut points / Breaks
+
+    Квантили, границы интервалов, значения самой случайной величины
+    """
+
     sizes: tuple[Size, ...]
     begins: tuple[float, ...]
     ends: tuple[float, ...]
 
-    def of(self, value: float) -> Size:
-        idx = bisect_right(self.ends, value)
+    # def __str__(self) -> str:
+    #     df = pl.DataFrame(
+    #         {
+    #             "size": [str(s) for s in self.sizes],
+    #             "begin": self.begins,
+    #             "end": self.ends,
+    #         }
+    #     )
+    #     return str(df)
+
+    def __str__(self) -> str:
+        rows = [
+            (str(s), format_compact(b), format_compact(e))
+            for s, b, e in zip(
+                self.sizes, self.begins, self.ends, strict=True
+            )
+        ]
+        return format_table(("size", "begin", "end"), rows)
+
+    def size(self, val: float) -> Size:
+        """Return quantile bucket Size for a given feature value."""
+
+        idx = bisect_right(self.ends, val)
         if idx >= len(self.sizes):
             return Size.GREATEST_BIG
+
         return self.sizes[idx]
 
+    def begin(self, size: Size) -> float:
+        return self.begins[size + 7]
+
+    def end(self, size: Size) -> float:
+        return self.ends[size + 7]
+
+    def range(self, size: Size) -> tuple[float, float]:
+        idx = size + 7
+        return self.begins[idx], self.ends[idx]
+
     @classmethod
-    def from_df(cls, df: pl.DataFrame) -> SizeBins:
-        return cls(
-            sizes=tuple(Size(v) for v in df["size"].to_list()),
-            begins=tuple(df["begin"].to_list()),
-            ends=tuple(df["end"].to_list()),
-        )
-
-    @staticmethod
-    def eval(dist_df: pl.DataFrame) -> pl.DataFrame:
-        vals = dist_df["val"].to_list()
-        cdfs = dist_df["cdf"].to_list()
-
-        sizes: list[int] = []
+    def from_dist(cls, dist: Dist) -> SizeBins:
+        sizes: list[Size] = []
         begins: list[float] = []
         ends: list[float] = []
 
-        b = float(vals[0])
+        b = dist.vals[0]
         for size in Size:
-            _, max_cdf = size.range
-            idx = bisect_right(cdfs, max_cdf) - 1
-            e = b if idx < 0 else float(vals[idx])
-            sizes.append(size.value)
+            idx = bisect_left(dist.cdf_vals, size.end)
+            e = b if idx < 0 else dist.vals[idx]
+            sizes.append(size)
             begins.append(b)
             ends.append(e)
             b = e
 
-        return pl.DataFrame(
-            {
-                "size": pl.Series(sizes, dtype=pl.Int8),
-                "begin": pl.Series(begins, dtype=pl.Float64),
-                "end": pl.Series(ends, dtype=pl.Float64),
-            }
+        return cls(
+            sizes=tuple(sizes),
+            begins=tuple(begins),
+            ends=tuple(ends),
         )
 
 
-_SIZE_RANGES: dict[Size, tuple[float, float]] = {
+_SIZE_PROBS: dict[Size, tuple[float, float]] = {
     Size.GREATEST_SMALL: (0.00, 0.01),
     Size.ANOMAL_SMALL: (0.01, 0.03),
     Size.EXTRA_SMALL: (0.03, 0.05),
@@ -158,19 +193,19 @@ _SIZE_NAMES: dict[Size, str] = {
 }
 
 _SIZE_TO_SZ: dict[Size, Sz] = {
-    Size.GREATEST_SMALL: Sz.XS,
-    Size.ANOMAL_SMALL: Sz.XS,
-    Size.EXTRA_SMALL: Sz.XS,
-    Size.VERY_SMALL: Sz.XS,
-    Size.SMALLEST: Sz.S,
+    Size.GREATEST_SMALL: Sz.XXS,
+    Size.ANOMAL_SMALL: Sz.XXS,
+    Size.EXTRA_SMALL: Sz.XXS,
+    Size.VERY_SMALL: Sz.XXS,
+    Size.SMALLEST: Sz.XS,
     Size.SMALLER: Sz.S,
-    Size.SMALL: Sz.M,
+    Size.SMALL: Sz.S,
     Size.MID: Sz.M,
-    Size.BIG: Sz.M,
+    Size.BIG: Sz.L,
     Size.BIGGER: Sz.L,
-    Size.BIGGEST: Sz.L,
-    Size.VERY_BIG: Sz.XL,
-    Size.EXTRA_BIG: Sz.XL,
-    Size.ANOMAL_BIG: Sz.XL,
-    Size.GREATEST_BIG: Sz.XL,
+    Size.BIGGEST: Sz.XL,
+    Size.VERY_BIG: Sz.XXL,
+    Size.EXTRA_BIG: Sz.XXL,
+    Size.ANOMAL_BIG: Sz.XXL,
+    Size.GREATEST_BIG: Sz.XXL,
 }

@@ -15,10 +15,10 @@ from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.year import Year
-from avin.service.format import (
+from avin.fmt import (
     Align,
+    format_file_size,
     format_int,
-    format_size,
     format_table,
     format_years,
 )
@@ -87,14 +87,14 @@ class DataInfoResult:
                     str(iid),
                     str(md),
                     format_years(years),
-                    format_size(group_size),
+                    format_file_size(group_size),
                 )
             )
 
         summary = (
             "Total:",
             f"{format_int(self.total_files)} files "
-            f"({format_size(self.total_size)})",
+            f"({format_file_size(self.total_size)})",
         )
 
         return format_table(
@@ -369,14 +369,14 @@ class DataPruneResult:
                     str(iid),
                     str(md),
                     format_years(years),
-                    format_size(group_size),
+                    format_file_size(group_size),
                 )
             )
 
         summary = (
             "Total removed:",
             f"{format_int(self.total_files)} files "
-            f"({format_size(self.total_size)})",
+            f"({format_file_size(self.total_size)})",
         )
 
         return format_table(

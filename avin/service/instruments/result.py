@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.provider import Provider
-from avin.service.format import Align, format_int, format_size, format_table
+from avin.fmt import Align, format_file_size, format_int, format_table
 from avin.storage.instruments_key import InstrumentsKey
 
 
@@ -130,14 +130,14 @@ class InstrumentInfoResult:
                 str(key.exchange),
                 str(key.category),
                 format_int(count),
-                format_size(size),
+                format_file_size(size),
             )
             for key, count, size in self.items
         ]
         summary = (
             "Total:",
             f"{format_int(self.total_count)} "
-            f"({format_size(self.total_size)})",
+            f"({format_file_size(self.total_size)})",
         )
 
         return format_table(

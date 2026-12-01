@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from avin.fmt import Align, format_int, format_table
 from avin.service.data.syncer.task import (
     ConvertTask,
     DownloadTask,
     UpdateTask,
 )
-from avin.service.format import Align, format_int, format_table
 
 
 @dataclass(frozen=True, slots=True)

@@ -13,16 +13,13 @@ from datetime import datetime as DateTime
 
 import msgspec
 
-_EPOCH = DateTime(1970, 1, 1, tzinfo=UTC)
-_NANOS_PER_SECOND = 1_000_000_000
-_NANOS_PER_MICROSECOND = 1_000
-_SECONDS_PER_DAY = 86_400
-_STR_FORMATS = (
-    "%Y-%m-%d %H:%M:%S.%f",
-    "%Y-%m-%d %H:%M:%S",
-    "%Y-%m-%d %H:%M",
-    "%Y-%m-%d",
-)
+NANO = 1
+MICRO = 1_000
+MILLI = 1_000_000
+SECOND = 1_000_000_000
+MINUTE = 60_000_000_000
+HOUR = 3_600_000_000_000
+DAY = 86_400_000_000_000
 
 
 class Time(msgspec.Struct, frozen=True, order=True):
@@ -31,8 +28,8 @@ class Time(msgspec.Struct, frozen=True, order=True):
     def __str__(self) -> str:
         dt = self.dt()
 
-        if dt.microsecond:
-            return dt.strftime("%Y-%m-%d %H:%M:%S.%f")
+        # if dt.microsecond:
+        #     return dt.strftime("%Y-%m-%d %H:%M:%S.%f")
         if dt.second:
             return dt.strftime("%Y-%m-%d %H:%M:%S")
         if dt.hour or dt.minute:
@@ -41,10 +38,10 @@ class Time(msgspec.Struct, frozen=True, order=True):
         return dt.strftime("%Y-%m-%d")
 
     def dt(self) -> DateTime:
-        seconds, nanos = divmod(self.ts, _NANOS_PER_SECOND)
+        seconds, nanos = divmod(self.ts, SECOND)
 
         return DateTime.fromtimestamp(seconds, tz=UTC).replace(
-            microsecond=nanos // _NANOS_PER_MICROSECOND
+            microsecond=nanos // MICRO
         )
 
     @classmethod
@@ -66,7 +63,8 @@ class Time(msgspec.Struct, frozen=True, order=True):
 
         raise ValueError(
             f"Invalid time string '{s}'. "
-            "Expected formats: YYYY-MM-DD HH:MM:SS.ffffff, "
+            # "Expected formats: YYYY-MM-DD HH:MM:SS.ffffff, "
+            "Expected formats: "
             "YYYY-MM-DD HH:MM:SS, YYYY-MM-DD HH:MM, or YYYY-MM-DD"
         )
 
@@ -80,9 +78,16 @@ class Time(msgspec.Struct, frozen=True, order=True):
 
         delta = dt - _EPOCH
         seconds = delta.days * _SECONDS_PER_DAY + delta.seconds
-        ts = (
-            seconds * _NANOS_PER_SECOND
-            + delta.microseconds * _NANOS_PER_MICROSECOND
-        )
+        ts = seconds * SECOND + delta.microseconds * MICRO
 
         return cls(ts)
+
+
+_EPOCH = DateTime(1970, 1, 1, tzinfo=UTC)
+_SECONDS_PER_DAY = 86_400
+_STR_FORMATS = (
+    "%Y-%m-%d %H:%M:%S.%f",
+    "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%d %H:%M",
+    "%Y-%m-%d",
+)

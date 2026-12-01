@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-import csv
 from pathlib import Path
 
 import polars as pl
@@ -15,11 +14,11 @@ from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
+from avin.fmt import format_compact
 from avin.service.facade import Service
 from avin.storage.data_key import DataKey
 from avin.storage.instruments_key import InstrumentsKey
-from avin.tool.analyse.bar.stat import BarFeat, BarStat
-from avin.tool.analyse.fmt import fmt_val
+from avin.tool.analytics.bar.stat import BarFeat, BarStat
 from avin.workspace.workspace import Workspace
 
 TFS: tuple[MarketData, ...] = (
@@ -92,9 +91,9 @@ def main() -> None:
                 f"{str(info.iid):<30} {int(lev):>4} {md.key():<6} "
                 f"{r.min:>6.2f} {r.max:>6.2f} {r.avg:>6.2f} "
                 f"{r.median:>6.2f} {r.mode:>6.2f} "
-                f"{fmt_val(v.min):>9} {fmt_val(v.max):>9} "
-                f"{fmt_val(v.avg):>9} {fmt_val(v.median):>9} "
-                f"{fmt_val(v.mode):>9}"
+                f"{format_compact(v.min):>9} {format_compact(v.max):>9} "
+                f"{format_compact(v.avg):>9} {format_compact(v.median):>9} "
+                f"{format_compact(v.mode):>9}"
             )
             print(line)
 
@@ -117,12 +116,12 @@ def main() -> None:
                 }
             )
 
-    if rows:
-        with OUT_CSV.open("w", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-            writer.writeheader()
-            writer.writerows(rows)
-        print(f"\nSaved {len(rows)} rows to {OUT_CSV}")
+    # if rows:
+    #     with OUT_CSV.open("w", newline="") as f:
+    #         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+    #         writer.writeheader()
+    #         writer.writerows(rows)
+    #     print(f"\nSaved {len(rows)} rows to {OUT_CSV}")
 
 
 if __name__ == "__main__":

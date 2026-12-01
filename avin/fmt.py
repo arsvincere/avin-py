@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from decimal import Decimal
 from typing import Literal
 
 Align = Literal["left", "right"]
@@ -18,22 +19,54 @@ _MAX_NAME_LEN = 32
 def truncate(text: str, max_len: int = _MAX_NAME_LEN) -> str:
     if len(text) <= max_len:
         return text
+
     return f"{text[: max_len - 3]}..."
 
 
 def format_int(value: int) -> str:
+    """12345 -> 12 345"""
     return f"{value:,}".replace(",", " ")
 
 
-def format_size(num_bytes: int) -> str:
+def format_float(value: float) -> str:
+    """1.2e-05 -> 0.000012"""
+    return format(Decimal(str(value)), "f")
+
+
+def format_compact(value: float) -> str:
+    """Format with 3 digit and suffix K/M/B
+    1_234_567_890 -> 1.23B
+    1_234_567 -> 1.23M
+    1_234 -> 1.23K
+    234 -> 234
+    1.123456 -> 1.12
+    0.123456 -> 0.123
+    0.000456 -> 0.000456
+    0.000000456 -> 0.000456
+    0.0000000001 -> 0.0000000001
+    """
+    abs_v = abs(value)
+    if abs_v >= 1_000_000_000:
+        return f"{value / 1_000_000_000:.3g}B"
+    if abs_v >= 1_000_000:
+        return f"{value / 1_000_000:.3g}M"
+    if abs_v >= 1_000:
+        return f"{value / 1_000:.3g}K"
+
+    return format(Decimal(f"{value:.3g}"), "f")
+
+
+def format_file_size(num_bytes: int) -> str:
     units = ("B", "KB", "MB", "GB", "TB")
     size = float(num_bytes)
+
     for unit in units:
         if size < 1024.0 or unit == units[-1]:
             if unit == "B":
                 return f"{int(size)} B"
             return f"{size:.1f} {unit}"
         size /= 1024.0
+
     return f"{num_bytes} B"
 
 
@@ -59,6 +92,7 @@ def format_table(
     rows: Sequence[Sequence[str]],
     alignments: Sequence[Align] | None = None,
     summary: tuple[str, str] | None = None,
+    border: bool = True,
 ) -> str:
     cols = len(headers)
     aligns: list[Align] = (
@@ -67,6 +101,9 @@ def format_table(
 
     all_rows: list[Sequence[str]] = [headers, *rows]
     widths = [max(len(row[i]) for row in all_rows) for i in range(cols)]
+
+    if not border:
+        return _format_plain_table(headers, rows, widths, aligns)
 
     if summary is not None and cols > 0:
         label, val = summary
@@ -104,5 +141,26 @@ def format_table(
         lines.append(f"└{'─' * inner_width}┘")
     else:
         lines.append(rule("└", "┴", "┘"))
+
+    return "\n".join(lines)
+
+
+def _format_plain_table(
+    headers: Sequence[str],
+    rows: Sequence[Sequence[str]],
+    widths: Sequence[int],
+    aligns: Sequence[Align],
+) -> str:
+    def fmt_row(row: Sequence[str]) -> str:
+        return "  ".join(
+            f"{cell:>{widths[i]}}"
+            if aligns[i] == "right"
+            else f"{cell:<{widths[i]}}"
+            for i, cell in enumerate(row)
+        )
+
+    head = fmt_row(headers)
+    lines = [head, "-" * len(head)]
+    lines.extend(fmt_row(row) for row in rows)
 
     return "\n".join(lines)

@@ -8,11 +8,16 @@
 from __future__ import annotations
 
 from avin.runtime.context import Context
-from avin.tool.analyse.bar.profiler import BarProfiler
+from avin.tool.analytics.bar.profiler import BarProfiler
 
 
 class Analytics:
+    _bar: BarProfiler | None = None
+
     @classmethod
     def bar(cls) -> BarProfiler:
-        ctx = Context.default()
-        return BarProfiler(ctx.service)
+        if cls._bar is None:
+            ctx = Context.default()
+            cls._bar = BarProfiler(ctx.service)
+
+        return cls._bar

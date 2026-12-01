@@ -24,9 +24,6 @@ log = logging.getLogger(__name__)
 
 class DataStorage:
     def __init__(self, root: Path) -> None:
-        if not isinstance(root, Path):
-            raise TypeError(f"Expected Path, got {type(root).__name__}")
-
         self._root = root
 
     def is_exist(self, key: DataKey) -> bool:
@@ -35,7 +32,7 @@ class DataStorage:
     def keys(self, prefix: DataKey | None = None) -> list[DataKey]:
         if prefix is not None and not prefix.is_dir:
             raise ValueError(
-                f"Expected directory key for keys, got '{prefix}'"
+                f"Expected directory key for prefix, got '{prefix}'"
             )
 
         base = self._root if prefix is None else self._root / prefix.path()
@@ -73,6 +70,7 @@ class DataStorage:
             Year.from_key(path.stem) for path in dir_path.glob("*.parquet")
         ]
         years.sort()
+
         return years
 
     def last_time(self, key: DataKey) -> Time | None:
@@ -102,9 +100,6 @@ class DataStorage:
         if not file_key.is_file:
             raise ValueError(f"Expected file key for save, got '{file_key}'")
 
-        if not isinstance(df, pl.DataFrame):
-            raise TypeError(f"Expected pl.DataFrame, got {type(df).__name__}")
-
         if df.is_empty():
             raise ValueError(f"Cannot save empty DataFrame for '{file_key}'")
 
@@ -112,19 +107,6 @@ class DataStorage:
         helper.atomic_write_parquet(df, path)
 
         log.debug(f"Saved {path}")
-
-    def delete(self, key: DataKey) -> None:
-        target = self._root / key.path()
-
-        if not target.exists():
-            return
-
-        if key.is_file:
-            target.unlink()
-        else:
-            shutil.rmtree(target)
-
-        helper.prune_empty_dirs(target.parent, self._root)
 
     def load_file(self, file_key: DataKey) -> pl.DataFrame:
         if not file_key.is_file:
@@ -142,11 +124,6 @@ class DataStorage:
         if not md_key.is_md:
             raise ValueError(
                 f"Expected market data directory key, got '{md_key}'"
-            )
-
-        if not isinstance(time_range, TimeRange):
-            raise TypeError(
-                f"Expected TimeRange, got {type(time_range).__name__}"
             )
 
         if time_range.is_empty():
@@ -188,11 +165,6 @@ class DataStorage:
                 f"Expected market data directory key, got '{md_key}'"
             )
 
-        if not isinstance(count, int) or isinstance(count, bool):
-            raise TypeError(
-                f"Expected int for 'count', got {type(count).__name__}"
-            )
-
         if count < 1:
             raise ValueError(f"'count' must be >= 1, got {count}")
 
@@ -223,3 +195,16 @@ class DataStorage:
         chunks.reverse()
 
         return pl.concat(chunks)
+
+    def delete(self, key: DataKey) -> None:
+        target = self._root / key.path()
+
+        if not target.exists():
+            return
+
+        if key.is_file:
+            target.unlink()
+        else:
+            shutil.rmtree(target)
+
+        helper.prune_empty_dirs(target.parent, self._root)

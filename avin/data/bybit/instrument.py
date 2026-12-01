@@ -88,6 +88,12 @@ leverageFilter': {
 'displayName': 'BTCUSDT',           — имя для отображения в интерфейсе биржи
 'symbolType': '',                   — спецтип символа например, метка
                                       инновационной зоны или премаркета
+                                      '' - обычная крипта
+                                      'innovation' - походу ST
+                                      'stock' - акции
+                                      'commodity' - товары?
+                                      'forex'
+                                      'ETF'
 'forbidUplWithdrawal': False,       - запрещено ли использовать
                                       нереализованную прибыль (uPnL) по этому
                                       контракту как маржу/для вывода
@@ -197,6 +203,9 @@ class BybitInstrument:
                 if item.get("status") != "Trading":
                     continue
                 if item.get("contractType") != "LinearPerpetual":
+                    continue
+                typ = item.get("symbolType")
+                if typ in ["stock", "commodity", "forex", "ETF"]:
                     continue
                 perpetuals.append(item)
 

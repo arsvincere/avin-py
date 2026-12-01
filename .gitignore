@@ -24,13 +24,6 @@ dist/
 target/
 /.cache/
 
-# Local environment / secrets
-.env
-.env.*
-!.env.example
-config.local.toml
-*.local.toml
-
 # IDE / editor
 Session.vim*
 *.swp
@@ -38,35 +31,26 @@ Session.vim*
 .idea/
 .vscode/
 
-# Benchmark results
-/bench/results/*.csv
-
 # Scripts results
 /script/results/*.csv
 /script/*.csv
 
 # Project-local temporary folders
-/.archive/
-/bak/
-/log/
-/tmp/
-/usr/
-/workspace/
-/workspace
+/tmp
+/ws
 
 # Project-local temporary files
 /*.tmp
 /*.bak
-/tmp
 /tmp.*
 /prompt.md
 
 # Scratch numbered files in project root
-/1.*
-/2.*
-/3.*
-/4.*
-/5.*
+/1.py
+/2.py
+/3.py
+/4.py
+/5.py
 
 # Project-local archive
 /avin.zip

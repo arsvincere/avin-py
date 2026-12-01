@@ -28,7 +28,7 @@ from avin.domain.time import Time
 from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
-from avin.tool.analyse.bar.stat import BarFeat
+from avin.tool.analytics.bar.stat import BarFeat
 
 __all__ = [
     "Analytics",

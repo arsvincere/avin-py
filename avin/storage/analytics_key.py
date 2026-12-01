@@ -19,34 +19,61 @@ from avin.domain.instrument.instrument_id import InstrumentId
 @dataclass(frozen=True, slots=True)
 class AnalyticsKey:
     provider: Provider
-    iid: InstrumentId
-    md: MarketData
-    name: str
-    kind: DataKind
+    iid: InstrumentId | None = None
+    md: MarketData | None = None
+    name: str | None = None
+    kind: DataKind | None = None
 
     def __post_init__(self) -> None:
-        if not self.name:
-            raise ValueError("Analytics name cannot be empty")
+        if self.md is not None and self.iid is None:
+            raise ValueError("Cannot specify 'md' without 'iid'")
 
-        parts = self.name.split(".")
-        if any(not p or "/" in p or "\\" in p for p in parts):
-            raise ValueError(
-                f"Invalid analytics name '{self.name}': "
-                "must be dot-separated without empty parts or slashes"
-            )
+        if self.name is not None and self.md is None:
+            raise ValueError("Cannot specify 'name' without 'md'")
+
+        if self.name is not None:
+            if len(self.name) == 0:
+                raise ValueError("Analytics 'name' cannot be empty")
+
+            parts = self.name.split(".")
+            if any(not p or "/" in p or "\\" in p for p in parts):
+                raise ValueError(
+                    f"Invalid analytics name '{self.name}': "
+                    "must be dot-separated without empty parts or slashes"
+                )
+
+        if self.kind is not None and self.name is None:
+            raise ValueError("Cannot specify 'kind' without 'name'")
 
     def __str__(self) -> str:
         return str(self.path())
 
-    def path(self) -> Path:
-        parts = self.name.split(".")
-        rel = (
-            Path(self.provider.key())
-            / self.iid.exchange.key()
-            / self.iid.category.key()
-            / self.iid.ticker.key()
-            / self.md.key()
-            / Path(*parts)
-        )
+    @property
+    def is_file(self) -> bool:
+        return self.kind is not None
 
-        return rel.with_suffix(f".{self.kind}")
+    @property
+    def is_dir(self) -> bool:
+        return not self.is_file
+
+    def path(self) -> Path:
+        p = Path(self.provider.key())
+
+        if self.iid is not None:
+            p = (
+                p
+                / self.iid.exchange.key()
+                / self.iid.category.key()
+                / self.iid.ticker.key()
+            )
+
+        if self.md is not None:
+            p = p / self.md.key()
+
+        if self.name is not None:
+            p = p / Path(*self.name.split("."))
+
+        if self.kind is not None:
+            p = p.with_suffix(f".{self.kind}")
+
+        return p

@@ -8,7 +8,7 @@
 # from __future__ import annotations
 #
 # import pytest
-# from avin.analyse.sz import Sz
+# from avin.analytics.sz import Sz
 #
 #
 # class TestSz:

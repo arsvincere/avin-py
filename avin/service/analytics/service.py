@@ -10,16 +10,15 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-import msgspec
 import polars as pl
 
 from avin.domain.data.data_kind import DataKind
 from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.storage.analytics_key import AnalyticsKey
-from avin.storage.analytics_storage import AnalyticsStorage, DataType
+from avin.storage.analytics_storage import AnalyticsStorage
 
-type SaveInput = DataType | msgspec.Struct
+type AnalyticsData = pl.DataFrame | dict[str, Any] | list[Any] | str | bytes
 
 
 class AnalyticsService:
@@ -29,9 +28,9 @@ class AnalyticsService:
     def is_exist(
         self,
         i: InstrumentInfo,
-        md: MarketData,
-        name: str,
-        kind: DataKind,
+        md: MarketData | None = None,
+        name: str | None = None,
+        kind: DataKind | None = None,
     ) -> bool:
         key = AnalyticsKey(i.provider, i.iid, md, name, kind)
 
@@ -42,12 +41,27 @@ class AnalyticsService:
         i: InstrumentInfo,
         md: MarketData,
         name: str,
-        data: SaveInput,
+        data: AnalyticsData,
         kind: DataKind,
     ) -> None:
-        kind, payload = _resolve_payload(data)
         key = AnalyticsKey(i.provider, i.iid, md, name, kind)
-        self._storage.save(key, payload)
+
+        match kind:
+            case DataKind.DF:
+                assert isinstance(data, pl.DataFrame)
+                self._storage.save_df(key, data)
+
+            case DataKind.JSON:
+                assert isinstance(data, dict | list)
+                self._storage.save_json(key, data)
+
+            case DataKind.TEXT:
+                assert isinstance(data, str)
+                self._storage.save_txt(key, data)
+
+            case DataKind.BIN:
+                assert isinstance(data, bytes)
+                self._storage.save_bin(key, data)
 
     def load(
         self,
@@ -56,37 +70,28 @@ class AnalyticsService:
         name: str,
         kind: DataKind,
         columns: Sequence[str] | None = None,
-    ) -> DataType:
+    ) -> AnalyticsData:
         key = AnalyticsKey(i.provider, i.iid, md, name, kind)
 
-        return self._storage.load(key, columns=columns)
+        match kind:
+            case DataKind.DF:
+                return self._storage.load_df(key, columns=columns)
+
+            case DataKind.JSON:
+                return self._storage.load_json(key)
+
+            case DataKind.TEXT:
+                return self._storage.load_txt(key)
+
+            case DataKind.BIN:
+                return self._storage.load_bin(key)
 
     def delete(
         self,
         i: InstrumentInfo,
-        md: MarketData,
-        name: str,
-        kind: DataKind,
+        md: MarketData | None = None,
+        name: str | None = None,
+        kind: DataKind | None = None,
     ) -> None:
         key = AnalyticsKey(i.provider, i.iid, md, name, kind)
         self._storage.delete(key)
-
-
-def _resolve_payload(data: SaveInput) -> tuple[DataKind, DataType]:
-    if isinstance(data, pl.DataFrame):
-        return DataKind.DF, data
-
-    if isinstance(data, msgspec.Struct):
-        builtins: dict[str, Any] = msgspec.to_builtins(data)
-        return DataKind.JSON, builtins
-
-    if isinstance(data, dict | list):
-        return DataKind.JSON, data
-
-    if isinstance(data, str):
-        return DataKind.TEXT, data
-
-    if isinstance(data, bytes):
-        return DataKind.BIN, data
-
-    raise TypeError(f"Unsupported analytics data type: {type(data).__name__}")

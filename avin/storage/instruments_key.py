@@ -22,25 +22,6 @@ class InstrumentsKey:
     category: Category | None = None
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, Provider):
-            raise TypeError(
-                f"Expected Provider, got {type(self.provider).__name__}"
-            )
-
-        if self.exchange is not None and not isinstance(
-            self.exchange, Exchange
-        ):
-            raise TypeError(
-                f"Expected Exchange, got {type(self.exchange).__name__}"
-            )
-
-        if self.category is not None and not isinstance(
-            self.category, Category
-        ):
-            raise TypeError(
-                f"Expected Category, got {type(self.category).__name__}"
-            )
-
         if self.exchange is None and self.category is not None:
             raise ValueError("Cannot specify 'category' without 'exchange'")
 
@@ -85,9 +66,6 @@ class InstrumentsKey:
 
     @classmethod
     def from_path(cls, path: Path) -> InstrumentsKey:
-        if not isinstance(path, Path):
-            raise TypeError(f"Expected Path, got {type(path).__name__}")
-
         if path.is_absolute():
             raise ValueError(f"Expected relative path, got '{path}'")
 
@@ -98,6 +76,7 @@ class InstrumentsKey:
             )
 
         p_key, e_key, c_file = path.parts
+
         return cls(
             provider=Provider.from_key(p_key),
             exchange=Exchange.from_key(e_key),

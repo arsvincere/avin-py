@@ -8,9 +8,9 @@
 from __future__ import annotations
 
 import pytest
-from avin.service.format import (
+from avin.fmt import (
+    format_file_size,
     format_int,
-    format_size,
     format_table,
     format_years,
     truncate,
@@ -61,7 +61,7 @@ def test_format_int(value: int, expected: str) -> None:
     ],
 )
 def test_format_size(num_bytes: int, expected: str) -> None:
-    assert format_size(num_bytes) == expected
+    assert format_file_size(num_bytes) == expected
 
 
 def test_format_table_without_summary() -> None:

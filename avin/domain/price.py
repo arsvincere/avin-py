@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from decimal import Decimal
+
+from avin.fmt import format_float
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -31,4 +32,4 @@ class Price:
         object.__setattr__(self, "value", val)
 
     def __str__(self) -> str:
-        return format(Decimal(str(self.value)), "f")
+        return format_float(self.value)

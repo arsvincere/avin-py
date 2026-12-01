@@ -27,24 +27,6 @@ class DataKey:
     year: Year | None = None
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, Provider):
-            raise TypeError(
-                f"Expected Provider, got {type(self.provider).__name__}"
-            )
-
-        if self.iid is not None and not isinstance(self.iid, InstrumentId):
-            raise TypeError(
-                f"Expected InstrumentId, got {type(self.iid).__name__}"
-            )
-
-        if self.md is not None and not isinstance(self.md, MarketData):
-            raise TypeError(
-                f"Expected MarketData, got {type(self.md).__name__}"
-            )
-
-        if self.year is not None and not isinstance(self.year, Year):
-            raise TypeError(f"Expected Year, got {type(self.year).__name__}")
-
         if self.md is not None and self.iid is None:
             raise ValueError("Cannot specify 'md' without 'iid'")
 
@@ -139,9 +121,6 @@ class DataKey:
 
     @classmethod
     def from_path(cls, path: Path) -> DataKey:
-        if not isinstance(path, Path):
-            raise TypeError(f"Expected Path, got {type(path).__name__}")
-
         if path.is_absolute():
             raise ValueError(f"Expected relative path, got '{path}'")
 
@@ -158,6 +137,7 @@ class DataKey:
             category=Category.from_key(c_key),
             ticker=Ticker(t_key),
         )
+
         return cls(
             provider=Provider.from_key(p_key),
             iid=iid,

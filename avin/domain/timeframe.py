@@ -32,21 +32,25 @@ class TimeFrame(enum.Enum):
     def __lt__(self, other: object) -> bool:
         if not isinstance(other, TimeFrame):
             return NotImplemented
+
         return _ORDER[self] < _ORDER[other]
 
     def __le__(self, other: object) -> bool:
         if not isinstance(other, TimeFrame):
             return NotImplemented
+
         return _ORDER[self] <= _ORDER[other]
 
     def __gt__(self, other: object) -> bool:
         if not isinstance(other, TimeFrame):
             return NotImplemented
+
         return _ORDER[self] > _ORDER[other]
 
     def __ge__(self, other: object) -> bool:
         if not isinstance(other, TimeFrame):
             return NotImplemented
+
         return _ORDER[self] >= _ORDER[other]
 
     @property
@@ -83,9 +87,6 @@ class TimeFrame(enum.Enum):
         return self.value.lower()
 
     def begin_frame(self, time: Time) -> Time:
-        if not isinstance(time, Time):
-            raise TypeError(f"Expected Time, got {type(time).__name__}")
-
         if self is TimeFrame.WEEK:
             dt = time.dt().replace(hour=0, minute=0, second=0, microsecond=0)
             monday = dt - TimeDelta(days=dt.weekday())
@@ -98,6 +99,7 @@ class TimeFrame(enum.Enum):
             return Time.from_dt(first_day)
 
         step = self.nanos
+
         return Time((time.ts // step) * step)
 
     def end_frame(self, time: Time) -> Time:
@@ -115,9 +117,6 @@ class TimeFrame(enum.Enum):
 
     @classmethod
     def from_key(cls, key: str) -> TimeFrame:
-        if not isinstance(key, str):
-            raise TypeError(f"Expected str, got {type(key).__name__}")
-
         normalized = key.strip().lower()
         for member in cls:
             if member.key() == normalized:

@@ -2,7 +2,7 @@
 
 ```text
 avin    - public package interface / main cli entry point
-tools   - trader toolkit: tester, pattern search, simulator, analyse etc
+tools   - trader toolkit: tester, pattern search, simulator, analytics etc
 gui     - lib, generic widgets for AVIN tools
 
 service - internal operations and orchestration
