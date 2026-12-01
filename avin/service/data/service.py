@@ -129,6 +129,8 @@ class DataService:
         converter = DataConverter(self._storage, self._instruments)
         return converter.convert(provider, iid, source, target, year)
 
+    # TODO: не юзай в кли DataKey - передавай от туда p iid md
+    # сборку ключа делает сервис
     def update(self, prefix: DataKey | None = None) -> DataUpdateResult:
         if prefix is not None:
             if not isinstance(prefix, DataKey):

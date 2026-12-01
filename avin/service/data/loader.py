@@ -54,8 +54,8 @@ class DataLoader:
     def load_chart(
         self, tf: TimeFrame, bars_count: int | None = None
     ) -> Chart:
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
+        if bars_count is not None and bars_count < 1:
+            raise ValueError(f"'bars_count' must be >= 1, got {bars_count}")
 
         count = self._default_bars_count if bars_count is None else bars_count
 

@@ -30,17 +30,21 @@ class BaseAsset(ABC):
         info: InstrumentInfo,
         loader: Loader | None = None,
     ) -> None:
-        if not isinstance(info, InstrumentInfo):
-            raise TypeError(
-                f"Expected InstrumentInfo, got {type(info).__name__}"
-            )
-
         self._info = info
         self._loader = loader
         self._charts: dict[TimeFrame, Chart] = {}
 
     def __str__(self) -> str:
         return str(self._info.iid)
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, BaseAsset):
+            return NotImplemented
+
+        return self.provider is other.provider and self.iid == other.iid
+
+    def __hash__(self) -> int:
+        return hash((self.provider, self.iid))
 
     @property
     def provider(self) -> Provider:
@@ -82,19 +86,14 @@ class BaseAsset(ABC):
     def charts(self) -> dict[TimeFrame, Chart]:
         return dict(self._charts)
 
+    @property
     def info(self) -> InstrumentInfo:
         return self._info
 
     def has_chart(self, tf: TimeFrame) -> bool:
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
-
         return tf in self._charts
 
     def chart(self, tf: TimeFrame) -> Chart:
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
-
         existing = self._charts.get(tf)
         if existing is not None:
             return existing
@@ -102,9 +101,6 @@ class BaseAsset(ABC):
         return self.load_chart(tf)
 
     def set_chart(self, chart: Chart) -> None:
-        if not isinstance(chart, Chart):
-            raise TypeError(f"Expected Chart, got {type(chart).__name__}")
-
         if chart.iid != self._info.iid:
             raise ValueError(
                 f"Chart iid '{chart.iid}' does not match "
@@ -116,22 +112,6 @@ class BaseAsset(ABC):
     def load_chart(
         self, tf: TimeFrame, bars_count: int | None = None
     ) -> Chart:
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
-
-        if bars_count is not None:
-            if not isinstance(bars_count, int) or isinstance(
-                bars_count, bool
-            ):
-                raise TypeError(
-                    f"Expected int for 'bars_count', "
-                    f"got {type(bars_count).__name__}"
-                )
-            if bars_count < 1:
-                raise ValueError(
-                    f"'bars_count' must be >= 1, got {bars_count}"
-                )
-
         if self._loader is None:
             raise RuntimeError(
                 f"Loader is not attached to asset '{self._info.iid}'"
@@ -143,14 +123,6 @@ class BaseAsset(ABC):
         return chart
 
     def load_chart_range(self, tf: TimeFrame, time_range: TimeRange) -> Chart:
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
-
-        if not isinstance(time_range, TimeRange):
-            raise TypeError(
-                f"Expected TimeRange, got {type(time_range).__name__}"
-            )
-
         if self._loader is None:
             raise RuntimeError(
                 f"Loader is not attached to asset '{self._info.iid}'"

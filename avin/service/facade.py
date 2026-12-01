@@ -7,8 +7,10 @@
 
 from __future__ import annotations
 
+from avin.service.analytics.service import AnalyticsService
 from avin.service.data.service import DataService
 from avin.service.instruments.service import InstrumentsService
+from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.facade import Storage
 from avin.storage.instruments import InstrumentsStorage
@@ -22,20 +24,24 @@ class Service:
         *,
         instruments_storage: InstrumentsStorage | None = None,
         data_storage: DataStorage | None = None,
+        analytics_storage: AnalyticsStorage | None = None,
     ) -> None:
-        if ws is not None and not isinstance(ws, Workspace):
-            raise TypeError(f"Expected Workspace, got {type(ws).__name__}")
-
         if ws is None and (
-            instruments_storage is None or data_storage is None
+            instruments_storage is None
+            or data_storage is None
+            or analytics_storage is None
         ):
-            raise ValueError("Either 'ws' or both storages must be provided")
+            raise ValueError("Either 'ws' or all storages must be provided")
 
         self._ws = ws
+
         self._instruments_storage = instruments_storage
         self._data_storage = data_storage
+        self._analytics_storage = analytics_storage
+
         self._instruments: InstrumentsService | None = None
         self._data: DataService | None = None
+        self._analytics: AnalyticsService | None = None
 
     @property
     def instruments(self) -> InstrumentsService:
@@ -58,3 +64,14 @@ class Service:
             self._data = DataService(storage, self.instruments)
 
         return self._data
+
+    @property
+    def analytics(self) -> AnalyticsService:
+        if self._analytics is None:
+            storage = self._analytics_storage
+            if storage is None:
+                assert self._ws is not None
+                storage = Storage.analytics(self._ws.dirs.analytics)
+            self._analytics = AnalyticsService(storage)
+
+        return self._analytics

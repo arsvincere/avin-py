@@ -31,44 +31,20 @@ class InstrumentInfo:
     raw_info: dict[str, Any] = field(compare=False)
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, Provider):
-            raise TypeError(
-                f"Expected DataProvider, got {type(self.provider).__name__}"
-            )
-
-        if not isinstance(self.iid, InstrumentId):
-            raise TypeError(
-                f"Expected InstrumentId, got {type(self.iid).__name__}"
-            )
-
-        if not isinstance(self.name, str) or not self.name.strip():
+        if not self.name.strip():
             raise ValueError("InstrumentInfo name cannot be empty")
 
-        if not isinstance(self.currency, str) or not self.currency.strip():
+        if not self.currency.strip():
             raise ValueError("InstrumentInfo currency cannot be empty")
 
-        if not isinstance(self.price_step, Price):
-            raise TypeError(
-                f"Expected Price, got {type(self.price_step).__name__}"
-            )
         if self.price_step.value <= 0:
             raise ValueError(
                 f"'price_step' must be > 0, got {self.price_step!r}"
             )
 
-        if not isinstance(self.quantity_step, Quantity):
-            raise TypeError(
-                f"Expected Quantity, got {type(self.quantity_step).__name__}"
-            )
-        if self.quantity_step.value <= 0:
+        if self.quantity_step.value == 0:
             raise ValueError(
                 f"'quantity_step' must be > 0, got {self.quantity_step!r}"
-            )
-
-        if not isinstance(self.raw_info, dict):
-            raise TypeError(
-                f"Expected dict for 'raw_info', "
-                f"got {type(self.raw_info).__name__}"
             )
 
     def __str__(self) -> str:
@@ -87,9 +63,6 @@ class InstrumentInfo:
         return self.iid.ticker
 
     def round_price(self, price: Price) -> Price:
-        if not isinstance(price, Price):
-            raise TypeError(f"Expected Price, got {type(price).__name__}")
-
         p = Decimal(str(price.value))
         step = Decimal(str(self.price_step.value))
         steps = (p / step).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
@@ -97,11 +70,6 @@ class InstrumentInfo:
         return Price(float(steps * step))
 
     def round_quantity(self, quantity: Quantity) -> Quantity:
-        if not isinstance(quantity, Quantity):
-            raise TypeError(
-                f"Expected Quantity, got {type(quantity).__name__}"
-            )
-
         q = Decimal(str(quantity.value))
         step = Decimal(str(self.quantity_step.value))
         steps = (q / step).quantize(Decimal("1"), rounding=ROUND_DOWN)

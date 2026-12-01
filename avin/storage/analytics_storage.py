@@ -16,8 +16,8 @@ import msgspec
 import polars as pl
 
 import avin.storage.helper as helper
+from avin.domain.data.data_kind import DataKind
 from avin.storage.analytics_key import AnalyticsKey
-from avin.storage.data_kind import DataKind
 from avin.storage.helper import atomic_write_bytes
 
 log = logging.getLogger(__name__)
@@ -80,10 +80,14 @@ class AnalyticsStorage:
             case DataKind.BIN:
                 return path.read_bytes()
 
+            case _:
+                raise ValueError(f"Unknown data kind: {key.kind}")
+
     def delete(self, key: AnalyticsKey) -> None:
         path = self._root / key.path()
         if not path.is_file():
             return
 
         path.unlink()
+
         helper.prune_empty_dirs(path.parent, self._root)
