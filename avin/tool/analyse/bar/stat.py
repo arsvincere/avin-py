@@ -12,10 +12,10 @@ from enum import StrEnum
 
 import msgspec
 import polars as pl
-from avin.analyse.dist import Dist
-from avin.analyse.size import SizeBins
-from avin.analyse.sz import SzBins
 from avin.domain.time import Time
+from avin.tool.analyse.dist import Dist
+from avin.tool.analyse.size import SizeBins
+from avin.tool.analyse.sz import SzBins
 
 _DAY_NS = 86_400_000_000_000
 _WEEK_NS = 7 * _DAY_NS

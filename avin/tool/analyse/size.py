@@ -13,8 +13,7 @@ from typing import override
 
 import msgspec
 import polars as pl
-
-from avin.analyse.sz import Sz
+from avin.tool.analyse.sz import Sz
 
 
 class Size(IntEnum):
