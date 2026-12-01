@@ -8,6 +8,8 @@
 from __future__ import annotations
 
 from avin.api.asset import Asset
+from avin.api.data import Data
+from avin.api.instrument import Instrument
 from avin.domain.asset.base_asset import BaseAsset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.asset.spot import Spot
@@ -32,7 +34,9 @@ __all__ = [
     "BaseAsset",
     "Category",
     "Chart",
+    "Data",
     "Exchange",
+    "Instrument",
     "InstrumentId",
     "InstrumentInfo",
     "MarketData",
