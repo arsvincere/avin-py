@@ -7,6 +7,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from enum import StrEnum
+
 import msgspec
 import polars as pl
 from avin.analyse.dist import Dist
@@ -14,13 +17,20 @@ from avin.analyse.size import SizeBins
 from avin.analyse.sz import SzBins
 from avin.domain.time import Time
 
-BAR_FEATS: tuple[str, ...] = ("range", "val")
-
 _DAY_NS = 86_400_000_000_000
 _WEEK_NS = 7 * _DAY_NS
 _MONTH_NS = 30 * _DAY_NS
 _YEAR_NS = 365 * _DAY_NS
 _YEAR5_NS = 5 * _YEAR_NS
+
+
+class BarFeat(StrEnum):
+    RANGE = "range"
+    BODY = "body"
+    UPPER = "upper"
+    LOWER = "lower"
+    VOL = "vol"
+    VAL = "val"
 
 
 class FeatSummary(msgspec.Struct, frozen=True):
@@ -35,8 +45,13 @@ class BarSummary(msgspec.Struct, frozen=True):
     count: int
     begin: Time
     end: Time
-    range: FeatSummary
-    val: FeatSummary
+    feats: dict[BarFeat, FeatSummary]
+
+    def __getitem__(self, feat: BarFeat) -> FeatSummary:
+        return self.feats[feat]
+
+    def get_feat(self, feat: BarFeat) -> FeatSummary | None:
+        return self.feats.get(feat, None)
 
 
 class BarReport(msgspec.Struct, frozen=True):
@@ -49,21 +64,20 @@ class BarReport(msgspec.Struct, frozen=True):
 
 class BarStat:
     @staticmethod
-    def eval_features(df: pl.DataFrame, decimals: int = 2) -> pl.DataFrame:
-        o = pl.col("open")
-        h = pl.col("high")
-        l = pl.col("low")
-        c = pl.col("close")
-        v = pl.col("volume")
+    def eval_features(
+        df: pl.DataFrame,
+        feats: Sequence[BarFeat] | None = None,
+        decimals: int = 2,
+    ) -> pl.DataFrame:
+        selected = tuple(feats) if feats is not None else tuple(BarFeat)
+        exprs = [pl.col("timestamp")]
+        for feat in selected:
+            exprs.append(_feat_expr(feat, decimals))
 
-        return df.select(
-            pl.col("timestamp"),
-            ((h - l) / o * 100.0).round(decimals).alias("range"),
-            (((v * c) / 1000.0).round(0) * 1000.0).alias("val"),
-        )
+        return df.select(exprs)
 
     @staticmethod
-    def eval_dist(feat_df: pl.DataFrame, feat: str) -> pl.DataFrame:
+    def eval_dist(feat_df: pl.DataFrame, feat: BarFeat) -> pl.DataFrame:
         return Dist.eval(feat_df[feat])
 
     @staticmethod
@@ -80,12 +94,15 @@ class BarStat:
             return None
 
         ts_col = feat_df["timestamp"]
+        feats = [BarFeat(c) for c in feat_df.columns if c != "timestamp"]
+        summaries = {
+            feat: _eval_feat_summary(feat_df[feat]) for feat in feats
+        }
         return BarSummary(
             count=feat_df.height,
             begin=Time(int(ts_col[0])),
             end=Time(int(ts_col[-1])),
-            range=_eval_feat_summary(feat_df["range"]),
-            val=_eval_feat_summary(feat_df["val"]),
+            feats=summaries,
         )
 
     @staticmethod
@@ -108,6 +125,30 @@ class BarStat:
             w1=BarStat.eval_summary(w1_df),
             h24=BarStat.eval_summary(h24_df),
         )
+
+
+def _feat_expr(feat: BarFeat, decimals: int) -> pl.Expr:
+    o = pl.col("open")
+    h = pl.col("high")
+    l = pl.col("low")
+    c = pl.col("close")
+    v = pl.col("volume")
+
+    match feat:
+        case BarFeat.RANGE:
+            return ((h - l) / o * 100.0).round(decimals).alias(feat)
+        case BarFeat.BODY:
+            return ((c - o).abs() / o * 100.0).round(decimals).alias(feat)
+        case BarFeat.UPPER:
+            top = pl.max_horizontal(o, c)
+            return ((h - top) / o * 100.0).round(decimals).alias(feat)
+        case BarFeat.LOWER:
+            bot = pl.min_horizontal(o, c)
+            return ((bot - l) / o * 100.0).round(decimals).alias(feat)
+        case BarFeat.VOL:
+            return v.round(decimals).alias(feat)
+        case BarFeat.VAL:
+            return (((v * c) / 1000.0).round(0) * 1000.0).alias(feat)
 
 
 def _eval_feat_summary(series: pl.Series) -> FeatSummary:
