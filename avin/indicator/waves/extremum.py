@@ -16,7 +16,7 @@ from avin.indicator.waves.extremum_kind import ExtremumKind
 from avin.indicator.waves.rank import Rank
 
 
-class Extremum(msgspec.Struct, frozen=True):
+class Extr(msgspec.Struct, frozen=True):
     t: Time
     rank: Rank
     kind: ExtremumKind
@@ -41,26 +41,26 @@ class Extremum(msgspec.Struct, frozen=True):
 
     @property
     def is_r1(self) -> bool:
-        return self.rank is Rank.R1
+        return self.rank is Rank.R0
 
     @property
     def is_r2(self) -> bool:
-        return self.rank is Rank.R2
+        return self.rank is Rank.R1
 
     @property
     def is_r3(self) -> bool:
-        return self.rank is Rank.R3
+        return self.rank is Rank.R2
 
     @property
     def is_r4(self) -> bool:
-        return self.rank is Rank.R4
+        return self.rank is Rank.R3
 
     @property
     def is_r5(self) -> bool:
-        return self.rank is Rank.R5
+        return self.rank is Rank.R4
 
-    def with_rank(self, rank: Rank) -> Extremum:
-        return Extremum(
+    def with_rank(self, rank: Rank) -> Extr:
+        return Extr(
             t=self.t,
             rank=rank,
             kind=self.kind,

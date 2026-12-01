@@ -16,29 +16,30 @@ from avin.domain.chart.bar import Bar
 from avin.domain.price import Price
 from avin.domain.price_range import PriceRange
 from avin.domain.time_range import TimeRange
-from avin.indicator.waves.extremum import Extremum
+from avin.indicator.waves.extremum import Extr
 from avin.indicator.waves.rank import Rank
 from avin.indicator.waves.trend_kind import TrendKind
 
 
 class Trend(msgspec.Struct, frozen=True):
-    begin: Extremum
-    end: Extremum
+    begin: Extr
+    end: Extr
     length: int
     vol: float
+    val: float
     kind: TrendKind
 
     @classmethod
-    def from_bars(
-        cls, e1: Extremum, e2: Extremum, bars: Sequence[Bar]
-    ) -> Trend:
+    def from_bars(cls, e1: Extr, e2: Extr, bars: Sequence[Bar]) -> Trend:
         vol = sum(b.v for b in bars)
+        val = sum(b.v * b.c for b in bars)
         kind = TrendKind.BULL if e1.price < e2.price else TrendKind.BEAR
         return cls(
             begin=e1,
             end=e2,
             length=len(bars),
             vol=vol,
+            val=val,
             kind=kind,
         )
 
