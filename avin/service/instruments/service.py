@@ -97,21 +97,6 @@ class InstrumentsService:
         exchange: Exchange | None = None,
         category: Category | None = None,
     ) -> list[InstrumentInfo]:
-        if not isinstance(query, str):
-            raise TypeError(f"Expected str, got {type(query).__name__}")
-        if provider is not None and not isinstance(provider, Provider):
-            raise TypeError(
-                f"Expected DataProvider, got {type(provider).__name__}"
-            )
-        if exchange is not None and not isinstance(exchange, Exchange):
-            raise TypeError(
-                f"Expected Exchange, got {type(exchange).__name__}"
-            )
-        if category is not None and not isinstance(category, Category):
-            raise TypeError(
-                f"Expected Category, got {type(category).__name__}"
-            )
-
         keys = [
             key
             for key in self._storage.keys()

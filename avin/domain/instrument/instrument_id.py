@@ -45,9 +45,6 @@ class InstrumentId:
 
     @classmethod
     def parse(cls, value: str) -> InstrumentId:
-        if not isinstance(value, str):
-            raise TypeError(f"Expected str, got {type(value).__name__}")
-
         parts = value.strip().split(".", maxsplit=2)
         if len(parts) != 3:
             raise ValueError(

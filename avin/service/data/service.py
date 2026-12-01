@@ -73,81 +73,6 @@ class DataService:
 
         return DataInfoResult(items)
 
-    def loader(
-        self,
-        info: InstrumentInfo,
-        default_bars_count: int,
-    ) -> Loader:
-        return DataLoader(info, self._storage, default_bars_count)
-
-    def load_df_last(
-        self,
-        i: InstrumentInfo,
-        md: MarketData,
-        count: int,
-    ) -> pl.DataFrame:
-        if not isinstance(i, InstrumentInfo):
-            raise TypeError(
-                f"Expected InstrumentInfo, got {type(i).__name__}"
-            )
-        if not isinstance(md, MarketData):
-            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
-
-        md_key = DataKey(i.provider, i.iid, md)
-        df = self._storage.load_last(md_key, count)
-        if df is None:
-            raise LookupError(f"No data found for '{i}' ({md})")
-
-        return df
-
-    def load_df_range(
-        self,
-        i: InstrumentInfo,
-        md: MarketData,
-        time_range: TimeRange,
-    ) -> pl.DataFrame:
-        if not isinstance(i, InstrumentInfo):
-            raise TypeError(
-                f"Expected InstrumentInfo, got {type(i).__name__}"
-            )
-        if not isinstance(md, MarketData):
-            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
-
-        md_key = DataKey(i.provider, i.iid, md)
-        df = self._storage.load_range(md_key, time_range)
-        if df is None:
-            raise LookupError(
-                f"No data found for '{i.iid}' ({md}) in {time_range}"
-            )
-
-        return df
-
-    def load_bars_last(
-        self,
-        i: InstrumentInfo,
-        tf: TimeFrame,
-        count: int,
-    ) -> list[Bar]:
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
-
-        df = self.load_df_last(i, MarketData.from_tf(tf), count)
-
-        return bars_from_df(df)
-
-    def load_bars_range(
-        self,
-        info: InstrumentInfo,
-        tf: TimeFrame,
-        time_range: TimeRange,
-    ) -> list[Bar]:
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
-
-        df = self.load_df_range(info, MarketData.from_tf(tf), time_range)
-
-        return bars_from_df(df)
-
     def download(
         self,
         provider: Provider,
@@ -268,3 +193,78 @@ class DataService:
             removed.append((key, file_size))
 
         return DataPruneResult(tuple(removed))
+
+    def loader(
+        self,
+        info: InstrumentInfo,
+        default_bars_count: int,
+    ) -> Loader:
+        return DataLoader(info, self._storage, default_bars_count)
+
+    def load_df_last(
+        self,
+        i: InstrumentInfo,
+        md: MarketData,
+        count: int,
+    ) -> pl.DataFrame:
+        if not isinstance(i, InstrumentInfo):
+            raise TypeError(
+                f"Expected InstrumentInfo, got {type(i).__name__}"
+            )
+        if not isinstance(md, MarketData):
+            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
+
+        md_key = DataKey(i.provider, i.iid, md)
+        df = self._storage.load_last(md_key, count)
+        if df is None:
+            raise LookupError(f"No data found for '{i}' ({md})")
+
+        return df
+
+    def load_df_range(
+        self,
+        i: InstrumentInfo,
+        md: MarketData,
+        time_range: TimeRange,
+    ) -> pl.DataFrame:
+        if not isinstance(i, InstrumentInfo):
+            raise TypeError(
+                f"Expected InstrumentInfo, got {type(i).__name__}"
+            )
+        if not isinstance(md, MarketData):
+            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
+
+        md_key = DataKey(i.provider, i.iid, md)
+        df = self._storage.load_range(md_key, time_range)
+        if df is None:
+            raise LookupError(
+                f"No data found for '{i.iid}' ({md}) in {time_range}"
+            )
+
+        return df
+
+    def load_bars_last(
+        self,
+        i: InstrumentInfo,
+        tf: TimeFrame,
+        count: int,
+    ) -> list[Bar]:
+        if not isinstance(tf, TimeFrame):
+            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
+
+        df = self.load_df_last(i, MarketData.from_tf(tf), count)
+
+        return bars_from_df(df)
+
+    def load_bars_range(
+        self,
+        info: InstrumentInfo,
+        tf: TimeFrame,
+        time_range: TimeRange,
+    ) -> list[Bar]:
+        if not isinstance(tf, TimeFrame):
+            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
+
+        df = self.load_df_range(info, MarketData.from_tf(tf), time_range)
+
+        return bars_from_df(df)
