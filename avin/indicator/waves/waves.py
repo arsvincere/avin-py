@@ -81,6 +81,17 @@ class Waves(BaseIndicator):
             for i in range(i_begin + 1, i_end + 1)
         ]
 
+    def waves(self, t: Trend) -> int:
+        sub_rank = t.rank.prev()
+        if sub_rank is None:
+            raise ValueError("R0 trend has no sub-moves")
+
+        extrs = self._extr[sub_rank]
+        i_begin = bisect_left(extrs, t.begin.idx, key=lambda e: e.idx)
+        i_end = bisect_left(extrs, t.end.idx, key=lambda e: e.idx)
+
+        return (i_end - i_begin + 1) // 2
+
     def _on_bar_new(self, chart: Chart, bar: Bar) -> None:
         self._push_bar(bar)
 
@@ -125,9 +136,9 @@ class Waves(BaseIndicator):
         self._extr[lvl].append(next_extr)
 
         if lvl < 4:
-            self._push_rn(lvl + 1, closed_extr)
+            self._push_extr_rn(lvl + 1, closed_extr)
 
-    def _push_rn(self, lvl: int, cur: Extr) -> None:
+    def _push_extr_rn(self, lvl: int, cur: Extr) -> None:
         rank = _RANKS[lvl]
         extrs = self._extr[lvl]
         extr_prev = self._extr_prev
