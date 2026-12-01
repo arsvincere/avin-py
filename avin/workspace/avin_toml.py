@@ -15,9 +15,10 @@ _REQUIRED_DIRS = (
     "log",
     "market_data",
     "instruments",
+    "watchlist",
+    "analytics",
     "search",
     "test",
-    "watchlist",
 )
 
 
@@ -65,16 +66,20 @@ class AvinToml:
         return self._dirs["instruments"]
 
     @property
+    def watchlist(self) -> Path:
+        return self._dirs["watchlist"]
+
+    @property
+    def analytics(self) -> Path:
+        return self._dirs["analytics"]
+
+    @property
     def search(self) -> Path:
         return self._dirs["search"]
 
     @property
     def test(self) -> Path:
         return self._dirs["test"]
-
-    @property
-    def watchlist(self) -> Path:
-        return self._dirs["watchlist"]
 
     def _parse_dirs(self, data: dict[str, object]) -> dict[str, Path]:
         dirs_section = data.get("dirs")
