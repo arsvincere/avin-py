@@ -39,6 +39,17 @@ def atomic_write_parquet(df: pl.DataFrame, path: Path) -> None:
         tmp_path.unlink(missing_ok=True)
 
 
+def atomic_write_bytes(data: bytes, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f"{path.name}.tmp")
+
+    try:
+        tmp_path.write_bytes(data)
+        tmp_path.replace(path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
 def prune_empty_dirs(start_dir: Path, stop_at: Path) -> None:
     current = start_dir
     while current != stop_at and current.is_relative_to(stop_at):

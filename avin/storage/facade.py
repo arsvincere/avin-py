@@ -9,15 +9,20 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.instruments import InstrumentsStorage
 
 
 class Storage:
-    @classmethod
-    def instrument(cls, root: Path) -> InstrumentsStorage:
+    @staticmethod
+    def instrument(root: Path) -> InstrumentsStorage:
         return InstrumentsStorage(root)
 
-    @classmethod
-    def market_data(cls, root: Path) -> DataStorage:
+    @staticmethod
+    def market_data(root: Path) -> DataStorage:
         return DataStorage(root)
+
+    @staticmethod
+    def analytics(root: Path) -> AnalyticsStorage:
+        return AnalyticsStorage(root)
