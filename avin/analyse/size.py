@@ -7,8 +7,12 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from enum import IntEnum
 from typing import override
+
+import msgspec
+import polars as pl
 
 from avin.analyse.sz import Sz
 
@@ -44,54 +48,96 @@ class Size(IntEnum):
 
     @classmethod
     def from_cdf(cls, value: float) -> Size:
-        return cls.from_percent(value * 100)
-
-    @classmethod
-    def from_percent(cls, pct: float) -> Size:
-        if pct < 0.0 or pct > 100.0:
-            raise ValueError(f"Invalid percent value: {pct}")
+        if value < 0.0 or value > 1.0:
+            raise ValueError(f"Invalid CDF value: {value}")
 
         for threshold, size in _SIZE_THRESHOLDS:
-            if pct < threshold:
+            if value < threshold:
                 return size
 
         return cls.GREATEST_BIG
 
 
+class SizeBins(msgspec.Struct, frozen=True):
+    sizes: tuple[Size, ...]
+    begins: tuple[float, ...]
+    ends: tuple[float, ...]
+
+    def of(self, value: float) -> Size:
+        idx = bisect_right(self.ends, value)
+        if idx >= len(self.sizes):
+            return Size.GREATEST_BIG
+        return self.sizes[idx]
+
+    @classmethod
+    def from_df(cls, df: pl.DataFrame) -> SizeBins:
+        return cls(
+            sizes=tuple(Size(v) for v in df["size"].to_list()),
+            begins=tuple(df["begin"].to_list()),
+            ends=tuple(df["end"].to_list()),
+        )
+
+    @staticmethod
+    def eval(dist_df: pl.DataFrame) -> pl.DataFrame:
+        vals = dist_df["val"].to_list()
+        cdfs = dist_df["cdf"].to_list()
+
+        sizes: list[int] = []
+        begins: list[float] = []
+        ends: list[float] = []
+
+        b = float(vals[0])
+        for size in Size:
+            _, max_cdf = size.range
+            idx = bisect_right(cdfs, max_cdf) - 1
+            e = b if idx < 0 else float(vals[idx])
+            sizes.append(size.value)
+            begins.append(b)
+            ends.append(e)
+            b = e
+
+        return pl.DataFrame(
+            {
+                "size": pl.Series(sizes, dtype=pl.Int8),
+                "begin": pl.Series(begins, dtype=pl.Float64),
+                "end": pl.Series(ends, dtype=pl.Float64),
+            }
+        )
+
+
 _SIZE_RANGES: dict[Size, tuple[float, float]] = {
-    Size.GREATEST_SMALL: (0.0, 1.0),
-    Size.ANOMAL_SMALL: (1.0, 3.0),
-    Size.EXTRA_SMALL: (3.0, 5.0),
-    Size.VERY_SMALL: (5.0, 10.0),
-    Size.SMALLEST: (10.0, 20.0),
-    Size.SMALLER: (20.0, 30.0),
-    Size.SMALL: (30.0, 40.0),
-    Size.MID: (40.0, 60.0),
-    Size.BIG: (60.0, 70.0),
-    Size.BIGGER: (70.0, 80.0),
-    Size.BIGGEST: (80.0, 90.0),
-    Size.VERY_BIG: (90.0, 95.0),
-    Size.EXTRA_BIG: (95.0, 97.0),
-    Size.ANOMAL_BIG: (97.0, 99.0),
-    Size.GREATEST_BIG: (99.0, 100.0),
+    Size.GREATEST_SMALL: (0.00, 0.01),
+    Size.ANOMAL_SMALL: (0.01, 0.03),
+    Size.EXTRA_SMALL: (0.03, 0.05),
+    Size.VERY_SMALL: (0.05, 0.10),
+    Size.SMALLEST: (0.10, 0.20),
+    Size.SMALLER: (0.20, 0.30),
+    Size.SMALL: (0.30, 0.40),
+    Size.MID: (0.40, 0.60),
+    Size.BIG: (0.60, 0.70),
+    Size.BIGGER: (0.70, 0.80),
+    Size.BIGGEST: (0.80, 0.90),
+    Size.VERY_BIG: (0.90, 0.95),
+    Size.EXTRA_BIG: (0.95, 0.97),
+    Size.ANOMAL_BIG: (0.97, 0.99),
+    Size.GREATEST_BIG: (0.99, 1.00),
 }
 
 _SIZE_THRESHOLDS: tuple[tuple[float, Size], ...] = (
-    (1.0, Size.GREATEST_SMALL),
-    (3.0, Size.ANOMAL_SMALL),
-    (5.0, Size.EXTRA_SMALL),
-    (10.0, Size.VERY_SMALL),
-    (20.0, Size.SMALLEST),
-    (30.0, Size.SMALLER),
-    (40.0, Size.SMALL),
-    (60.0, Size.MID),
-    (70.0, Size.BIG),
-    (80.0, Size.BIGGER),
-    (90.0, Size.BIGGEST),
-    (95.0, Size.VERY_BIG),
-    (97.0, Size.EXTRA_BIG),
-    (99.0, Size.ANOMAL_BIG),
-    (100.0, Size.GREATEST_BIG),
+    (0.01, Size.GREATEST_SMALL),
+    (0.03, Size.ANOMAL_SMALL),
+    (0.05, Size.EXTRA_SMALL),
+    (0.10, Size.VERY_SMALL),
+    (0.20, Size.SMALLEST),
+    (0.30, Size.SMALLER),
+    (0.40, Size.SMALL),
+    (0.60, Size.MID),
+    (0.70, Size.BIG),
+    (0.80, Size.BIGGER),
+    (0.90, Size.BIGGEST),
+    (0.95, Size.VERY_BIG),
+    (0.97, Size.EXTRA_BIG),
+    (0.99, Size.ANOMAL_BIG),
 )
 
 _SIZE_NAMES: dict[Size, str] = {
