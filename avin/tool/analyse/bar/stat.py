@@ -68,11 +68,12 @@ class BarStat:
         df: pl.DataFrame,
         feats: Sequence[BarFeat] | None = None,
         decimals: int = 2,
+        sig: int = 3,
     ) -> pl.DataFrame:
         selected = tuple(feats) if feats is not None else tuple(BarFeat)
         exprs = [pl.col("timestamp")]
         for feat in selected:
-            exprs.append(_feat_expr(feat, decimals))
+            exprs.append(_feat_expr(feat, decimals, sig))
 
         return df.select(exprs)
 
@@ -127,7 +128,17 @@ class BarStat:
         )
 
 
-def _feat_expr(feat: BarFeat, decimals: int) -> pl.Expr:
+def _round_sig_expr(expr: pl.Expr, sig: int) -> pl.Expr:
+    power = (sig - 1 - expr.abs().log10().floor()).cast(pl.Int32)
+    scale = pl.lit(10.0).pow(power)
+    return (
+        pl.when(expr == 0.0)
+        .then(0.0)
+        .otherwise((expr * scale).round(0) / scale)
+    )
+
+
+def _feat_expr(feat: BarFeat, decimals: int, sig: int) -> pl.Expr:
     o = pl.col("open")
     h = pl.col("high")
     l = pl.col("low")
@@ -146,9 +157,9 @@ def _feat_expr(feat: BarFeat, decimals: int) -> pl.Expr:
             bot = pl.min_horizontal(o, c)
             return ((bot - l) / o * 100.0).round(decimals).alias(feat)
         case BarFeat.VOL:
-            return v.round(decimals).alias(feat)
+            return _round_sig_expr(v, sig).alias(feat)
         case BarFeat.VAL:
-            return (((v * c) / 1000.0).round(0) * 1000.0).alias(feat)
+            return _round_sig_expr(v * c, sig).alias(feat)
 
 
 def _eval_feat_summary(series: pl.Series) -> FeatSummary:
