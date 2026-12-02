@@ -2,40 +2,42 @@
 
 ```bash
 avin instruments cache
-avin instruments cache --provider tbank
+avin instruments cache -p tbank
+
+avin instruments delete
+avin instruments delete -p tbank
+
+avin instruments sync
 
 avin instruments prune
 
-avin instruments delete
-avin instruments delete --provider tbank
-
 avin instruments info
-avin instruments info --provider tbank
+avin instruments info -p tbank
 
-avin instruments list --provider tbank --exchange moex --category share
+avin instruments list -p tbank -e moex -c share
 
 avin instruments search ...
+
+
 ```
 
 ```bash
 avin data info
-avin data info --provider bybit
+avin data info -p bybit
 
-avin data download --provider bybit --instrument bybit.perpetual.btcusdt --data bar_1m --year 2024
+avin data download -p bybit -i bybit.perpetual.btcusdt -d bar_1m
+avin data download -p bybit -i bybit.perpetual.btcusdt -d bar_1m -y 2024
 
-avin data prune
+avin data update
 
 avin data delete
-avin data delete --provider tbank
-avin data delete --provider tbank --instrument moex.share.sber
-avin data delete --provider tbank --instrument moex.share.sber --data bar_1m
-avin data delete --provider tbank --instrument moex.share.sber --data bar_1m --year 2025
+avin data delete -p tbank
+avin data delete -p tbank -i moex.share.sber
+avin data delete -p tbank -i moex.share.sber -d bar_1m
+avin data delete -p tbank -i moex.share.sber -d bar_1m -y 2025
 
-avin data sync --status
 avin data sync
-avin data sync --force
-avin data sync --force --provider tbank
-avin data sync --force --provider tbank --instrument moex.share.sber
-avin data sync --force --provider tbank --instrument moex.share.sber --data bar_1m
-avin data sync --force --provider tbank --instrument moex.share.sber --data bar_1m --year 2025
+avin data sync --status
+
+avin data prune
 ```
