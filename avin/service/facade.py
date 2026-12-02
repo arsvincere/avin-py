@@ -10,10 +10,12 @@ from __future__ import annotations
 from avin.service.analytics.service import AnalyticsService
 from avin.service.data.service import DataService
 from avin.service.instruments.service import InstrumentsService
+from avin.service.watchlist.service import WatchlistService
 from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.facade import Storage
 from avin.storage.instruments import InstrumentsStorage
+from avin.storage.watchlist import WatchlistStorage
 from avin.workspace.workspace import Workspace
 
 
@@ -25,11 +27,13 @@ class Service:
         instruments_storage: InstrumentsStorage | None = None,
         data_storage: DataStorage | None = None,
         analytics_storage: AnalyticsStorage | None = None,
+        watchlist_storage: WatchlistStorage | None = None,
     ) -> None:
         if ws is None and (
             instruments_storage is None
             or data_storage is None
             or analytics_storage is None
+            or watchlist_storage is None
         ):
             raise ValueError("Either 'ws' or all storages must be provided")
 
@@ -38,10 +42,12 @@ class Service:
         self._instruments_storage = instruments_storage
         self._data_storage = data_storage
         self._analytics_storage = analytics_storage
+        self._watchlist_storage = watchlist_storage
 
         self._instruments: InstrumentsService | None = None
         self._data: DataService | None = None
         self._analytics: AnalyticsService | None = None
+        self._watchlist: WatchlistService | None = None
 
     @property
     def instruments(self) -> InstrumentsService:
@@ -75,3 +81,14 @@ class Service:
             self._analytics = AnalyticsService(storage)
 
         return self._analytics
+
+    @property
+    def watchlist(self) -> WatchlistService:
+        if self._watchlist is None:
+            storage = self._watchlist_storage
+            if storage is None:
+                assert self._ws is not None
+                storage = Storage.watchlist(self._ws.dirs.watchlist)
+            self._watchlist = WatchlistService(storage)
+
+        return self._watchlist

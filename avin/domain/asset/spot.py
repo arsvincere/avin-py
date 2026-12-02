@@ -25,6 +25,3 @@ class Spot(TradableAsset):
             raise ValueError(
                 f"Expected category {Category.SPOT}, got {self.category}"
             )
-
-    def lll(self) -> None:
-        pass
