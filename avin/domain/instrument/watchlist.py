@@ -8,15 +8,8 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Protocol
 
 from avin.domain.instrument.instrument_id import InstrumentId
-
-
-class WatchlistService(Protocol):
-    def save(self, wl: Watchlist) -> None: ...
-
-    def delete(self, name: str) -> None: ...
 
 
 class Watchlist:
@@ -24,7 +17,6 @@ class Watchlist:
         self,
         name: str,
         iids: list[InstrumentId],
-        service: WatchlistService | None = None,
     ) -> None:
         normalized = name.strip()
         if not normalized:
@@ -38,7 +30,6 @@ class Watchlist:
 
         self._name = normalized
         self._iids = iids
-        self._service = service
 
     def __str__(self) -> str:
         return self._name
@@ -68,19 +59,3 @@ class Watchlist:
 
     def clear(self) -> None:
         self._iids.clear()
-
-    def save(self) -> None:
-        if self._service is None:
-            raise RuntimeError(
-                f"Service is not attached to watchlist '{self._name}'"
-            )
-
-        self._service.save(self)
-
-    def delete(self) -> None:
-        if self._service is None:
-            raise RuntimeError(
-                f"Service is not attached to watchlist '{self._name}'"
-            )
-
-        self._service.delete(self._name)

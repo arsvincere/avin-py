@@ -24,7 +24,7 @@ def test_watchlist_api_lifecycle(tmp_ctx: Context) -> None:
     assert len(wl) == 2
     assert btc in wl
 
-    wl.save()
+    Watchlist.save(wl)
     assert Watchlist.is_exist("crypto")
     assert Watchlist.names() == ["crypto"]
 
@@ -34,7 +34,7 @@ def test_watchlist_api_lifecycle(tmp_ctx: Context) -> None:
     assert loaded.iids == wl.iids
 
     loaded.add(InstrumentId.parse("MOEX.SHARE.SBER"))
-    loaded.save()
+    Watchlist.save(loaded)
     assert len(Watchlist.load("crypto")) == 3
 
     Watchlist.delete("crypto")

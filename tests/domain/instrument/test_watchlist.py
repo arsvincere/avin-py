@@ -12,18 +12,6 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.watchlist import Watchlist
 
 
-class _FakeWatchlistService:
-    def __init__(self) -> None:
-        self.saved: list[Watchlist] = []
-        self.deleted: list[str] = []
-
-    def save(self, wl: Watchlist) -> None:
-        self.saved.append(wl)
-
-    def delete(self, name: str) -> None:
-        self.deleted.append(name)
-
-
 def test_watchlist_creation_and_collection_operations() -> None:
     btc = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
     eth = InstrumentId.parse("BYBIT.PERPETUAL.ETHUSDT")
@@ -62,25 +50,3 @@ def test_watchlist_creation_and_collection_operations() -> None:
 def test_watchlist_invalid_name_raises(bad_name: str, match: str) -> None:
     with pytest.raises(ValueError, match=match):
         Watchlist(bad_name, [])
-
-
-def test_watchlist_save_and_delete_with_service() -> None:
-    btc = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
-    service = _FakeWatchlistService()
-    wl = Watchlist("crypto", [btc], service=service)
-
-    wl.save()
-    assert service.saved == [wl]
-
-    wl.delete()
-    assert service.deleted == ["crypto"]
-
-
-def test_watchlist_save_and_delete_without_service_raise() -> None:
-    wl = Watchlist("crypto", [])
-
-    with pytest.raises(RuntimeError, match="Service is not attached"):
-        wl.save()
-
-    with pytest.raises(RuntimeError, match="Service is not attached"):
-        wl.delete()

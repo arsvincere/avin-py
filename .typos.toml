@@ -1,0 +1,10 @@
+[files]
+extend-exclude = [
+    ".venv/",
+    ".cache/",
+]
+
+[default.extend-words]
+# Сюда можно добавлять специфичные сокращения,
+# если typos вдруг сработает ложно: tbank = "tbank"
+

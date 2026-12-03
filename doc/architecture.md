@@ -181,7 +181,7 @@ AVIN workspace это директория содержащая файл `AVIN.t
 
 В нем задаются все остальные рабочие директории системы: где лежит конфигурация, дата манифест, логины пароли токены брокеров, GUI настройки.
 
-avin_system::WORKSPACE - singlton
+avin_system::WORKSPACE - singleton
 
 Решить - WORKSPACE.init() явный vs lazylock???
 

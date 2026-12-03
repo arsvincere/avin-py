@@ -21,8 +21,7 @@ class Watchlist(_Watchlist):
         iids: Iterable[str | InstrumentId] | None = None,
     ) -> None:
         parsed = [_to_iid(iid) for iid in iids] if iids is not None else []
-        service = Context.default().service.watchlist
-        super().__init__(name, parsed, service)
+        super().__init__(name, parsed)
 
     @classmethod
     def names(cls) -> list[str]:
@@ -36,6 +35,10 @@ class Watchlist(_Watchlist):
     def load(cls, name: str) -> Watchlist:
         wl = Context.default().service.watchlist.load(name)
         return cls(name=wl.name, iids=wl.iids)
+
+    @classmethod
+    def save(cls, wl: _Watchlist) -> None:
+        Context.default().service.watchlist.save(wl)
 
     @classmethod
     def delete(cls, name: str) -> None:

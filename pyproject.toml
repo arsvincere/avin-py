@@ -32,11 +32,12 @@ avin = "avin.cli.main:main"
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
+    "plotly",
     "pytest",
     "pytest-asyncio",
     "pytest-cov>=7.1.0",
     "ruff",
-    "plotly",
+    "typos>=1.53.0",
 ]
 
 [build-system]
@@ -47,7 +48,7 @@ build-backend = "setuptools.build_meta"
 venvPath = "."
 venv = ".venv"
 pythonVersion = "3.13"
-typeCheckingMode = "basic"
+typeCheckingMode = "standard"
 # Отключаем проверки, которые быстрее и лучше делает Ruff
 reportUnusedImport = "none"
 reportUnusedVariable = "none"

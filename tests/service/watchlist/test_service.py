@@ -15,9 +15,7 @@ from avin.service.watchlist.service import WatchlistService
 from avin.storage.watchlist import WatchlistStorage
 
 
-def test_watchlist_service_crud_and_service_attachment(
-    tmp_path: Path,
-) -> None:
+def test_watchlist_service_crud(tmp_path: Path) -> None:
     service = WatchlistService(WatchlistStorage(tmp_path))
     btc = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
     eth = InstrumentId.parse("BYBIT.PERPETUAL.ETHUSDT")
@@ -35,11 +33,10 @@ def test_watchlist_service_crud_and_service_attachment(
     assert loaded.name == "crypto"
     assert loaded.iids == [btc]
 
-    # Verify loaded watchlist has service attached and can persist itself
     loaded.add(eth)
-    loaded.save()
+    service.save(loaded)
     assert service.load("crypto").iids == [btc, eth]
 
-    loaded.delete()
+    service.delete("crypto")
     assert not service.is_exist("crypto")
     assert service.names() == []

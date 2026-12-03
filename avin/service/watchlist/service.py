@@ -25,8 +25,7 @@ class WatchlistService:
         self._storage.save(wl)
 
     def load(self, name: str) -> Watchlist:
-        wl = self._storage.load(name)
-        return Watchlist(name=wl.name, iids=wl.iids, service=self)
+        return self._storage.load(name)
 
     def delete(self, name: str) -> None:
         self._storage.delete(name)
