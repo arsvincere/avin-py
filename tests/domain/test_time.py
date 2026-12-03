@@ -11,7 +11,7 @@ from datetime import UTC, timedelta, timezone
 from datetime import datetime as DateTime
 
 import pytest
-from avin.domain.time import Time
+from avin.domain.time.time import Time
 
 
 class TestTime:

@@ -14,9 +14,9 @@ import pytest
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.year import Year
+from avin.domain.time.time import Time
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.year import Year
 from avin.service.data.df import Schema
 from avin.storage.data import DataStorage
 from avin.storage.data_key import DataKey

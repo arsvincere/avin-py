@@ -7,14 +7,14 @@
 
 from __future__ import annotations
 
-from avin.domain.amount import Amount
 from avin.domain.id import Id
 from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.market.amount import Amount
+from avin.domain.market.price import Price
+from avin.domain.market.quantity import Quantity
 from avin.domain.order.fill import Fill
 from avin.domain.order.order_status import OrderStatus
 from avin.domain.order.side import Side
-from avin.domain.price import Price
-from avin.domain.quantity import Quantity
 
 
 class BaseOrder:

@@ -64,9 +64,9 @@ from avin.domain.asset import AnyAsset
 from avin.domain.chart.bar import Bar
 from avin.domain.data.data_kind import DataKind
 from avin.domain.data.market_data import MarketData
-from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time import Time
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
 from avin.service.facade import Service
 from avin.tool.analytics.bar.stat import BarFeat, BarStat, BarSummary
 from avin.tool.analytics.dist import Dist

@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import FrozenInstanceError
 
 import pytest
-from avin.domain.price import Price
-from avin.domain.price_range import PriceRange
+from avin.domain.market.price import Price
+from avin.domain.market.price_range import PriceRange
 
 
 class TestPriceRange:

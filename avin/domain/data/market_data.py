@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import enum
 
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.timeframe import TimeFrame
 
 
 class MarketData(enum.Enum):

@@ -14,8 +14,8 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.timeframe import TimeFrame
-from avin.domain.year import Year
+from avin.domain.time.timeframe import TimeFrame
+from avin.domain.time.year import Year
 from avin.service.data.df import bars_from_df, bars_to_df
 from avin.service.data.result import DataConvertResult
 from avin.service.instruments.service import InstrumentsService

@@ -14,9 +14,9 @@ from pathlib import Path
 import polars as pl
 
 import avin.storage.helper as helper
-from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.year import Year
+from avin.domain.time.time import Time
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.year import Year
 from avin.storage.data_key import DataKey
 
 log = logging.getLogger(__name__)

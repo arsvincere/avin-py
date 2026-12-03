@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import UTC
 from datetime import datetime as DateTime
 
-from avin.domain.time import Time
+from avin.domain.time.time import Time
 
 _MIN_YEAR = 1970
 _MAX_YEAR = 9998

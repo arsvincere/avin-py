@@ -12,7 +12,7 @@ from collections.abc import Iterable
 import polars as pl
 
 from avin.domain.chart.bar import Bar
-from avin.domain.time import Time
+from avin.domain.time.time import Time
 
 
 class Schema:

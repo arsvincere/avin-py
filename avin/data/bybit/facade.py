@@ -20,9 +20,9 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time import Time
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
 
 log = logging.getLogger(__name__)
 

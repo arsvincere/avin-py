@@ -17,10 +17,10 @@ from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.instrument.ticker import Ticker
-from avin.domain.price import Price
-from avin.domain.quantity import Quantity
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
+from avin.domain.market.price import Price
+from avin.domain.market.quantity import Quantity
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
 
 
 class BaseAsset(ABC):

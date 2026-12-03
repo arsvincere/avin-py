@@ -8,8 +8,8 @@
 from __future__ import annotations
 
 from avin.domain.asset.base_asset import BaseAsset
-from avin.domain.price import Price
-from avin.domain.quantity import Quantity
+from avin.domain.market.price import Price
+from avin.domain.market.quantity import Quantity
 
 
 class TradableAsset(BaseAsset):

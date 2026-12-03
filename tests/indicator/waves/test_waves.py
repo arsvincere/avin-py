@@ -10,8 +10,8 @@ from __future__ import annotations
 import pytest
 from avin.domain.chart.bar import Bar
 from avin.domain.chart.chart import Chart
-from avin.domain.time import Time
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time import Time
+from avin.domain.time.timeframe import TimeFrame
 from avin.indicator.waves.extremum_kind import ExtremumKind
 from avin.indicator.waves.rank import Rank
 from avin.indicator.waves.trend_kind import TrendKind

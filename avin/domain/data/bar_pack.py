@@ -12,9 +12,9 @@ from collections.abc import Iterable, Iterator
 
 from avin.domain.chart.bar import Bar
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
-from avin.domain.year import Year
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
+from avin.domain.time.year import Year
 
 
 class BarPack:

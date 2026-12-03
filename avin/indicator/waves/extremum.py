@@ -11,7 +11,7 @@ from typing import override
 
 import msgspec
 
-from avin.domain.time import Time
+from avin.domain.time.time import Time
 from avin.indicator.waves.extremum_kind import ExtremumKind
 from avin.indicator.waves.rank import Rank
 

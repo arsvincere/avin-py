@@ -10,8 +10,8 @@ from __future__ import annotations
 from avin.domain.chart.chart import Chart
 from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
 from avin.service.data.df import bars_from_df
 from avin.storage.data import DataStorage
 from avin.storage.data_key import DataKey

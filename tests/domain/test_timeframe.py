@@ -10,8 +10,8 @@ from __future__ import annotations
 from datetime import timedelta as TimeDelta
 
 import pytest
-from avin.domain.time import Time
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time import Time
+from avin.domain.time.timeframe import TimeFrame
 
 
 @pytest.mark.parametrize(

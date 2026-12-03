@@ -10,7 +10,7 @@ from __future__ import annotations
 import enum
 from datetime import timedelta as TimeDelta
 
-from avin.domain.time import Time
+from avin.domain.time.time import Time
 
 
 class TimeFrame(enum.Enum):

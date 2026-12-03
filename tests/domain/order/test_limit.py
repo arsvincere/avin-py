@@ -12,13 +12,13 @@ from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.ticker import Ticker
+from avin.domain.market.price import Price
+from avin.domain.market.quantity import Quantity
 from avin.domain.order.limit import LimitOrder
 from avin.domain.order.order import AnyOrder, Order
 from avin.domain.order.order_kind import OrderKind
 from avin.domain.order.side import Side
 from avin.domain.order.time_in_force import TimeInForce
-from avin.domain.price import Price
-from avin.domain.quantity import Quantity
 
 
 def _iid() -> InstrumentId:

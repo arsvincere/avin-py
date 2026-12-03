@@ -14,7 +14,7 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.year import Year
+from avin.domain.time.year import Year
 from avin.fmt import (
     Align,
     format_file_size,

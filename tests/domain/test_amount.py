@@ -11,7 +11,7 @@ import math
 
 import msgspec
 import pytest
-from avin.domain.amount import Amount
+from avin.domain.market.amount import Amount
 
 
 class TestAmount:

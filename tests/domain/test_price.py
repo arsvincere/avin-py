@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import pytest
-from avin.domain.price import Price
+from avin.domain.market.price import Price
 
 
 def test_creation_and_str() -> None:

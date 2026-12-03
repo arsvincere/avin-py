@@ -20,8 +20,8 @@ from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.price import Price
-from avin.domain.quantity import Quantity
+from avin.domain.market.price import Price
+from avin.domain.market.quantity import Quantity
 from avin.service.facade import Service
 from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage

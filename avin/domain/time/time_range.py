@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from avin.domain.time import Time
-from avin.domain.year import Year
+from avin.domain.time.time import Time
+from avin.domain.time.year import Year
 
 
 @dataclass(frozen=True, slots=True)

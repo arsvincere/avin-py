@@ -13,9 +13,9 @@ from typing import override
 import msgspec
 
 from avin.domain.chart.bar import Bar
-from avin.domain.price import Price
-from avin.domain.price_range import PriceRange
-from avin.domain.time_range import TimeRange
+from avin.domain.market.price import Price
+from avin.domain.market.price_range import PriceRange
+from avin.domain.time.time_range import TimeRange
 from avin.indicator.waves.extremum import Extr
 from avin.indicator.waves.rank import Rank
 from avin.indicator.waves.trend_kind import TrendKind

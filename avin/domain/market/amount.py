@@ -10,7 +10,6 @@ from __future__ import annotations
 import math
 
 import msgspec
-
 from avin.fmt import format_float
 
 

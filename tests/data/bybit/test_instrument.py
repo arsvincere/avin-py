@@ -17,8 +17,8 @@ from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.price import Price
-from avin.domain.quantity import Quantity
+from avin.domain.market.price import Price
+from avin.domain.market.quantity import Quantity
 
 
 def _spot_item(

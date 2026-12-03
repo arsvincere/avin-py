@@ -12,9 +12,9 @@ from datetime import datetime as DateTime
 import msgspec
 
 from avin.domain.chart.bar_kind import BarKind
-from avin.domain.price import Price
-from avin.domain.price_range import PriceRange
-from avin.domain.time import Time
+from avin.domain.market.price import Price
+from avin.domain.market.price_range import PriceRange
+from avin.domain.time.time import Time
 
 
 # @dataclass(frozen=True, slots=True)

@@ -13,8 +13,8 @@ from enum import StrEnum
 import msgspec
 import polars as pl
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.time import Time
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time import Time
+from avin.domain.time.timeframe import TimeFrame
 from avin.fmt import format_compact, format_int, format_table
 from avin.tool.analytics.dist import Dist
 from avin.tool.analytics.size import SizeBins

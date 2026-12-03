@@ -10,9 +10,9 @@ from __future__ import annotations
 from dataclasses import FrozenInstanceError
 
 import pytest
-from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.year import Year
+from avin.domain.time.time import Time
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.year import Year
 
 
 def test_creation_and_str() -> None:

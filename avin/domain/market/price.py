@@ -7,27 +7,21 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import math
 
-from avin.domain.price import Price
+import msgspec
+from avin.fmt import format_float
 
 
-@dataclass(frozen=True, slots=True)
-class PriceRange:
-    low: Price
-    high: Price
+class Price(msgspec.Struct, frozen=True, order=True):
+    value: float
 
     def __post_init__(self) -> None:
-        if self.low > self.high:
-            raise ValueError(
-                f"PriceRange low > high [{self.low}, {self.high}]"
-            )
+        val = float(self.value)
+        if not math.isfinite(val):
+            raise ValueError(f"Price must be finite, got {self.value!r}")
+
+        self.__setattr__("value", val)
 
     def __str__(self) -> str:
-        return f"[{self.low}, {self.high}]"
-
-    def __contains__(self, p: Price) -> bool:
-        return self.low <= p <= self.high
-
-    def width(self) -> float:
-        return self.high.value - self.low.value
+        return format_float(self.value)

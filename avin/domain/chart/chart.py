@@ -14,9 +14,9 @@ from collections.abc import Callable, Iterator
 from avin.domain.chart.bar import Bar
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.ticker import Ticker
-from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time import Time
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
 
 BarCallback = Callable[["Chart", Bar], None]
 _WeakBarCallback = weakref.ref[BarCallback]

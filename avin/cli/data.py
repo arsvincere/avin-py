@@ -13,7 +13,7 @@ from avin.cli.types import INSTRUMENT_ID, MARKET_DATA, PROVIDER, YEAR
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.year import Year
+from avin.domain.time.year import Year
 from avin.service.facade import Service
 from avin.storage.data_key import DataKey
 from avin.workspace.workspace import Workspace

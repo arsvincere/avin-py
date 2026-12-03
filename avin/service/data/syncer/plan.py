@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.year import Year
+from avin.domain.time.time import Time
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.year import Year
 from avin.service.data.syncer.result import DataSyncResult
 from avin.service.data.syncer.task import (
     ConvertTask,

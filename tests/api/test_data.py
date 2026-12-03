@@ -13,10 +13,10 @@ from avin.api.data import Data
 from avin.domain.chart.bar import Bar
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
-from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
-from avin.domain.year import Year
+from avin.domain.time.time import Time
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
+from avin.domain.time.year import Year
 from avin.runtime.context import Context
 from avin.storage.data import DataStorage
 from avin.storage.data_key import DataKey

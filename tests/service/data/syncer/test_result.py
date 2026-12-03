@@ -11,9 +11,9 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.price import Price
-from avin.domain.quantity import Quantity
-from avin.domain.year import Year
+from avin.domain.market.price import Price
+from avin.domain.market.quantity import Quantity
+from avin.domain.time.year import Year
 from avin.service.data.syncer.result import DataSyncResult
 from avin.service.data.syncer.task import (
     ConvertTask,

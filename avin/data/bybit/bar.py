@@ -12,8 +12,8 @@ from pybit.unified_trading import HTTP
 import avin.data.bybit.mapper as mapper
 from avin.domain.data.bar_pack import BarPack
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
 
 _MAX_LIMIT = 1000
 

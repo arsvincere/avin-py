@@ -12,9 +12,9 @@ from pathlib import Path
 
 from avin import Asset
 from avin.domain.chart.chart import Chart
-from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time import Time
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
 from avin.indicator.waves.rank import Rank
 from avin.indicator.waves.waves import Waves
 

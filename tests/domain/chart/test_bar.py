@@ -10,9 +10,9 @@ from __future__ import annotations
 import pytest
 from avin.domain.chart.bar import Bar
 from avin.domain.chart.bar_kind import BarKind
-from avin.domain.price import Price
-from avin.domain.price_range import PriceRange
-from avin.domain.time import Time
+from avin.domain.market.price import Price
+from avin.domain.market.price_range import PriceRange
+from avin.domain.time.time import Time
 
 
 def test_creation_str_and_properties() -> None:

@@ -14,8 +14,8 @@ from avin.domain.chart.bar import Bar
 from avin.domain.chart.chart import Chart
 from avin.domain.indicator.base_indicator import BaseIndicator
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.time import Time
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time import Time
+from avin.domain.time.timeframe import TimeFrame
 
 
 def _make_bar(time_str: str, close: float = 100.0) -> Bar:

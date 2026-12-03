@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 from avin.domain.chart.bar import Bar
-from avin.domain.time import Time
+from avin.domain.time.time import Time
 from avin.service.data.df import Schema, bars_from_df, bars_to_df
 
 

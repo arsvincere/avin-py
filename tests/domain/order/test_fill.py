@@ -8,12 +8,12 @@
 from __future__ import annotations
 
 import msgspec
-from avin.domain.amount import Amount
 from avin.domain.id import Id
+from avin.domain.market.amount import Amount
+from avin.domain.market.price import Price
+from avin.domain.market.quantity import Quantity
 from avin.domain.order.fill import Fill
-from avin.domain.price import Price
-from avin.domain.quantity import Quantity
-from avin.domain.time import Time
+from avin.domain.time.time import Time
 
 
 class TestFill:

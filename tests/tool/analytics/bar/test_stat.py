@@ -10,7 +10,7 @@ from __future__ import annotations
 import polars as pl
 import pytest
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.timeframe import TimeFrame
 from avin.tool.analytics.bar.stat import BarFeat, BarStat
 
 

@@ -13,8 +13,8 @@ from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.time_range import TimeRange
-from avin.domain.timeframe import TimeFrame
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
 
 
 class DataProvider:

@@ -17,11 +17,11 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.price import Price
-from avin.domain.quantity import Quantity
-from avin.domain.time import Time
-from avin.domain.time_range import TimeRange
-from avin.domain.year import Year
+from avin.domain.market.price import Price
+from avin.domain.market.quantity import Quantity
+from avin.domain.time.time import Time
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.year import Year
 from avin.service.data.df import bars_to_df
 from avin.service.data.syncer.plan import SyncPlan
 from avin.service.data.syncer.task import (

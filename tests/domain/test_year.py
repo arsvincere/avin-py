@@ -8,8 +8,8 @@
 from __future__ import annotations
 
 import pytest
-from avin.domain.time import Time
-from avin.domain.year import Year
+from avin.domain.time.time import Time
+from avin.domain.time.year import Year
 
 
 @pytest.mark.parametrize("val", [1970, 2025, 2026, 9998])

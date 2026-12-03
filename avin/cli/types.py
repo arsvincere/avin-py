@@ -17,7 +17,7 @@ from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.year import Year
+from avin.domain.time.year import Year
 
 
 class _KeyedEnum(Protocol):

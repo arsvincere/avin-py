@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from avin.domain.data.market_data import MarketData
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.domain.year import Year
+from avin.domain.time.year import Year
 from avin.storage.data_key import DataKey
 
 
