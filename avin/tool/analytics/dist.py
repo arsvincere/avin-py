@@ -11,6 +11,7 @@ from bisect import bisect_right
 
 import msgspec
 import polars as pl
+
 from avin.fmt import format_compact, format_table
 
 

@@ -23,14 +23,14 @@ def test_creation_and_str() -> None:
     assert tr.begin == t1
     assert tr.end == t2
     assert str(tr) == "[2026-01-01 10:00, 2026-01-01 11:00)"
-    assert not tr.is_empty()
+    assert not tr.is_empty
 
 
 def test_empty_range() -> None:
     t = Time.from_str("2026-01-01 10:00")
     tr = TimeRange(t, t)
 
-    assert tr.is_empty()
+    assert tr.is_empty
     assert str(tr) == "[2026-01-01 10:00, 2026-01-01 10:00)"
     assert (t in tr) is False
 
@@ -123,17 +123,17 @@ def test_begin_greater_than_end_raises_value_error() -> None:
 
 def test_is_single_year() -> None:
     t = Time.from_str("2026-01-01")
-    assert TimeRange(t, t).is_single_year() is True
+    assert TimeRange(t, t).is_single_year is True
 
     same_year = TimeRange(
         Time.from_str("2026-01-01"), Time.from_str("2027-01-01")
     )
-    assert same_year.is_single_year() is True
+    assert same_year.is_single_year is True
 
     multi_year = TimeRange(
         Time.from_str("2025-12-31"), Time.from_str("2026-01-02")
     )
-    assert multi_year.is_single_year() is False
+    assert multi_year.is_single_year is False
 
 
 def test_intersect_and_operator() -> None:

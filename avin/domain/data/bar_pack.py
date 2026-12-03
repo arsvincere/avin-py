@@ -25,10 +25,10 @@ class BarPack:
         time_range: TimeRange,
         bars: Iterable[Bar],
     ) -> None:
-        if time_range.is_empty():
+        if time_range.is_empty:
             raise ValueError("BarPack time_range cannot be empty")
 
-        if not time_range.is_single_year():
+        if not time_range.is_single_year:
             raise ValueError(
                 "BarPack time_range cannot span multiple years: "
                 f"{time_range.to_years()}"

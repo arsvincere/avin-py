@@ -126,7 +126,7 @@ class DataStorage:
                 f"Expected market data directory key, got '{md_key}'"
             )
 
-        if time_range.is_empty():
+        if time_range.is_empty:
             raise ValueError("Cannot load empty TimeRange")
 
         dir_path = self._root / md_key.path()

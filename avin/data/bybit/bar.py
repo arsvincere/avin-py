@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+import time
+
 from pybit.unified_trading import HTTP
 
 import avin.data.bybit.mapper as mapper
@@ -34,6 +36,7 @@ class BybitBar:
         )
 
         bars = [mapper.from_bybit_bar(b) for b in raw_bars]
+
         return BarPack(i, tf, tr, bars)
 
     def _fetch_raw_bars(
@@ -83,5 +86,8 @@ class BybitBar:
 
             current_end = oldest_ms - 1
 
+            time.sleep(1)
+
         raw_bars.reverse()
+
         return raw_bars

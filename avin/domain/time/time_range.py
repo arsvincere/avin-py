@@ -42,11 +42,17 @@ class TimeRange:
 
         return self.union(other)
 
+    @property
+    def duration(self) -> int:
+        return self.end.ts - self.begin.ts
+
+    @property
     def is_empty(self) -> bool:
         return self.begin == self.end
 
+    @property
     def is_single_year(self) -> bool:
-        if self.is_empty():
+        if self.is_empty:
             return True
 
         begin_year = Year.from_time(self.begin)
@@ -63,7 +69,7 @@ class TimeRange:
         return TimeRange(b, e)
 
     def union(self, other: TimeRange) -> TimeRange | None:
-        if self.is_empty() or other.is_empty():
+        if self.is_empty or other.is_empty:
             return None
 
         if self.end < other.begin or other.end < self.begin:
@@ -83,7 +89,7 @@ class TimeRange:
         return result
 
     def to_years(self) -> list[Year]:
-        if self.is_empty():
+        if self.is_empty:
             return []
 
         first_year = Year.from_time(self.begin).value

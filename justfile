@@ -79,6 +79,7 @@ lint:
 [group('Code quality')]
 type:
     uv run basedpyright avin
+    uv run basedpyright tests
 
 # Check spelling
 [group('Code quality')]

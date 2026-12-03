@@ -90,7 +90,7 @@ class BybitProvider:
         if i.provider is not Provider.BYBIT:
             raise ValueError(f"Expected BYBIT instrument, got {i.provider}")
 
-        if tr.is_empty():
+        if tr.is_empty:
             raise ValueError(f"Cannot fetch bars for empty time range: {tr}")
 
         bybit = BybitBar()

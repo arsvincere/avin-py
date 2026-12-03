@@ -1,19 +1,25 @@
 # AVIN Architecture
 
 ```text
-avin    - public package interface / main cli entry point
-tools   - trader toolkit: tester, pattern search, simulator, analytics etc
-gui     - lib, generic widgets for AVIN tools
+avin        - public package interface
 
-service - internal operations and orchestration
+api         - high-level thin user interface
+cli         - main cli entry point
+gui         - lib, generic widgets for AVIN tools
 
-connect - broker and crypto exchange connectors
-data    - historical market data providers and normalization
-storage - persistence backends, storage layout and data access
+runtime     - context, log
 
-system  - workspace, configuration and process environment
-domain  - higher-level market and trading models
-core    - low-level foundational types
+tools       - trader toolkit: tester, search, simulator, analytics etc
+
+service     - internal operations and orchestration
+
+connect     - broker and crypto exchange connectors
+data        - historical market data providers
+storage     - persistence backends, storage layout and data access
+workspace   - workspace, configuration and process environment
+
+indicator   - custom indicators
+domain      - market and trading models
 ```
 
 # Dependency rules
@@ -22,35 +28,41 @@ core    - low-level foundational types
 
 ```text
 avin
-    ↓
-tools / gui
-    ↓
+↓
+api / gui / cli
+↓
+runtime
+↓
+tools
+↓
 service
-    ↓
-data
-    ↓
-system / connect / storage
-    ↓
+↓
+workspace / data / storage / connect
+↓
+indicator
+↓
 domain
-    ↓
-core
 ```
 
 Допустимые направления зависимостей:
 
 ```text
-avin    -> re-exports
-tools   -> core, domain, service
-gui     -> core, domain, service
+avin        -> re-exports
 
-service -> core, domain, system, connect, storage, data
+api         -> domain, runtime
+gui         -> domain, runtime
+cli         -> domain, runtime
 
-data    -> core, domain, system, connect
-storage -> core, domain, system
-connect -> core, domain
-system  -> core, domain
-domain  -> core
-core    ->
+runtime     -> workspace, service
+
+tools       -> domain, service
+
+service     -> domain, workspace, data, storage, connect
+connect     -> domain
+data        -> domain
+storage     -> domain
+workspace   -> domain
+domain      ->
 ```
 
 # Modules
