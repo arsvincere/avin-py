@@ -20,9 +20,6 @@ class Watchlist(_Watchlist):
         name: str,
         iids: Iterable[str | InstrumentId] | None = None,
     ) -> None:
-        if not isinstance(name, str):
-            raise TypeError(f"Expected str, got {type(name).__name__}")
-
         parsed = [_to_iid(iid) for iid in iids] if iids is not None else []
         service = Context.default().service.watchlist
         super().__init__(name, parsed, service)
@@ -33,24 +30,15 @@ class Watchlist(_Watchlist):
 
     @classmethod
     def is_exist(cls, name: str) -> bool:
-        if not isinstance(name, str):
-            raise TypeError(f"Expected str, got {type(name).__name__}")
-
         return Context.default().service.watchlist.is_exist(name)
 
     @classmethod
     def load(cls, name: str) -> Watchlist:
-        if not isinstance(name, str):
-            raise TypeError(f"Expected str, got {type(name).__name__}")
-
         wl = Context.default().service.watchlist.load(name)
         return cls(name=wl.name, iids=wl.iids)
 
     @classmethod
     def delete(cls, name: str) -> None:
-        if not isinstance(name, str):
-            raise TypeError(f"Expected str, got {type(name).__name__}")
-
         Context.default().service.watchlist.delete(name)
 
 

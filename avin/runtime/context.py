@@ -19,14 +19,8 @@ class Context:
     def __init__(
         self,
         ws: Workspace,
-        service: Service | None = None,
+        service: Service,
     ) -> None:
-        if not isinstance(ws, Workspace):
-            raise TypeError(f"Expected Workspace, got {type(ws).__name__}")
-
-        if service is not None and not isinstance(service, Service):
-            raise TypeError(f"Expected Service, got {type(service).__name__}")
-
         self._ws = ws
         self._service = service if service is not None else Service(ws)
 
@@ -41,13 +35,16 @@ class Context:
     @classmethod
     def default(cls) -> Context:
         if cls._default is None:
-            cls._default = cls(Workspace.get())
+            ws = Workspace.get()
+            service = Service(ws)
+            cls._default = cls(ws, service)
 
         return cls._default
 
     @classmethod
-    def set_default(cls, ctx: Context | None) -> None:
-        if ctx is not None and not isinstance(ctx, Context):
-            raise TypeError(f"Expected Context, got {type(ctx).__name__}")
-
+    def set_default(cls, ctx: Context) -> None:
         cls._default = ctx
+
+    @classmethod
+    def reset(cls) -> None:
+        cls._default = None

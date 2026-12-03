@@ -20,17 +20,6 @@ class Dist(msgspec.Struct, frozen=True):
     cdf_vals: tuple[float, ...]
     ccdf_vals: tuple[float, ...]
 
-    # def __str__(self) -> str:
-    #     df = pl.DataFrame(
-    #         {
-    #             "val": self.vals,
-    #             "pdf": self.pdf_vals,
-    #             "cdf": self.cdf_vals,
-    #             "ccdf": self.ccdf_vals,
-    #         }
-    #     )
-    #     return str(df)
-
     def __str__(self) -> str:
         n = len(self.vals)
         idxs = range(n) if n <= 20 else [*range(10), -1, *range(n - 5, n)]

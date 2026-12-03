@@ -22,9 +22,6 @@ class Year:
     value: int
 
     def __post_init__(self) -> None:
-        if not isinstance(self.value, int) or isinstance(self.value, bool):
-            raise TypeError(f"Expected int, got {type(self.value).__name__}")
-
         if not _MIN_YEAR <= self.value <= _MAX_YEAR:
             raise ValueError(
                 f"Year must be in {_MIN_YEAR}..{_MAX_YEAR}, got {self.value}"
@@ -46,9 +43,6 @@ class Year:
 
     @classmethod
     def from_key(cls, key: str) -> Year:
-        if not isinstance(key, str):
-            raise TypeError(f"Expected str, got {type(key).__name__}")
-
         normalized = key.strip()
         if not normalized.isdigit():
             raise ValueError(f"Invalid year key '{key}'")
@@ -57,7 +51,4 @@ class Year:
 
     @classmethod
     def from_time(cls, time: Time) -> Year:
-        if not isinstance(time, Time):
-            raise TypeError(f"Expected Time, got {type(time).__name__}")
-
         return cls(time.dt().year)

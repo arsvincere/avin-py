@@ -23,21 +23,6 @@ class InstrumentPack:
         category: Category,
         instruments: Iterable[InstrumentInfo],
     ) -> None:
-        if not isinstance(provider, Provider):
-            raise TypeError(
-                f"Expected DataProvider, got {type(provider).__name__}"
-            )
-
-        if not isinstance(exchange, Exchange):
-            raise TypeError(
-                f"Expected Exchange, got {type(exchange).__name__}"
-            )
-
-        if not isinstance(category, Category):
-            raise TypeError(
-                f"Expected Category, got {type(category).__name__}"
-            )
-
         items = list(instruments)
         if not items:
             raise ValueError(
@@ -64,7 +49,8 @@ class InstrumentPack:
         e = self._exchange.key()
         c = self._category.key()
         n = len(self)
-        return f"InstrumentPack[{p}-{e}-{c}, len={n}]"
+
+        return f"InstrumentPack[{p}-{e}-{c}, count={n}]"
 
     @property
     def provider(self) -> Provider:
@@ -83,11 +69,6 @@ class InstrumentPack:
         return list(self._instruments)
 
     def add(self, instrument: InstrumentInfo) -> None:
-        if not isinstance(instrument, InstrumentInfo):
-            raise TypeError(
-                f"Expected InstrumentInfo, got {type(instrument).__name__}"
-            )
-
         if self._provider is not instrument.provider:
             raise ValueError(
                 f"Instrument provider mismatch: expected {self._provider}, "

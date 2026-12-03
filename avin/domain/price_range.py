@@ -18,12 +18,6 @@ class PriceRange:
     high: Price
 
     def __post_init__(self) -> None:
-        if not isinstance(self.low, Price):
-            raise TypeError(f"Expected Price, got {type(self.low).__name__}")
-
-        if not isinstance(self.high, Price):
-            raise TypeError(f"Expected Price, got {type(self.high).__name__}")
-
         if self.low > self.high:
             raise ValueError(
                 f"PriceRange low > high [{self.low}, {self.high}]"
@@ -33,9 +27,6 @@ class PriceRange:
         return f"[{self.low}, {self.high}]"
 
     def __contains__(self, p: Price) -> bool:
-        if not isinstance(p, Price):
-            raise TypeError(f"Expected Price, got {type(p).__name__}")
-
         return self.low <= p <= self.high
 
     def width(self) -> float:

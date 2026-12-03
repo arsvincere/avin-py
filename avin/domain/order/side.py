@@ -25,9 +25,6 @@ class Side(enum.Enum):
 
     @classmethod
     def from_key(cls, key: str) -> Side:
-        if not isinstance(key, str):
-            raise TypeError(f"Expected str, got {type(key).__name__}")
-
         normalized = key.strip().lower()
         for member in cls:
             if member.key() == normalized:

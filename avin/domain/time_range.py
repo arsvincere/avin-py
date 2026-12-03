@@ -19,12 +19,6 @@ class TimeRange:
     end: Time
 
     def __post_init__(self) -> None:
-        if not isinstance(self.begin, Time):
-            raise TypeError(f"Expected Time, got {type(self.begin).__name__}")
-
-        if not isinstance(self.end, Time):
-            raise TypeError(f"Expected Time, got {type(self.end).__name__}")
-
         if self.begin > self.end:
             raise ValueError(
                 f"TimeRange begin > end [{self.begin}, {self.end})"
@@ -34,9 +28,6 @@ class TimeRange:
         return f"[{self.begin}, {self.end})"
 
     def __contains__(self, value: Time) -> bool:
-        if not isinstance(value, Time):
-            raise TypeError(f"Expected Time, got {type(value).__name__}")
-
         return self.begin <= value < self.end
 
     def __and__(self, other: TimeRange) -> TimeRange | None:
@@ -64,9 +55,6 @@ class TimeRange:
         return begin_year == end_year
 
     def intersect(self, other: TimeRange) -> TimeRange | None:
-        if not isinstance(other, TimeRange):
-            raise TypeError(f"Expected TimeRange, got {type(other).__name__}")
-
         b = max(self.begin, other.begin)
         e = min(self.end, other.end)
         if b >= e:
@@ -75,9 +63,6 @@ class TimeRange:
         return TimeRange(b, e)
 
     def union(self, other: TimeRange) -> TimeRange | None:
-        if not isinstance(other, TimeRange):
-            raise TypeError(f"Expected TimeRange, got {type(other).__name__}")
-
         if self.is_empty() or other.is_empty():
             return None
 
@@ -108,17 +93,10 @@ class TimeRange:
 
     @classmethod
     def from_year(cls, year: Year) -> TimeRange:
-        if not isinstance(year, Year):
-            raise TypeError(f"Expected Year, got {type(year).__name__}")
-
         return cls(year.begin, year.end)
 
     @classmethod
     def from_years(cls, begin: Year, end: Year) -> TimeRange:
-        if not isinstance(begin, Year):
-            raise TypeError(f"Expected Year, got {type(begin).__name__}")
-        if not isinstance(end, Year):
-            raise TypeError(f"Expected Year, got {type(end).__name__}")
         if begin > end:
             raise ValueError(f"Begin year > end year [{begin}, {end}]")
 

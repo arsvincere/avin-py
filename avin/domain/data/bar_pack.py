@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Iterator
 
 from avin.domain.chart.bar import Bar
@@ -14,33 +15,6 @@ from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time_range import TimeRange
 from avin.domain.timeframe import TimeFrame
 from avin.domain.year import Year
-
-# def __post_init__(self) -> None:
-#     if not isinstance(self.t, Time):
-#         raise TypeError(f"Expected Time, got {type(self.t).__name__}")
-#
-#     for name, val in (
-#         ("o", self.o),
-#         ("h", self.h),
-#         ("l", self.l),
-#         ("c", self.c),
-#         ("v", self.v),
-#     ):
-#         if not isinstance(val, (int, float)) or isinstance(val, bool):
-#             raise TypeError(
-#                 f"Expected float for '{name}', got {type(val).__name__}"
-#             )
-#         if not math.isfinite(val):
-#             raise ValueError(f"Bar '{name}' must be finite, got {val!r}")
-#
-#     if not self.l <= self.o <= self.h:
-#         raise ValueError("Bar open is outside range")
-#
-#     if not self.l <= self.c <= self.h:
-#         raise ValueError("Bar close is outside range")
-#
-#     if self.v < 0:
-#         raise ValueError("Bar volume is negative")
 
 
 class BarPack:
@@ -51,19 +25,6 @@ class BarPack:
         time_range: TimeRange,
         bars: Iterable[Bar],
     ) -> None:
-        if not isinstance(instrument, InstrumentInfo):
-            raise TypeError(
-                f"Expected InstrumentInfo, got {type(instrument).__name__}"
-            )
-
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
-
-        if not isinstance(time_range, TimeRange):
-            raise TypeError(
-                f"Expected TimeRange, got {type(time_range).__name__}"
-            )
-
         if time_range.is_empty():
             raise ValueError("BarPack time_range cannot be empty")
 
@@ -75,9 +36,7 @@ class BarPack:
 
         items: list[Bar] = []
         for bar in bars:
-            if not isinstance(bar, Bar):
-                raise TypeError(f"Expected Bar, got {type(bar).__name__}")
-
+            _check_ohlcv(bar)
             if items:
                 prev_t = items[-1].t
                 if bar.t < prev_t:
@@ -137,3 +96,24 @@ class BarPack:
     @property
     def is_empty(self) -> bool:
         return not self._bars
+
+
+def _check_ohlcv(bar: Bar) -> None:
+    for name, value in (
+        ("open", bar.o),
+        ("high", bar.h),
+        ("low", bar.l),
+        ("close", bar.c),
+        ("volume", bar.v),
+    ):
+        if not math.isfinite(value):
+            raise ValueError(f"Bar '{name}' must be finite, got {value!r}")
+
+    if not bar.l <= bar.o <= bar.h:
+        raise ValueError("Bar open is outside range")
+
+    if not bar.l <= bar.c <= bar.h:
+        raise ValueError("Bar close is outside range")
+
+    if bar.v < 0:
+        raise ValueError("Bar volume is negative")

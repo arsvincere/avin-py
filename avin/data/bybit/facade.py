@@ -50,14 +50,8 @@ class BybitProvider:
     def available_range(
         cls, i: InstrumentInfo, md: MarketData
     ) -> TimeRange | None:
-        if not isinstance(i, InstrumentInfo):
-            raise TypeError(
-                f"Expected InstrumentInfo, got {type(i).__name__}"
-            )
         if i.provider is not Provider.BYBIT:
             raise ValueError(f"Expected BYBIT instrument, got {i.provider}")
-        if not isinstance(md, MarketData):
-            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
         if md not in cls.available_market_data():
             raise ValueError(f"Unsupported Bybit market data: {md}")
 

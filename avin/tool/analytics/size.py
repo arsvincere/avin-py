@@ -79,16 +79,6 @@ class SizeBins(msgspec.Struct, frozen=True):
     begins: tuple[float, ...]
     ends: tuple[float, ...]
 
-    # def __str__(self) -> str:
-    #     df = pl.DataFrame(
-    #         {
-    #             "size": [str(s) for s in self.sizes],
-    #             "begin": self.begins,
-    #             "end": self.ends,
-    #         }
-    #     )
-    #     return str(df)
-
     def __str__(self) -> str:
         rows = [
             (str(s), format_compact(b), format_compact(e))

@@ -29,25 +29,11 @@ _cache: dict[InstrumentsKey, dict[InstrumentId, InstrumentInfo]] = {}
 
 class InstrumentsService:
     def __init__(self, storage: InstrumentsStorage) -> None:
-        if not isinstance(storage, InstrumentsStorage):
-            raise TypeError(
-                f"Expected InstrumentsStorage, got {type(storage).__name__}"
-            )
-
         self._storage = storage
 
     def get_instrument(
         self, provider: Provider, iid: InstrumentId
     ) -> InstrumentInfo:
-        if not isinstance(provider, Provider):
-            raise TypeError(
-                f"Expected DataProvider, got {type(provider).__name__}"
-            )
-        if not isinstance(iid, InstrumentId):
-            raise TypeError(
-                f"Expected InstrumentId, got {type(iid).__name__}"
-            )
-
         key = InstrumentsKey(provider, iid.exchange, iid.category)
         bucket = _get_bucket(self._storage, key)
         instrument = bucket.get(iid)
@@ -62,19 +48,6 @@ class InstrumentsService:
         exchange: Exchange | None = None,
         category: Category | None = None,
     ) -> list[InstrumentInfo]:
-        if not isinstance(provider, Provider):
-            raise TypeError(
-                f"Expected DataProvider, got {type(provider).__name__}"
-            )
-        if exchange is not None and not isinstance(exchange, Exchange):
-            raise TypeError(
-                f"Expected Exchange, got {type(exchange).__name__}"
-            )
-        if category is not None and not isinstance(category, Category):
-            raise TypeError(
-                f"Expected Category, got {type(category).__name__}"
-            )
-
         prefix = InstrumentsKey(provider, exchange, category)
         keys = [prefix] if prefix.is_file else self._storage.keys(prefix)
 
@@ -126,11 +99,6 @@ class InstrumentsService:
         return [*by_id, *by_name]
 
     def cache(self, provider: Provider) -> InstrumentCacheResult:
-        if not isinstance(provider, Provider):
-            raise TypeError(
-                f"Expected DataProvider, got {type(provider).__name__}"
-            )
-
         packs = DataProvider.fetch_instruments(provider)
         _evict_provider(provider)
 
@@ -154,10 +122,6 @@ class InstrumentsService:
     ) -> InstrumentPruneResult:
         allowed: set[Provider] = set()
         for provider in allowed_providers:
-            if not isinstance(provider, Provider):
-                raise TypeError(
-                    f"Expected DataProvider, got {type(provider).__name__}"
-                )
             allowed.add(provider)
 
         cached = {key.provider for key in self._storage.keys()}
@@ -170,11 +134,6 @@ class InstrumentsService:
         return InstrumentPruneResult(tuple(remove))
 
     def delete(self, provider: Provider) -> InstrumentDeleteResult:
-        if not isinstance(provider, Provider):
-            raise TypeError(
-                f"Expected DataProvider, got {type(provider).__name__}"
-            )
-
         key = InstrumentsKey(provider)
         existed = self._storage.is_exist(key)
         if existed:

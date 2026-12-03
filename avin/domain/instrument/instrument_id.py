@@ -20,22 +20,6 @@ class InstrumentId:
     category: Category
     ticker: Ticker
 
-    def __post_init__(self) -> None:
-        if not isinstance(self.exchange, Exchange):
-            raise TypeError(
-                f"Expected Exchange, got {type(self.exchange).__name__}"
-            )
-
-        if not isinstance(self.category, Category):
-            raise TypeError(
-                f"Expected Category, got {type(self.category).__name__}"
-            )
-
-        if not isinstance(self.ticker, Ticker):
-            raise TypeError(
-                f"Expected Ticker, got {type(self.ticker).__name__}"
-            )
-
     def __str__(self) -> str:
         e = self.exchange.key().upper()
         c = self.category.key().upper()

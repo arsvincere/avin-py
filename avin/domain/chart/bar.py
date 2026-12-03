@@ -77,9 +77,6 @@ class Bar(msgspec.Struct, frozen=True):
 
     @classmethod
     def join(cls, b1: Bar, b2: Bar) -> Bar:
-        if not isinstance(b1, Bar) or not isinstance(b2, Bar):
-            raise TypeError("Expected Bar instances")
-
         if b1.t > b2.t:
             raise ValueError(
                 f"Cannot join bars in reverse order: {b1.t} > {b2.t}"

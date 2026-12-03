@@ -53,5 +53,6 @@ __all__ = [
     "TimeFrame",
     "TimeRange",
     "TradableAsset",
+    "Watchlist",
     "Year",
 ]

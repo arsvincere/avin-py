@@ -17,13 +17,6 @@ class Quantity:
     value: float
 
     def __post_init__(self) -> None:
-        if not isinstance(self.value, int | float) or isinstance(
-            self.value, bool
-        ):
-            raise TypeError(
-                f"Expected float or int, got {type(self.value).__name__}"
-            )
-
         val = float(self.value)
         if not math.isfinite(val):
             raise ValueError(f"Quantity must be finite, got {self.value!r}")

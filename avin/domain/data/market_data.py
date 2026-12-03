@@ -52,15 +52,6 @@ class MarketData(enum.Enum):
 
     @classmethod
     def can_convert(cls, source: MarketData, target: MarketData) -> bool:
-        if not isinstance(source, MarketData):
-            raise TypeError(
-                f"Expected MarketData, got {type(target).__name__}"
-            )
-        if not isinstance(target, MarketData):
-            raise TypeError(
-                f"Expected MarketData, got {type(target).__name__}"
-            )
-
         if source is target:
             return False
 
@@ -75,16 +66,10 @@ class MarketData(enum.Enum):
 
     @classmethod
     def from_tf(cls, tf: TimeFrame) -> MarketData:
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
-
         return _TF_MD[tf]
 
     @classmethod
     def from_key(cls, key: str) -> MarketData:
-        if not isinstance(key, str):
-            raise TypeError(f"Expected str, got {type(key).__name__}")
-
         normalized = key.strip().lower()
 
         for member in cls:

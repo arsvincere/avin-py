@@ -66,16 +66,6 @@ class SzBins(msgspec.Struct, frozen=True):
     begins: tuple[float, ...]
     ends: tuple[float, ...]
 
-    # def __str__(self) -> str:
-    #     df = pl.DataFrame(
-    #         {
-    #             "sz": [s.name for s in self.szs],
-    #             "begin": self.begins,
-    #             "end": self.ends,
-    #         }
-    #     )
-    #     return str(df)
-
     def __str__(self) -> str:
         rows = [
             (s.name, format_compact(b), format_compact(e))

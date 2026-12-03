@@ -27,28 +27,10 @@ class ProviderConfig:
     convert: list[tuple[MarketData, MarketData]]
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, Provider):
-            raise TypeError(
-                f"Expected Provider, got {type(self.provider).__name__}"
-            )
-        if self.bars_first_year is not None and not isinstance(
-            self.bars_first_year, Year
-        ):
-            raise TypeError(
-                f"Expected Year for 'bars_first_year', "
-                f"got {type(self.bars_first_year).__name__}"
-            )
-        if self.ticks_first_year is not None and not isinstance(
-            self.ticks_first_year, Year
-        ):
-            raise TypeError(
-                f"Expected Year for 'ticks_first_year', "
-                f"got {type(self.ticks_first_year).__name__}"
-            )
-
-        _check_list(self.instruments, InstrumentId, "instruments")
-        _check_list(self.download, MarketData, "download")
-        _check_convert(self.convert)
+        for pair in self.convert:
+            source, target = pair
+            if not MarketData.can_convert(source, target):
+                raise ValueError(f"Cannot convert {source} to {target}")
 
         if (
             any(md.is_bar for md in self.download)
@@ -58,6 +40,7 @@ class ProviderConfig:
                 f"Missing '{self.provider.key()}.download.bars_first_year' "
                 "for bar market data"
             )
+
         if MarketData.TICK in self.download and self.ticks_first_year is None:
             raise ValueError(
                 f"Missing '{self.provider.key()}.download.ticks_first_year' "
@@ -109,9 +92,6 @@ class ProviderConfig:
 
 class DataToml:
     def __init__(self, path: Path) -> None:
-        if not isinstance(path, Path):
-            raise TypeError(f"Expected Path, got {type(path).__name__}")
-
         if not path.is_file():
             raise FileNotFoundError(f"Data manifest file not found: {path}")
 
@@ -138,11 +118,6 @@ class DataToml:
         return [c.provider for c in self._configs]
 
     def get_config(self, provider: Provider) -> ProviderConfig | None:
-        if not isinstance(provider, Provider):
-            raise TypeError(
-                f"Expected Provider, got {type(provider).__name__}"
-            )
-
         for cfg in self._configs:
             if cfg.provider is provider:
                 return cfg
@@ -156,19 +131,6 @@ class DataToml:
         md: MarketData,
         year: Year,
     ) -> bool:
-        if not isinstance(provider, Provider):
-            raise TypeError(
-                f"Expected Provider, got {type(provider).__name__}"
-            )
-        if not isinstance(iid, InstrumentId):
-            raise TypeError(
-                f"Expected InstrumentId, got {type(iid).__name__}"
-            )
-        if not isinstance(md, MarketData):
-            raise TypeError(f"Expected MarketData, got {type(md).__name__}")
-        if not isinstance(year, Year):
-            raise TypeError(f"Expected Year, got {type(year).__name__}")
-
         cfg = self.get_config(provider)
         if cfg is None:
             return False
@@ -206,51 +168,6 @@ class DataToml:
             download=download,
             convert=convert,
         )
-
-
-# ProviderConfig helpers -----------------------------------------------------
-
-
-def _check_list(items: object, item_type: type, name: str) -> None:
-    if not isinstance(items, list):
-        raise TypeError(
-            f"Expected list for '{name}', got {type(items).__name__}"
-        )
-
-    for item in items:
-        if not isinstance(item, item_type):
-            raise TypeError(
-                f"Expected {item_type.__name__} in '{name}', "
-                f"got {type(item).__name__}"
-            )
-
-
-def _check_convert(convert: list[tuple[MarketData, MarketData]]) -> None:
-    if not isinstance(convert, list):
-        raise TypeError(
-            f"Expected list for 'convert', got {type(convert).__name__}"
-        )
-
-    for pair in convert:
-        if not isinstance(pair, tuple) or len(pair) != 2:
-            raise TypeError(
-                "Expected tuple[MarketData, MarketData] in 'convert'"
-            )
-
-        source, target = pair
-        if not isinstance(source, MarketData):
-            raise TypeError(
-                "Expected MarketData for 'source', "
-                f"got {type(source).__name__}"
-            )
-        if not isinstance(target, MarketData):
-            raise TypeError(
-                "Expected MarketData for 'target', "
-                f"got {type(target).__name__}"
-            )
-
-        if not MarketData.can_convert(source, target):
-            raise ValueError(f"Cannot convert {source} to {target}")
 
 
 # DataToml helpers -----------------------------------------------------------

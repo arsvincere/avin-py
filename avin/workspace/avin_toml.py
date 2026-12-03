@@ -24,9 +24,6 @@ _REQUIRED_DIRS = (
 
 class AvinToml:
     def __init__(self, path: Path) -> None:
-        if not isinstance(path, Path):
-            raise TypeError(f"Expected Path, got {type(path).__name__}")
-
         if not path.is_file():
             raise FileNotFoundError(f"Workspace file not found: {path}")
 

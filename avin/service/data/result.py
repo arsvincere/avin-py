@@ -30,21 +30,10 @@ class DataInfoResult:
     items: tuple[tuple[DataKey, int], ...]
 
     def __post_init__(self) -> None:
-        if not isinstance(self.items, tuple):
-            raise TypeError(
-                f"Expected tuple for 'items', got {type(self.items).__name__}"
-            )
-
         for key, size in self.items:
-            if not isinstance(key, DataKey):
-                raise TypeError(f"Expected DataKey, got {type(key).__name__}")
             if not key.is_file:
                 raise ValueError(f"Expected file DataKey, got '{key}'")
 
-            if isinstance(size, bool) or not isinstance(size, int):
-                raise TypeError(
-                    f"Expected int for 'size', got {type(size).__name__}"
-                )
             if size < 0:
                 raise ValueError(f"'size' must be >= 0, got {size}")
 
@@ -112,25 +101,7 @@ class DataDownloadResult:
     packs: tuple[BarPack, ...]
 
     def __post_init__(self) -> None:
-        if not isinstance(self.instrument, InstrumentInfo):
-            raise TypeError(
-                f"Expected InstrumentInfo, "
-                f"got {type(self.instrument).__name__}"
-            )
-        if not isinstance(self.md, MarketData):
-            raise TypeError(
-                f"Expected MarketData, got {type(self.md).__name__}"
-            )
-        if not isinstance(self.packs, tuple):
-            raise TypeError(
-                f"Expected tuple for 'packs', got {type(self.packs).__name__}"
-            )
-
         for pack in self.packs:
-            if not isinstance(pack, BarPack):
-                raise TypeError(
-                    f"Expected BarPack in 'packs', got {type(pack).__name__}"
-                )
             if pack.instrument != self.instrument:
                 raise ValueError(
                     f"Pack instrument mismatch: expected {self.instrument}, "
@@ -180,33 +151,7 @@ class DataConvertResult:
     items: tuple[tuple[Year, int], ...]
 
     def __post_init__(self) -> None:
-        if not isinstance(self.instrument, InstrumentInfo):
-            raise TypeError(
-                f"Expected InstrumentInfo, "
-                f"got {type(self.instrument).__name__}"
-            )
-        if not isinstance(self.source, MarketData):
-            raise TypeError(
-                f"Expected MarketData, got {type(self.source).__name__}"
-            )
-        if not isinstance(self.target, MarketData):
-            raise TypeError(
-                f"Expected MarketData, got {type(self.target).__name__}"
-            )
-        if not isinstance(self.items, tuple):
-            raise TypeError(
-                f"Expected tuple for 'items', got {type(self.items).__name__}"
-            )
-
-        for year, count in self.items:
-            if not isinstance(year, Year):
-                raise TypeError(
-                    f"Expected Year in 'items', got {type(year).__name__}"
-                )
-            if isinstance(count, bool) or not isinstance(count, int):
-                raise TypeError(
-                    f"Expected int for 'count', got {type(count).__name__}"
-                )
+        for _year, count in self.items:
             if count <= 0:
                 raise ValueError(f"'count' must be > 0, got {count}")
 
@@ -249,18 +194,6 @@ class DataConvertResult:
 @dataclass(frozen=True, slots=True)
 class DataUpdateResult:
     packs: tuple[BarPack, ...]
-
-    def __post_init__(self) -> None:
-        if not isinstance(self.packs, tuple):
-            raise TypeError(
-                f"Expected tuple for 'packs', got {type(self.packs).__name__}"
-            )
-
-        for pack in self.packs:
-            if not isinstance(pack, BarPack):
-                raise TypeError(
-                    f"Expected BarPack in 'packs', got {type(pack).__name__}"
-                )
 
     @property
     def is_empty(self) -> bool:
@@ -311,22 +244,9 @@ class DataPruneResult:
     removed: tuple[tuple[DataKey, int], ...]
 
     def __post_init__(self) -> None:
-        if not isinstance(self.removed, tuple):
-            raise TypeError(
-                f"Expected tuple for 'removed', "
-                f"got {type(self.removed).__name__}"
-            )
-
         for key, size in self.removed:
-            if not isinstance(key, DataKey):
-                raise TypeError(f"Expected DataKey, got {type(key).__name__}")
             if not key.is_file:
                 raise ValueError(f"Expected file DataKey, got '{key}'")
-
-            if isinstance(size, bool) or not isinstance(size, int):
-                raise TypeError(
-                    f"Expected int for 'size', got {type(size).__name__}"
-                )
             if size < 0:
                 raise ValueError(f"'size' must be >= 0, got {size}")
 
@@ -391,17 +311,6 @@ class DataPruneResult:
 class DataDeleteResult:
     key: DataKey
     deleted: bool
-
-    def __post_init__(self) -> None:
-        if not isinstance(self.key, DataKey):
-            raise TypeError(
-                f"Expected DataKey, got {type(self.key).__name__}"
-            )
-        if not isinstance(self.deleted, bool):
-            raise TypeError(
-                f"Expected bool for 'deleted', "
-                f"got {type(self.deleted).__name__}"
-            )
 
     def report(self) -> str:
         if self.deleted:

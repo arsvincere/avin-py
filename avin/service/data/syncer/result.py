@@ -24,17 +24,6 @@ class DataSyncResult:
     converted: tuple[ConvertTask, ...]
     is_status: bool = False
 
-    def __post_init__(self) -> None:
-        _check_tasks(self.downloaded, DownloadTask, "downloaded")
-        _check_tasks(self.updated, UpdateTask, "updated")
-        _check_tasks(self.converted, ConvertTask, "converted")
-
-        if not isinstance(self.is_status, bool):
-            raise TypeError(
-                f"Expected bool for 'is_status', "
-                f"got {type(self.is_status).__name__}"
-            )
-
     @property
     def is_empty(self) -> bool:
         return not (self.downloaded or self.updated or self.converted)
@@ -79,17 +68,3 @@ class DataSyncResult:
             alignments=aligns,
             summary=summary,
         )
-
-
-def _check_tasks(tasks: object, task_type: type, name: str) -> None:
-    if not isinstance(tasks, tuple):
-        raise TypeError(
-            f"Expected tuple for '{name}', got {type(tasks).__name__}"
-        )
-
-    for task in tasks:
-        if not isinstance(task, task_type):
-            raise TypeError(
-                f"Expected {task_type.__name__} in '{name}', "
-                f"got {type(task).__name__}"
-            )

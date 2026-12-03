@@ -21,16 +21,6 @@ class InstrumentCacheResult:
     packs: tuple[InstrumentPack, ...]
 
     def __post_init__(self) -> None:
-        if not isinstance(self.provider, Provider):
-            raise TypeError(
-                f"Expected Provider, got {type(self.provider).__name__}"
-            )
-
-        if not isinstance(self.packs, tuple):
-            raise TypeError(
-                f"Expected tuple for 'packs', got {type(self.packs).__name__}"
-            )
-
         if not self.packs:
             raise ValueError(
                 f"InstrumentCacheResult [{self.provider}] "
@@ -38,11 +28,6 @@ class InstrumentCacheResult:
             )
 
         for pack in self.packs:
-            if not isinstance(pack, InstrumentPack):
-                raise TypeError(
-                    f"Expected InstrumentPack in 'packs', "
-                    f"got {type(pack).__name__}"
-                )
             if pack.provider is not self.provider:
                 raise ValueError(
                     f"Pack provider mismatch: expected {self.provider}, "
@@ -79,30 +64,13 @@ class InstrumentInfoResult:
     items: tuple[tuple[InstrumentsKey, int, int], ...]
 
     def __post_init__(self) -> None:
-        if not isinstance(self.items, tuple):
-            raise TypeError(
-                f"Expected tuple for 'items', got {type(self.items).__name__}"
-            )
-
         for key, count, size in self.items:
-            if not isinstance(key, InstrumentsKey):
-                raise TypeError(
-                    f"Expected InstrumentsKey, got {type(key).__name__}"
-                )
             if not key.is_file:
                 raise ValueError(f"Expected file InstrumentsKey, got '{key}'")
 
-            if isinstance(count, bool) or not isinstance(count, int):
-                raise TypeError(
-                    f"Expected int for 'count', got {type(count).__name__}"
-                )
             if count <= 0:
                 raise ValueError(f"'count' must be > 0, got {count}")
 
-            if isinstance(size, bool) or not isinstance(size, int):
-                raise TypeError(
-                    f"Expected int for 'size', got {type(size).__name__}"
-                )
             if size < 0:
                 raise ValueError(f"'size' must be >= 0, got {size}")
 
@@ -152,20 +120,6 @@ class InstrumentInfoResult:
 class InstrumentPruneResult:
     removed: tuple[Provider, ...]
 
-    def __post_init__(self) -> None:
-        if not isinstance(self.removed, tuple):
-            raise TypeError(
-                f"Expected tuple for 'removed', "
-                f"got {type(self.removed).__name__}"
-            )
-
-        for provider in self.removed:
-            if not isinstance(provider, Provider):
-                raise TypeError(
-                    f"Expected Provider in 'removed', "
-                    f"got {type(provider).__name__}"
-                )
-
     @property
     def is_empty(self) -> bool:
         return not self.removed
@@ -175,6 +129,7 @@ class InstrumentPruneResult:
             return "Nothing to prune."
 
         names = ", ".join(str(p) for p in self.removed)
+
         return f"Pruned cached instruments for: {names}."
 
 
@@ -183,19 +138,8 @@ class InstrumentDeleteResult:
     provider: Provider
     deleted: bool
 
-    def __post_init__(self) -> None:
-        if not isinstance(self.provider, Provider):
-            raise TypeError(
-                f"Expected Provider, got {type(self.provider).__name__}"
-            )
-
-        if not isinstance(self.deleted, bool):
-            raise TypeError(
-                f"Expected bool for 'deleted', "
-                f"got {type(self.deleted).__name__}"
-            )
-
     def report(self) -> str:
         if self.deleted:
             return f"Deleted cached instruments for {self.provider}."
+
         return f"No cached instruments found for {self.provider}."

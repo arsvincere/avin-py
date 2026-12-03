@@ -18,9 +18,6 @@ class Ticker:
     value: str
 
     def __post_init__(self) -> None:
-        if not isinstance(self.value, str):
-            raise TypeError(f"Expected str, got {type(self.value).__name__}")
-
         normalized = self.value.strip().upper()
         if not normalized:
             raise ValueError("Ticker cannot be empty")

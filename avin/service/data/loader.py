@@ -24,24 +24,6 @@ class DataLoader:
         storage: DataStorage,
         default_bars_count: int,
     ) -> None:
-        if not isinstance(info, InstrumentInfo):
-            raise TypeError(
-                f"Expected InstrumentInfo, got {type(info).__name__}"
-            )
-
-        if not isinstance(storage, DataStorage):
-            raise TypeError(
-                f"Expected DataStorage, got {type(storage).__name__}"
-            )
-
-        if not isinstance(default_bars_count, int) or isinstance(
-            default_bars_count, bool
-        ):
-            raise TypeError(
-                "Expected int for 'default_bars_count', "
-                f"got {type(default_bars_count).__name__}"
-            )
-
         if default_bars_count < 1:
             raise ValueError(
                 f"'default_bars_count' must be >= 1, got {default_bars_count}"
@@ -69,17 +51,10 @@ class DataLoader:
             raise LookupError(f"No bars found for '{self._info.iid}' ({tf})")
 
         bars = bars_from_df(df)
+
         return Chart(self._info.iid, tf, bars)
 
     def load_chart_range(self, tf: TimeFrame, time_range: TimeRange) -> Chart:
-        if not isinstance(tf, TimeFrame):
-            raise TypeError(f"Expected TimeFrame, got {type(tf).__name__}")
-
-        if not isinstance(time_range, TimeRange):
-            raise TypeError(
-                f"Expected TimeRange, got {type(time_range).__name__}"
-            )
-
         md_key = DataKey(
             self._info.provider,
             self._info.iid,
@@ -92,4 +67,5 @@ class DataLoader:
             )
 
         bars = bars_from_df(df)
+
         return Chart(self._info.iid, tf, bars)

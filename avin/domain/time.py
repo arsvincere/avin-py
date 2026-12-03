@@ -28,8 +28,6 @@ class Time(msgspec.Struct, frozen=True, order=True):
     def __str__(self) -> str:
         dt = self.dt()
 
-        # if dt.microsecond:
-        #     return dt.strftime("%Y-%m-%d %H:%M:%S.%f")
         if dt.second:
             return dt.strftime("%Y-%m-%d %H:%M:%S")
         if dt.hour or dt.minute:
@@ -50,9 +48,6 @@ class Time(msgspec.Struct, frozen=True, order=True):
 
     @classmethod
     def from_str(cls, s: str) -> Time:
-        if not isinstance(s, str):
-            raise TypeError(f"Expected str, got {type(s).__name__}")
-
         normalized = s.strip()
         for fmt in _STR_FORMATS:
             try:
@@ -63,16 +58,12 @@ class Time(msgspec.Struct, frozen=True, order=True):
 
         raise ValueError(
             f"Invalid time string '{s}'. "
-            # "Expected formats: YYYY-MM-DD HH:MM:SS.ffffff, "
             "Expected formats: "
             "YYYY-MM-DD HH:MM:SS, YYYY-MM-DD HH:MM, or YYYY-MM-DD"
         )
 
     @classmethod
     def from_dt(cls, dt: DateTime) -> Time:
-        if not isinstance(dt, DateTime):
-            raise TypeError(f"Expected datetime, got {type(dt).__name__}")
-
         if dt.tzinfo != UTC:
             raise ValueError(f"Expected UTC datetime, got {dt.tzinfo}")
 
@@ -86,7 +77,6 @@ class Time(msgspec.Struct, frozen=True, order=True):
 _EPOCH = DateTime(1970, 1, 1, tzinfo=UTC)
 _SECONDS_PER_DAY = 86_400
 _STR_FORMATS = (
-    "%Y-%m-%d %H:%M:%S.%f",
     "%Y-%m-%d %H:%M:%S",
     "%Y-%m-%d %H:%M",
     "%Y-%m-%d",
