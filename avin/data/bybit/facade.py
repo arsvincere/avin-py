@@ -26,8 +26,8 @@ from avin.domain.timeframe import TimeFrame
 
 log = logging.getLogger(__name__)
 
-_MAX_ATTEMPTS = 3
-_RETRY_DELAY_SEC = 10
+_MAX_ATTEMPTS = 5
+_RETRY_DELAY_SEC = 15
 _BYBIT_LAUNCH_TIME = Time.from_str("2018-03-01")
 _BYBIT_SPOT_LAUNCH_TIME = Time.from_str("2021-07-01")
 
