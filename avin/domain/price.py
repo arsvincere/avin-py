@@ -8,13 +8,13 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+
+import msgspec
 
 from avin.fmt import format_float
 
 
-@dataclass(frozen=True, slots=True, order=True)
-class Price:
+class Price(msgspec.Struct, frozen=True, order=True):
     value: float
 
     def __post_init__(self) -> None:
@@ -22,7 +22,7 @@ class Price:
         if not math.isfinite(val):
             raise ValueError(f"Price must be finite, got {self.value!r}")
 
-        object.__setattr__(self, "value", val)
+        self.__setattr__("value", val)
 
     def __str__(self) -> str:
         return format_float(self.value)

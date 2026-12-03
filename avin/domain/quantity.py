@@ -8,12 +8,12 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 from decimal import Decimal
 
+import msgspec
 
-@dataclass(frozen=True, slots=True, order=True)
-class Quantity:
+
+class Quantity(msgspec.Struct, frozen=True, order=True):
     value: float
 
     def __post_init__(self) -> None:
@@ -26,7 +26,7 @@ class Quantity:
                 f"Quantity cannot be negative, got {self.value!r}"
             )
 
-        object.__setattr__(self, "value", val)
+        self.__setattr__("value", val)
 
     def __str__(self) -> str:
         return format(Decimal(str(self.value)), "f")
