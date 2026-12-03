@@ -1,0 +1,46 @@
+# ────────────────────────────────────────────────────────────────────────────
+#  AVIN
+#  Understand the market before trading it.
+#
+#  https://avin.info
+# ────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+import msgspec
+
+from avin.domain.amount import Amount
+from avin.domain.id import Id
+from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.order.base_order import BaseOrder
+from avin.domain.order.fill import Fill
+from avin.domain.order.order_kind import OrderKind
+from avin.domain.order.order_status import OrderStatus
+from avin.domain.order.side import Side
+from avin.domain.price import Price
+from avin.domain.quantity import Quantity
+
+
+class StopOrder(
+    BaseOrder, msgspec.Struct, tag=OrderKind.STOP.value, tag_field="kind"
+):
+    id: Id
+    iid: InstrumentId
+    side: Side
+    qty: Quantity
+    stop_price: Price
+    reduce_only: bool
+    fills: list[Fill]
+    broker_id: str | None
+    status: OrderStatus
+
+    def __str__(self) -> str:
+        val = Amount(self.stop_price.value * self.qty.value)
+        return (
+            f"{self.kind} [{self.status}] {self.side} {self.iid.ticker} "
+            f"{self.stop_price} * {self.qty} ~ {val}"
+        )
+
+    @property
+    def kind(self) -> OrderKind:
+        return OrderKind.STOP

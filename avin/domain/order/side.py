@@ -10,18 +10,18 @@ from __future__ import annotations
 import enum
 
 
-class Side(enum.Enum):
-    BUY = "Buy"
-    SELL = "Sell"
+class Side(enum.IntEnum):
+    BUY = 1
+    SELL = -1
 
     def __str__(self) -> str:
-        return self.value
-
-    def key(self) -> str:
-        return self.name.lower()
+        return "Buy" if self is Side.BUY else "Sell"
 
     def opposite(self) -> Side:
         return Side.SELL if self is Side.BUY else Side.BUY
+
+    def key(self) -> str:
+        return self.name.lower()
 
     @classmethod
     def from_key(cls, key: str) -> Side:
