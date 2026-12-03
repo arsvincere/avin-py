@@ -189,31 +189,31 @@ def _eval_feat_summary(
 
 
 # dbg
-if __name__ == "__main__":
-    bars_df = pl.DataFrame(
-        {
-            "timestamp": [
-                1_700_000_000_000_000_000 + i * 300_000_000_000
-                for i in range(5)
-            ],
-            "open": [100.0, 101.0, 102.0, 101.5, 103.0],
-            "high": [102.0, 103.5, 104.0, 103.0, 106.0],
-            "low": [99.5, 100.5, 101.0, 100.0, 102.5],
-            "close": [101.0, 102.0, 101.5, 103.0, 105.5],
-            "volume": [12.5, 25.0, 18.0, 40.0, 55.0],
-        }
-    )
-
-    iid = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
-    tf = TimeFrame.M5
-    feats = (BarFeat.RANGE, BarFeat.BODY, BarFeat.VAL)
-
-    feat_df = BarStat.eval_features(bars_df, feats=feats)
-    dists = {feat: BarStat.eval_dist(feat_df, feat) for feat in feats}
-    summary = BarStat.eval_summary(iid, tf, feat_df, dists)
-
-    print(summary)
-    print()
-    print(summary[BarFeat.RANGE])
-    print()
-    print(summary[BarFeat.RANGE].sz_bins)
+# if __name__ == "__main__":
+#     bars_df = pl.DataFrame(
+#         {
+#             "timestamp": [
+#                 1_700_000_000_000_000_000 + i * 300_000_000_000
+#                 for i in range(5)
+#             ],
+#             "open": [100.0, 101.0, 102.0, 101.5, 103.0],
+#             "high": [102.0, 103.5, 104.0, 103.0, 106.0],
+#             "low": [99.5, 100.5, 101.0, 100.0, 102.5],
+#             "close": [101.0, 102.0, 101.5, 103.0, 105.5],
+#             "volume": [12.5, 25.0, 18.0, 40.0, 55.0],
+#         }
+#     )
+#
+#     iid = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
+#     tf = TimeFrame.M5
+#     feats = (BarFeat.RANGE, BarFeat.BODY, BarFeat.VAL)
+#
+#     feat_df = BarStat.eval_features(bars_df, feats=feats)
+#     dists = {feat: BarStat.eval_dist(feat_df, feat) for feat in feats}
+#     summary = BarStat.eval_summary(iid, tf, feat_df, dists)
+#
+#     print(summary)
+#     print()
+#     print(summary[BarFeat.RANGE])
+#     print()
+#     print(summary[BarFeat.RANGE].sz_bins)

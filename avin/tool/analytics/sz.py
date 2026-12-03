@@ -150,17 +150,17 @@ _SZ_THRESHOLDS: tuple[tuple[float, Sz], ...] = (
 )
 
 # dbg
-if __name__ == "__main__":
-    import polars as pl
-
-    s = pl.Series(
-        "amp",
-        range(0, 101, 1),
-    )
-    dist = Dist.from_series(s)
-    bins = SzBins.from_dist(dist)
-
-    print(dist, "\n")
-    print(bins, "\n")
-    for v in range(0, 101, 1):
-        print(f"val={v:.2f} -> {bins.sz(v)}")
+# if __name__ == "__main__":
+#     import polars as pl
+#
+#     s = pl.Series(
+#         "amp",
+#         range(0, 101, 1),
+#     )
+#     dist = Dist.from_series(s)
+#     bins = SzBins.from_dist(dist)
+#
+#     print(dist, "\n")
+#     print(bins, "\n")
+#     for v in range(0, 101, 1):
+#         print(f"val={v:.2f} -> {bins.sz(v)}")

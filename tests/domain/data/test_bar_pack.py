@@ -164,3 +164,56 @@ class TestBarPack:
 
         with pytest.raises(ValueError, match="not aligned to timeframe"):
             BarPack(_make_instrument(), TimeFrame.M1, _make_range(), bars)
+
+    @pytest.mark.parametrize(
+        ("bar", "match"),
+        [
+            (
+                Bar(
+                    Time.from_str("2026-01-01 10:00"),
+                    float("nan"),
+                    11.0,
+                    9.0,
+                    10.5,
+                    100.0,
+                ),
+                "must be finite",
+            ),
+            (
+                Bar(
+                    Time.from_str("2026-01-01 10:00"),
+                    12.0,
+                    11.0,
+                    9.0,
+                    10.5,
+                    100.0,
+                ),
+                "Bar open is outside range",
+            ),
+            (
+                Bar(
+                    Time.from_str("2026-01-01 10:00"),
+                    10.0,
+                    11.0,
+                    9.0,
+                    8.5,
+                    100.0,
+                ),
+                "Bar close is outside range",
+            ),
+            (
+                Bar(
+                    Time.from_str("2026-01-01 10:00"),
+                    10.0,
+                    11.0,
+                    9.0,
+                    10.5,
+                    -1.0,
+                ),
+                "Bar volume is negative",
+            ),
+        ],
+    )
+    def test_reject_invalid_ohlcv(self, bar: Bar, match: str) -> None:
+        with pytest.raises(ValueError, match=match):
+            BarPack(_make_instrument(), TimeFrame.M1, _make_range(), [bar])

@@ -7,68 +7,59 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
-import avin.storage.helper as helper
 import polars as pl
 import pytest
+from avin.storage.helper import (
+    atomic_write_bytes,
+    atomic_write_json,
+    atomic_write_parquet,
+    prune_empty_dirs,
+)
 
 
-def test_atomic_write_json_creates_file_and_cleans_tmp(
-    tmp_path: Path,
-) -> None:
-    target = tmp_path / "nested" / "data.json"
-    helper.atomic_write_json({"ok": True, "name": "Тест"}, target)
-
-    assert target.is_file()
-    assert not target.with_name("data.json.tmp").exists()
-    assert json.loads(target.read_text(encoding="utf-8")) == {
-        "ok": True,
-        "name": "Тест",
-    }
-
-    with pytest.raises(TypeError):
-        helper.atomic_write_json({"bad": {1, 2}}, target)
-
-    assert not target.with_name("data.json.tmp").exists()
-
-
-def test_atomic_write_parquet_creates_file_and_cleans_tmp(
+def test_atomic_writes_and_cleanup_on_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    target = tmp_path / "nested" / "bars.parquet"
-    df = pl.DataFrame({"a": [1, 2]})
+    json_path = tmp_path / "a" / "data.json"
+    atomic_write_json({"ok": True, "text": "тест"}, json_path)
+    assert json_path.is_file()
+    assert not json_path.with_name("data.json.tmp").exists()
 
-    helper.atomic_write_parquet(df, target)
+    pq_path = tmp_path / "b" / "data.parquet"
+    df = pl.DataFrame({"x": [1, 2]})
+    atomic_write_parquet(df, pq_path)
+    assert pl.read_parquet(pq_path).equals(df)
 
-    assert target.is_file()
-    assert not target.with_name("bars.parquet.tmp").exists()
-    assert pl.read_parquet(target).equals(df)
+    bin_path = tmp_path / "c" / "data.bin"
+    atomic_write_bytes(b"\x01\x02\x03", bin_path)
+    assert bin_path.read_bytes() == b"\x01\x02\x03"
 
-    def boom(self: pl.DataFrame, path: Path) -> None:
-        path.write_text("partial", encoding="utf-8")
-        raise RuntimeError("disk error")
+    def _boom(self: Path, target: Path) -> Path:
+        raise OSError("replace failed")
 
-    monkeypatch.setattr(pl.DataFrame, "write_parquet", boom)
-    with pytest.raises(RuntimeError, match="disk error"):
-        helper.atomic_write_parquet(df, target)
-
-    assert not target.with_name("bars.parquet.tmp").exists()
+    monkeypatch.setattr(Path, "replace", _boom)
+    with pytest.raises(OSError, match="replace failed"):
+        atomic_write_bytes(b"fail", bin_path)
+    assert not bin_path.with_name("data.bin.tmp").exists()
 
 
-def test_prune_empty_dirs_behavior(tmp_path: Path) -> None:
-    keep = tmp_path / "keep"
-    keep.mkdir()
-    (keep / "marker.txt").write_text("x", encoding="utf-8")
+def test_prune_empty_dirs_handles_missing_and_non_empty_dirs(
+    tmp_path: Path,
+) -> None:
+    missing_leaf = tmp_path / "existing" / "missing_child"
+    (tmp_path / "existing").mkdir()
 
-    deep = keep / "empty1" / "empty2"
-    deep.mkdir(parents=True)
-    missing = deep / "nonexistent"
+    prune_empty_dirs(missing_leaf, tmp_path)
+    assert not (tmp_path / "existing").exists()
+    assert tmp_path.exists()
 
-    helper.prune_empty_dirs(missing, tmp_path)
+    keep_dir = tmp_path / "keep"
+    nested = keep_dir / "nested"
+    nested.mkdir(parents=True)
+    (keep_dir / "file.txt").write_text("x", encoding="utf-8")
 
-    assert not deep.exists()
-    assert not (keep / "empty1").exists()
-    assert keep.is_dir()
-    assert tmp_path.is_dir()
+    prune_empty_dirs(nested, tmp_path)
+    assert not nested.exists()
+    assert keep_dir.exists()

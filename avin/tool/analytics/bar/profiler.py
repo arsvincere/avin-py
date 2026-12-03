@@ -225,7 +225,7 @@ def _cached_load_dist(
     return msgspec.msgpack.decode(raw, type=Dist)
 
 
-def _dist_name(feat) -> str:
+def _dist_name(feat: BarFeat) -> str:
     return f"bar.{feat}_dist"
 
 
