@@ -24,18 +24,19 @@ from avin.service.provider import DataProvider
 from avin.storage.instruments import InstrumentsStorage
 from avin.storage.instruments_key import InstrumentsKey
 
-_cache: dict[InstrumentsKey, dict[InstrumentId, InstrumentInfo]] = {}
-
 
 class InstrumentsService:
     def __init__(self, storage: InstrumentsStorage) -> None:
         self._storage = storage
+        self._cache: dict[
+            InstrumentsKey, dict[InstrumentId, InstrumentInfo]
+        ] = {}
 
     def get_instrument(
         self, provider: Provider, iid: InstrumentId
     ) -> InstrumentInfo:
         key = InstrumentsKey(provider, iid.exchange, iid.category)
-        bucket = _get_bucket(self._storage, key)
+        bucket = self._get_bucket(self._storage, key)
         instrument = bucket.get(iid)
         if instrument is None:
             raise LookupError(f"Instrument '{iid}' not found for {provider}")
@@ -53,7 +54,7 @@ class InstrumentsService:
 
         result: list[InstrumentInfo] = []
         for key in keys:
-            bucket = _get_bucket(self._storage, key)
+            bucket = self._get_bucket(self._storage, key)
             result.extend(bucket.values())
 
         if not result:
@@ -82,14 +83,14 @@ class InstrumentsService:
         if not query:
             result: list[InstrumentInfo] = []
             for key in keys:
-                bucket = _get_bucket(self._storage, key)
+                bucket = self._get_bucket(self._storage, key)
                 result.extend(bucket.values())
             return result
 
         by_id: list[InstrumentInfo] = []
         by_name: list[InstrumentInfo] = []
         for key in keys:
-            instruments = _get_bucket(self._storage, key).values()
+            instruments = self._get_bucket(self._storage, key).values()
             for i in instruments:
                 if query in str(i.iid).lower():
                     by_id.append(i)
@@ -100,12 +101,12 @@ class InstrumentsService:
 
     def cache(self, provider: Provider) -> InstrumentCacheResult:
         packs = DataProvider.fetch_instruments(provider)
-        _evict_provider(provider)
+        self._evict_provider(provider)
 
         for pack in packs:
             key = InstrumentsKey(pack.provider, pack.exchange, pack.category)
             self._storage.save(key, pack)
-            _cache[key] = {info.iid: info for info in pack}
+            self._cache[key] = {info.iid: info for info in pack}
 
         return InstrumentCacheResult(provider, tuple(packs))
 
@@ -129,7 +130,7 @@ class InstrumentsService:
 
         for provider in remove:
             self._storage.delete(InstrumentsKey(provider))
-            _evict_provider(provider)
+            self._evict_provider(provider)
 
         return InstrumentPruneResult(tuple(remove))
 
@@ -138,24 +139,22 @@ class InstrumentsService:
         existed = self._storage.is_exist(key)
         if existed:
             self._storage.delete(key)
-        _evict_provider(provider)
+        self._evict_provider(provider)
 
         return InstrumentDeleteResult(provider, existed)
 
+    def _get_bucket(
+        self, storage: InstrumentsStorage, key: InstrumentsKey
+    ) -> dict[InstrumentId, InstrumentInfo]:
+        bucket = self._cache.get(key)
+        if bucket is None:
+            instruments = storage.load(key)
+            bucket = {info.iid: info for info in instruments}
+            self._cache[key] = bucket
 
-def _get_bucket(
-    storage: InstrumentsStorage, key: InstrumentsKey
-) -> dict[InstrumentId, InstrumentInfo]:
-    bucket = _cache.get(key)
-    if bucket is None:
-        instruments = storage.load(key)
-        bucket = {info.iid: info for info in instruments}
-        _cache[key] = bucket
+        return bucket
 
-    return bucket
-
-
-def _evict_provider(provider: Provider) -> None:
-    stale = [key for key in _cache if key.provider is provider]
-    for key in stale:
-        del _cache[key]
+    def _evict_provider(self, provider: Provider) -> None:
+        stale = [key for key in self._cache if key.provider is provider]
+        for key in stale:
+            del self._cache[key]

@@ -10,7 +10,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-import avin.service.instruments.service as service_mod
 import pytest
 from avin.cli.instruments import instruments
 from avin.data.bybit.facade import BybitProvider
@@ -59,9 +58,8 @@ def _instrument(
 
 @pytest.fixture
 def env(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> tuple[CliRunner, InstrumentsStorage, list[Provider], object]:
-    monkeypatch.setattr(service_mod, "_cache", {})
     inst_storage = InstrumentsStorage(tmp_path / "instruments")
     data_storage = DataStorage(tmp_path / "market_data")
     analytics_storage = AnalyticsStorage(tmp_path / "analytics")

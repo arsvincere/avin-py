@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import avin.service.instruments.service as service_mod
 import pytest
 from avin.data.bybit.facade import BybitProvider
 from avin.domain.data.instrument_pack import InstrumentPack
@@ -23,11 +22,6 @@ from avin.domain.market.quantity import Quantity
 from avin.service.instruments.service import InstrumentsService
 from avin.storage.instruments import InstrumentsStorage
 from avin.storage.instruments_key import InstrumentsKey
-
-
-@pytest.fixture(autouse=True)
-def _clear_cache(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(service_mod, "_cache", {})
 
 
 def _instrument(
@@ -127,12 +121,12 @@ def test_delete_existing_and_missing_evicts_memory_cache(
 
     service = InstrumentsService(storage)
     assert service.get_instrument(Provider.BYBIT, btc.iid) == btc
-    assert key in service_mod._cache
+    assert key in service._cache
 
     res = service.delete(Provider.BYBIT)
     assert res.deleted is True
     assert not storage.is_exist(key)
-    assert key not in service_mod._cache
+    assert key not in service._cache
 
     res_again = service.delete(Provider.BYBIT)
     assert res_again.deleted is False
@@ -150,13 +144,13 @@ def test_prune_removes_disallowed_and_evicts_cache(tmp_path: Path) -> None:
 
     service = InstrumentsService(storage)
     service.get_instrument(Provider.TBANK, sber.iid)
-    assert tbank_key in service_mod._cache
+    assert tbank_key in service._cache
 
     res = service.prune([Provider.BYBIT])
     assert res.removed == (Provider.TBANK,)
     assert storage.is_exist(bybit_key)
     assert not storage.is_exist(tbank_key)
-    assert tbank_key not in service_mod._cache
+    assert tbank_key not in service._cache
 
     res_noop = service.prune([Provider.BYBIT])
     assert res_noop.is_empty
