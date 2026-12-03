@@ -16,34 +16,40 @@ default:
         --list-prefix '  → '
 
 # ----------------------------------------------------------------------------
-# Environment
+# Prepare
 # ----------------------------------------------------------------------------
 
 # Create local cache dir
-[group('Environment')]
+[group('Prepare')]
 cache:
     mkdir -p .cache
 
 # Create python venv if missing (.venv)
-[group('Environment')]
+[group('Prepare')]
 venv:
     @if [ ! -d "{{venv}}" ]; then \
         uv venv --python {{python_version}} {{venv}}; \
     fi
 
+# Install git hooks
+[group('Prepare')]
+install-hooks:
+    chmod +x script/hooks/commit-msg
+    git config core.hooksPath script/hooks
+
 # Install AVIN in editable mode
-[group('Environment')]
+[group('Prepare')]
 install: venv cache
     uv sync --no-dev --inexact
 
 # Install AVIN with dev dependencies
-[group('Environment')]
+[group('Prepare')]
 install-dev: venv cache
     uv sync --group dev --inexact
     just install-tbank
 
 # Install T-Bank SDK from custom registry
-[group('Environment')]
+[group('Prepare')]
 install-tbank: venv
     uv pip install t-tech-investments==1.49.2 \
         --allow-insecure-host opensource.tbank.ru \

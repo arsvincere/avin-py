@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -e
+
+# Пропускаем проверки во время интерактивного rebase / squash в lazygit
+if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+    exit 0
+fi
+
+MSG_FILE="$1"
+FIRST_LINE=$(head -n 1 "$MSG_FILE")
+
+# Пропускаем черновые коммиты вида ".commit ..."
+if [[ "$FIRST_LINE" == .* ]]; then
+    exit 0
+fi
+
+just pre-commit
