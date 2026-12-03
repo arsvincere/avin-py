@@ -34,7 +34,7 @@ class Check:
 
 def run(cmd: list[str]) -> tuple[bool, str]:
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # noqa
             cmd,
             cwd=ROOT,
             text=True,
@@ -129,6 +129,7 @@ def main() -> int:
         venv_import_check("polars"),
         venv_import_check("PyQt6"),
         venv_import_check("t_tech"),
+        venv_import_check("pybit"),
     ]
 
     print_header()
