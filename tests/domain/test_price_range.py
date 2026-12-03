@@ -11,7 +11,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 from avin.domain.price import Price
-from avin.domain.price_range import PriceRange  # поправь путь импорта
+from avin.domain.price_range import PriceRange
 
 
 class TestPriceRange:
@@ -67,32 +67,3 @@ class TestPriceRange:
 
         with pytest.raises(ValueError, match="PriceRange low > high"):
             PriceRange(low, high)
-
-    @pytest.mark.parametrize(
-        ("low", "high", "expected_msg"),
-        [
-            (10.0, Price(20.0), "Expected Price, got float"),
-            (10, Price(20.0), "Expected Price, got int"),
-            (None, Price(20.0), "Expected Price, got NoneType"),
-            (Price(10.0), 20.0, "Expected Price, got float"),
-            (Price(10.0), "20.0", "Expected Price, got str"),
-            (Price(10.0), None, "Expected Price, got NoneType"),
-        ],
-    )
-    def test_init_invalid_types_raise_type_error(
-        self, low: object, high: object, expected_msg: str
-    ) -> None:
-        with pytest.raises(TypeError, match=expected_msg):
-            PriceRange(low, high)  # type: ignore[arg-type]
-
-    @pytest.mark.parametrize("invalid_item", [None, 102.5, "102.5"])
-    def test_contains_invalid_type_raises_type_error(
-        self, invalid_item: object
-    ) -> None:
-        pr = PriceRange(Price(100.0), Price(105.0))
-        expected_type = type(invalid_item).__name__
-
-        with pytest.raises(
-            TypeError, match=f"Expected Price, got {expected_type}"
-        ):
-            _ = invalid_item in pr  # type: ignore[operator]

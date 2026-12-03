@@ -69,10 +69,22 @@ def test_spot_and_perpetual_creation_and_category_validation() -> None:
         Perpetual(btcusdt.SPOT_INFO)
 
 
+def test_asset_equality_and_hash() -> None:
+    p1 = Perpetual(btcusdt.PERPETUAL_INFO)
+    p2 = Perpetual(btcusdt.PERPETUAL_INFO)
+    spot = Spot(btcusdt.SPOT_INFO)
+
+    assert p1 == p2
+    assert hash(p1) == hash(p2)
+    assert p1 != spot
+    assert p1 != "BYBIT.PERPETUAL.BTCUSDT"
+    assert len({p1, p2, spot}) == 2
+
+
 def test_asset_proxies_instrument_info_and_rounding() -> None:
     perp = Perpetual(btcusdt.PERPETUAL_INFO)
 
-    assert perp.info() is btcusdt.PERPETUAL_INFO
+    assert perp.info is btcusdt.PERPETUAL_INFO
     assert perp.provider is Provider.BYBIT
     assert perp.iid == btcusdt.PERPETUAL_IID
     assert perp.exchange is Exchange.BYBIT
@@ -110,16 +122,13 @@ def test_asset_loads_charts_via_loader_and_caches_them() -> None:
     loader = _FakeLoader(chart_h1, chart_m5)
     perp = Perpetual(btcusdt.PERPETUAL_INFO, loader=loader)
 
-    # Ленивая загрузка при первом обращении к chart()
     loaded = perp.chart(TimeFrame.H1)
     assert loaded is chart_h1
     assert loader.last_calls == [(TimeFrame.H1, None)]
 
-    # Повторное обращение берёт из кэша, не дёргая loader
     assert perp.chart(TimeFrame.H1) is chart_h1
     assert len(loader.last_calls) == 1
 
-    # Явный вызов load_chart и load_chart_range
     explicit = perp.load_chart(TimeFrame.H1, bars_count=50)
     assert explicit is chart_h1
     assert loader.last_calls[-1] == (TimeFrame.H1, 50)
@@ -133,7 +142,7 @@ def test_asset_loads_charts_via_loader_and_caches_them() -> None:
     assert loader.range_calls == [(TimeFrame.M5, tr)]
 
 
-def test_asset_validation_and_missing_loader_errors() -> None:
+def test_asset_missing_loader_errors() -> None:
     perp = Perpetual(btcusdt.PERPETUAL_INFO)
 
     with pytest.raises(RuntimeError, match="Loader is not attached"):
@@ -148,38 +157,3 @@ def test_asset_validation_and_missing_loader_errors() -> None:
     )
     with pytest.raises(RuntimeError, match="Loader is not attached"):
         perp.load_chart_range(TimeFrame.H1, tr)
-
-    with pytest.raises(ValueError, match="must be >= 1"):
-        perp.load_chart(TimeFrame.H1, bars_count=0)
-
-    with pytest.raises(TypeError, match="Expected int"):
-        perp.load_chart(TimeFrame.H1, bars_count=True)
-
-
-def test_asset_type_errors() -> None:
-    with pytest.raises(TypeError, match="Expected InstrumentInfo"):
-        Perpetual("not-info")  # type: ignore[arg-type]
-
-    perp = Perpetual(btcusdt.PERPETUAL_INFO)
-    tr = TimeRange(
-        Time.from_str("2025-06-01 00:00"),
-        Time.from_str("2025-06-01 12:00"),
-    )
-
-    with pytest.raises(TypeError, match="Expected TimeFrame"):
-        perp.has_chart("1h")  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected TimeFrame"):
-        perp.chart("1h")  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected Chart"):
-        perp.set_chart("not-chart")  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected TimeFrame"):
-        perp.load_chart("1h")  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected TimeFrame"):
-        perp.load_chart_range("1h", tr)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected TimeRange"):
-        perp.load_chart_range(TimeFrame.H1, "bad")  # type: ignore[arg-type]

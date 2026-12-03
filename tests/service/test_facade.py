@@ -10,11 +10,15 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from avin.service.analytics.service import AnalyticsService
 from avin.service.data.service import DataService
 from avin.service.facade import Service
 from avin.service.instruments.service import InstrumentsService
+from avin.service.watchlist.service import WatchlistService
+from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.instruments import InstrumentsStorage
+from avin.storage.watchlist import WatchlistStorage
 from avin.workspace.workspace import Workspace
 
 
@@ -35,30 +39,49 @@ def test_service_with_workspace_caches_subservices(
     assert data_first is data_second
     assert data_first._instruments is inst_first
 
+    analytics_first = service.analytics
+    analytics_second = service.analytics
+    assert isinstance(analytics_first, AnalyticsService)
+    assert analytics_first is analytics_second
+
+    watchlist_first = service.watchlist
+    watchlist_second = service.watchlist
+    assert isinstance(watchlist_first, WatchlistService)
+    assert watchlist_first is watchlist_second
+
 
 def test_service_with_explicit_storages(tmp_path: Path) -> None:
     inst_storage = InstrumentsStorage(tmp_path / "instruments")
     data_storage = DataStorage(tmp_path / "market_data")
+    analytics_storage = AnalyticsStorage(tmp_path / "analytics")
+    watchlist_storage = WatchlistStorage(tmp_path / "watchlist")
 
     service = Service(
         instruments_storage=inst_storage,
         data_storage=data_storage,
+        analytics_storage=analytics_storage,
+        watchlist_storage=watchlist_storage,
     )
 
     assert isinstance(service.instruments, InstrumentsService)
     assert service.instruments._storage is inst_storage
     assert isinstance(service.data, DataService)
     assert service.data._storage is data_storage
+    assert isinstance(service.analytics, AnalyticsService)
+    assert service.analytics._storage is analytics_storage
+    assert isinstance(service.watchlist, WatchlistService)
+    assert service.watchlist._storage is watchlist_storage
 
 
 def test_service_invalid_init_raises(tmp_path: Path) -> None:
-    with pytest.raises(TypeError, match="Expected Workspace"):
-        Service("not-a-workspace")  # type: ignore[arg-type]
-
-    with pytest.raises(ValueError, match="Either 'ws' or both storages"):
+    with pytest.raises(
+        ValueError, match="Either 'ws' or all storages must be provided"
+    ):
         Service()
 
-    with pytest.raises(ValueError, match="Either 'ws' or both storages"):
+    with pytest.raises(
+        ValueError, match="Either 'ws' or all storages must be provided"
+    ):
         Service(instruments_storage=InstrumentsStorage(tmp_path))
 
 
@@ -75,9 +98,10 @@ def _make_workspace(
         'log = "log"\n'
         'market_data = "market_data"\n'
         'instruments = "instruments"\n'
+        'analytics = "analytics"\n'
+        'watchlist = "watchlist"\n'
         'search = "search"\n'
-        'test = "test"\n'
-        'watchlist = "watchlist"\n',
+        'test = "test"\n',
         encoding="utf-8",
     )
     (cfg_dir / "config.toml").write_text(

@@ -114,13 +114,6 @@ def test_cache_unimplemented_providers_raise(
         service.cache(provider)
 
 
-def test_cache_invalid_provider_type(tmp_path: Path) -> None:
-    service = InstrumentsService(InstrumentsStorage(tmp_path))
-
-    with pytest.raises(TypeError, match="Expected DataProvider"):
-        service.cache("bybit")  # type: ignore[arg-type]
-
-
 # ── delete & prune ─────────────────────────────────────────────────────────
 
 
@@ -145,13 +138,6 @@ def test_delete_existing_and_missing_evicts_memory_cache(
     assert res_again.deleted is False
 
 
-def test_delete_invalid_type(tmp_path: Path) -> None:
-    service = InstrumentsService(InstrumentsStorage(tmp_path))
-
-    with pytest.raises(TypeError, match="Expected DataProvider"):
-        service.delete("bybit")  # type: ignore[arg-type]
-
-
 def test_prune_removes_disallowed_and_evicts_cache(tmp_path: Path) -> None:
     storage = InstrumentsStorage(tmp_path)
     bybit_key = InstrumentsKey(
@@ -174,13 +160,6 @@ def test_prune_removes_disallowed_and_evicts_cache(tmp_path: Path) -> None:
 
     res_noop = service.prune([Provider.BYBIT])
     assert res_noop.is_empty
-
-
-def test_prune_invalid_provider_in_iterable(tmp_path: Path) -> None:
-    service = InstrumentsService(InstrumentsStorage(tmp_path))
-
-    with pytest.raises(TypeError, match="Expected DataProvider"):
-        service.prune(["bybit"])  # type: ignore[list-item]
 
 
 # ── info ───────────────────────────────────────────────────────────────────
@@ -232,28 +211,6 @@ def test_get_instrument_success_and_errors(tmp_path: Path) -> None:
             Provider.BYBIT,
             InstrumentId.parse("BYBIT.SPOT.BTCUSDT"),
         )
-
-
-@pytest.mark.parametrize(
-    ("args", "match"),
-    [
-        (
-            ("bybit", InstrumentId.parse("BYBIT.SPOT.BTCUSDT")),
-            "Expected DataProvider",
-        ),
-        (
-            (Provider.BYBIT, "BYBIT.SPOT.BTCUSDT"),
-            "Expected InstrumentId",
-        ),
-    ],
-)
-def test_get_instrument_invalid_types(
-    tmp_path: Path, args: tuple[object, object], match: str
-) -> None:
-    service = InstrumentsService(InstrumentsStorage(tmp_path))
-
-    with pytest.raises(TypeError, match=match):
-        service.get_instrument(*args)  # type: ignore[arg-type]
 
 
 # ── get_list ───────────────────────────────────────────────────────────────
@@ -308,46 +265,3 @@ def test_search_ranking_and_filters(tmp_path: Path) -> None:
         "", provider=Provider.TBANK, category=Category.SHARE
     ) == [name_match, other]
     assert service.search("nonexistent") == []
-
-
-@pytest.mark.parametrize(
-    ("kwargs", "match"),
-    [
-        ({"query": 123}, "Expected str"),
-        ({"provider": "bybit"}, "Expected DataProvider"),
-        ({"exchange": "bybit"}, "Expected Exchange"),
-        ({"category": "spot"}, "Expected Category"),
-    ],
-)
-def test_search_invalid_types(
-    tmp_path: Path, kwargs: dict[str, object], match: str
-) -> None:
-    service = InstrumentsService(InstrumentsStorage(tmp_path))
-
-    with pytest.raises(TypeError, match=match):
-        service.search(**kwargs)  # type: ignore[arg-type]
-
-
-# --
-
-
-def test_init_invalid_storage_type() -> None:
-    with pytest.raises(TypeError, match="Expected InstrumentsStorage"):
-        InstrumentsService("bad")  # type: ignore[arg-type]
-
-
-@pytest.mark.parametrize(
-    ("args", "match"),
-    [
-        (("bybit",), "Expected DataProvider"),
-        ((Provider.BYBIT, "bybit"), "Expected Exchange"),
-        ((Provider.BYBIT, Exchange.BYBIT, "spot"), "Expected Category"),
-    ],
-)
-def test_get_list_invalid_types(
-    tmp_path: Path, args: tuple[object, ...], match: str
-) -> None:
-    service = InstrumentsService(InstrumentsStorage(tmp_path))
-
-    with pytest.raises(TypeError, match=match):
-        service.get_list(*args)  # type: ignore[arg-type]

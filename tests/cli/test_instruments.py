@@ -23,9 +23,11 @@ from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.price import Price
 from avin.domain.quantity import Quantity
 from avin.service.facade import Service
+from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.instruments import InstrumentsStorage
 from avin.storage.instruments_key import InstrumentsKey
+from avin.storage.watchlist import WatchlistStorage
 from click.testing import CliRunner
 
 
@@ -62,12 +64,16 @@ def env(
     monkeypatch.setattr(service_mod, "_cache", {})
     inst_storage = InstrumentsStorage(tmp_path / "instruments")
     data_storage = DataStorage(tmp_path / "market_data")
+    analytics_storage = AnalyticsStorage(tmp_path / "analytics")
+    watchlist_storage = WatchlistStorage(tmp_path / "watchlist")
     configured = [Provider.BYBIT]
 
     ws = _FakeWorkspace(_FakeDataCfg(providers=configured))
     service = Service(
         instruments_storage=inst_storage,
         data_storage=data_storage,
+        analytics_storage=analytics_storage,
+        watchlist_storage=watchlist_storage,
     )
     return CliRunner(), inst_storage, configured, (ws, service)
 

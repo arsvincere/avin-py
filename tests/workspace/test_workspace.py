@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 from avin.domain.data.provider import Provider
-from avin.workspace.workspace import Workspace  # поправь путь импорта
+from avin.workspace.workspace import Workspace
 
 _AVIN_TOML = """
 [dirs]
@@ -20,9 +20,10 @@ cfg = "cfg"
 log = ".log"
 market_data = "data"
 instruments = "data/instruments"
+watchlist = "watchlist"
+analytics = "analytics"
 search = "search"
 test = "test"
-watchlist = "watchlist"
 """
 
 _CONFIG_TOML = """

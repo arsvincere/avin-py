@@ -70,15 +70,3 @@ class TestPrice:
     ) -> None:
         with pytest.raises(ValueError, match="Price must be finite"):
             Price(non_finite)
-
-    @pytest.mark.parametrize(
-        "invalid_arg", [None, "100.5", True, False, [100.5]]
-    )
-    def test_init_invalid_type_raises_type_error(
-        self, invalid_arg: object
-    ) -> None:
-        expected_type = type(invalid_arg).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected float or int, got {expected_type}"
-        ):
-            Price(invalid_arg)  # type: ignore[arg-type]

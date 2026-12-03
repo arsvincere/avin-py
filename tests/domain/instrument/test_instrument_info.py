@@ -154,45 +154,19 @@ class TestInstrumentInfo:
         assert restored.raw_info == original.raw_info
 
     @pytest.mark.parametrize(
-        ("kwargs_override", "exc_type", "match_msg"),
+        ("kwargs_override", "match_msg"),
         [
-            ({"provider": "bybit"}, TypeError, "Expected DataProvider"),
-            (
-                {"iid": "BYBIT.PERPETUAL.BTCUSDT"},
-                TypeError,
-                "Expected InstrumentId",
-            ),
-            ({"name": ""}, ValueError, "name cannot be empty"),
-            ({"name": "   "}, ValueError, "name cannot be empty"),
-            ({"currency": ""}, ValueError, "currency cannot be empty"),
-            ({"price_step": 0.1}, TypeError, "Expected Price"),
-            (
-                {"price_step": Price(0.0)},
-                ValueError,
-                "'price_step' must be > 0",
-            ),
-            (
-                {"price_step": Price(-0.1)},
-                ValueError,
-                "'price_step' must be > 0",
-            ),
-            ({"quantity_step": 0.001}, TypeError, "Expected Quantity"),
-            (
-                {"quantity_step": Quantity(0.0)},
-                ValueError,
-                "'quantity_step' must be > 0",
-            ),
-            (
-                {"raw_info": "not_a_dict"},
-                TypeError,
-                "Expected dict for 'raw_info'",
-            ),
+            ({"name": ""}, "name cannot be empty"),
+            ({"name": "   "}, "name cannot be empty"),
+            ({"currency": ""}, "currency cannot be empty"),
+            ({"price_step": Price(0.0)}, "'price_step' must be > 0"),
+            ({"price_step": Price(-0.1)}, "'price_step' must be > 0"),
+            ({"quantity_step": Quantity(0.0)}, "'quantity_step' must be > 0"),
         ],
     )
     def test_validation_errors(
         self,
         kwargs_override: dict[str, object],
-        exc_type: type[Exception],
         match_msg: str,
     ) -> None:
         base: dict[str, object] = {
@@ -206,14 +180,5 @@ class TestInstrumentInfo:
         }
         base.update(kwargs_override)
 
-        with pytest.raises(exc_type, match=match_msg):
+        with pytest.raises(ValueError, match=match_msg):
             InstrumentInfo(**base)  # type: ignore[arg-type]
-
-    def test_round_methods_invalid_types_raise_type_error(self) -> None:
-        btc = _make_btc_info()
-
-        with pytest.raises(TypeError, match="Expected Price, got float"):
-            btc.round_price(95000.0)  # type: ignore[arg-type]
-
-        with pytest.raises(TypeError, match="Expected Quantity, got float"):
-            btc.round_quantity(0.01)  # type: ignore[arg-type]

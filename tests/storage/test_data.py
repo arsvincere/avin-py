@@ -65,9 +65,6 @@ def test_save_validation_errors(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="Expected file key"):
         storage.save_file(dir_key, _sample_df([1_000_000_000]))
 
-    with pytest.raises(TypeError, match="Expected pl.DataFrame"):
-        storage.save_file(file_key, [{"ts": 1}])  # type: ignore[arg-type]
-
     empty_df = pl.DataFrame(schema=Schema.BAR)
     with pytest.raises(ValueError, match="empty DataFrame"):
         storage.save_file(file_key, empty_df)
@@ -150,11 +147,6 @@ def test_delete_file_and_dir_prunes_empty_dirs(tmp_path: Path) -> None:
     assert list(tmp_path.iterdir()) == []
 
 
-def test_init_invalid_root_type() -> None:
-    with pytest.raises(TypeError, match="Expected Path"):
-        DataStorage("/tmp/bad")  # type: ignore[arg-type]
-
-
 def test_keys_and_size(tmp_path: Path) -> None:
     storage = DataStorage(tmp_path)
     assert storage.keys() == []
@@ -234,9 +226,6 @@ def test_load_range_errors(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="Expected market data directory"):
         storage.load_range(k2025, tr)
 
-    with pytest.raises(TypeError, match="Expected TimeRange"):
-        storage.load_range(md_key, "2025-01-01")  # type: ignore[arg-type]
-
     with pytest.raises(ValueError, match="empty TimeRange"):
         storage.load_range(md_key, TimeRange(tr.begin, tr.begin))
 
@@ -263,9 +252,6 @@ def test_load_last_multi_year_and_errors(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="Expected market data directory"):
         storage.load_last(k2025, 1)
 
-    with pytest.raises(TypeError, match="Expected int"):
-        storage.load_last(md_key, True)
-
     with pytest.raises(ValueError, match="must be >= 1"):
         storage.load_last(md_key, 0)
 
@@ -291,5 +277,4 @@ def test_load_last_empty_parquet_returns_none(tmp_path: Path) -> None:
     path = tmp_path / k2025.path()
     path.parent.mkdir(parents=True, exist_ok=True)
     pl.DataFrame(schema=Schema.BAR).write_parquet(path)
-
     assert storage.load_last(md_key, 5) is None

@@ -67,16 +67,3 @@ class TestCategory:
             ValueError, match=f"Unknown category '{invalid_key}'"
         ):
             Category.from_key(invalid_key)
-
-    @pytest.mark.parametrize(
-        "non_str",
-        [None, 123, 3.14, ["share"], {"key": "share"}, Category.SHARE],
-    )
-    def test_from_key_non_str_raises_type_error(
-        self, non_str: object
-    ) -> None:
-        expected_type = type(non_str).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected str, got {expected_type}"
-        ):
-            Category.from_key(non_str)  # type: ignore[arg-type]

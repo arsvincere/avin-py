@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from avin.runtime.context import Context
+from avin.service.facade import Service
 from avin.workspace.workspace import Workspace
 
 
@@ -29,9 +30,10 @@ def tmp_workspace(
         'log = "log"\n'
         'market_data = "market_data"\n'
         'instruments = "instruments"\n'
+        'watchlist = "watchlist"\n'
+        'analytics = "analytics"\n'
         'search = "search"\n'
-        'test = "test"\n'
-        'watchlist = "watchlist"\n',
+        'test = "test"\n',
         encoding="utf-8",
     )
     (cfg_dir / "config.toml").write_text(
@@ -58,9 +60,9 @@ def tmp_workspace(
 
 @pytest.fixture
 def tmp_ctx(tmp_workspace: Workspace) -> Iterator[Context]:
-    ctx = Context(tmp_workspace)
+    ctx = Context(tmp_workspace, Service(tmp_workspace))
     Context.set_default(ctx)
     try:
         yield ctx
     finally:
-        Context.set_default(None)
+        Context.reset()

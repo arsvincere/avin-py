@@ -54,7 +54,7 @@ class TestInstrumentPack:
         assert len(pack) == 2
         assert list(pack) == [inst1, inst2]
         assert pack.instruments == [inst1, inst2]
-        assert str(pack) == "InstrumentPack[tbank-moex-share, len=2]"
+        assert str(pack) == "InstrumentPack[tbank-moex-share, count=2]"
 
     def test_instruments_returns_defensive_copy(self) -> None:
         inst = _make_instrument()
@@ -125,50 +125,3 @@ class TestInstrumentPack:
             pack.add(wrong)
 
         assert len(pack) == 1
-
-    @pytest.mark.parametrize(
-        ("kwargs", "expected_msg"),
-        [
-            (
-                {
-                    "provider": "tbank",
-                    "exchange": Exchange.MOEX,
-                    "category": Category.SHARE,
-                    "instruments": [_make_instrument()],
-                },
-                "Expected DataProvider",
-            ),
-            (
-                {
-                    "provider": Provider.TBANK,
-                    "exchange": "moex",
-                    "category": Category.SHARE,
-                    "instruments": [_make_instrument()],
-                },
-                "Expected Exchange",
-            ),
-            (
-                {
-                    "provider": Provider.TBANK,
-                    "exchange": Exchange.MOEX,
-                    "category": "share",
-                    "instruments": [_make_instrument()],
-                },
-                "Expected Category",
-            ),
-            (
-                {
-                    "provider": Provider.TBANK,
-                    "exchange": Exchange.MOEX,
-                    "category": Category.SHARE,
-                    "instruments": ["not_an_instrument"],
-                },
-                "Expected InstrumentInfo",
-            ),
-        ],
-    )
-    def test_invalid_types_raise_type_error(
-        self, kwargs: dict[str, object], expected_msg: str
-    ) -> None:
-        with pytest.raises(TypeError, match=expected_msg):
-            InstrumentPack(**kwargs)  # type: ignore[arg-type]

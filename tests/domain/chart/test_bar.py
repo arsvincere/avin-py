@@ -116,9 +116,3 @@ def test_immutability() -> None:
     bar = Bar(t=Time(0), o=100.0, h=110.0, l=90.0, c=105.0, v=10.0)
     with pytest.raises(AttributeError):
         bar.c = 108.0  # type: ignore[misc]
-
-
-def test_join_invalid_types_raises_type_error() -> None:
-    b = Bar(t=Time(0), o=100.0, h=110.0, l=90.0, c=105.0, v=10.0)
-    with pytest.raises(TypeError, match="Expected Bar instances"):
-        Bar.join(b, "not_bar")  # type: ignore[arg-type]

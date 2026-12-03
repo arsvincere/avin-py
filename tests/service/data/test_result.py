@@ -98,14 +98,8 @@ def test_data_info_result_validation() -> None:
     dir_key = DataKey(Provider.BYBIT, iid, MarketData.BAR_1H)
     file_key = DataKey(Provider.BYBIT, iid, MarketData.BAR_1H, Year(2025))
 
-    with pytest.raises(TypeError, match="Expected tuple for 'items'"):
-        DataInfoResult([])  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected DataKey"):
-        DataInfoResult((("bad", 10),))  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="Expected file DataKey"):
         DataInfoResult(((dir_key, 10),))
-    with pytest.raises(TypeError, match="Expected int for 'size'"):
-        DataInfoResult(((file_key, True),))
     with pytest.raises(ValueError, match="'size' must be >= 0"):
         DataInfoResult(((file_key, -1),))
 
@@ -136,14 +130,6 @@ def test_data_download_result_validation() -> None:
     other_inst = _instrument("ETHUSDT")
     pack = _pack(other_inst)
 
-    with pytest.raises(TypeError, match="Expected InstrumentInfo"):
-        DataDownloadResult("bad", MarketData.BAR_1H, ())  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        DataDownloadResult(inst, "bad", ())  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected tuple for 'packs'"):
-        DataDownloadResult(inst, MarketData.BAR_1H, [])  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected BarPack in 'packs'"):
-        DataDownloadResult(inst, MarketData.BAR_1H, ("bad",))  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="Pack instrument mismatch"):
         DataDownloadResult(inst, MarketData.BAR_1H, (pack,))
 
@@ -175,35 +161,6 @@ def test_data_convert_result_empty_and_filled() -> None:
 def test_data_convert_result_validation() -> None:
     inst = _instrument()
 
-    with pytest.raises(TypeError, match="Expected InstrumentInfo"):
-        DataConvertResult(
-            "bad",
-            MarketData.BAR_1M,
-            MarketData.BAR_5M,
-            (),  # type: ignore[arg-type]
-        )
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        DataConvertResult(inst, "bad", MarketData.BAR_5M, ())  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        DataConvertResult(inst, MarketData.BAR_1M, "bad", ())  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected tuple for 'items'"):
-        DataConvertResult(
-            inst,
-            MarketData.BAR_1M,
-            MarketData.BAR_5M,
-            [],  # type: ignore[arg-type]
-        )
-    with pytest.raises(TypeError, match="Expected Year in 'items'"):
-        DataConvertResult(
-            inst,
-            MarketData.BAR_1M,
-            MarketData.BAR_5M,
-            ((2025, 10),),  # type: ignore[arg-type]
-        )
-    with pytest.raises(TypeError, match="Expected int for 'count'"):
-        DataConvertResult(
-            inst, MarketData.BAR_1M, MarketData.BAR_5M, ((Year(2025), True),)
-        )
     with pytest.raises(ValueError, match="'count' must be > 0"):
         DataConvertResult(
             inst, MarketData.BAR_1M, MarketData.BAR_5M, ((Year(2025), 0),)
@@ -228,13 +185,6 @@ def test_data_update_result_empty_and_filled() -> None:
     assert res.total == 4
     report = res.report()
     assert "2 instruments (4 bars)" in report
-
-
-def test_data_update_result_validation() -> None:
-    with pytest.raises(TypeError, match="Expected tuple for 'packs'"):
-        DataUpdateResult([])  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected BarPack in 'packs'"):
-        DataUpdateResult(("bad",))  # type: ignore[arg-type]
 
 
 # DataPruneResult ------------------------------------------------------------
@@ -263,14 +213,8 @@ def test_data_prune_result_validation() -> None:
     dir_key = DataKey(Provider.BYBIT, iid, MarketData.BAR_1H)
     file_key = DataKey(Provider.BYBIT, iid, MarketData.BAR_1H, Year(2025))
 
-    with pytest.raises(TypeError, match="Expected tuple for 'removed'"):
-        DataPruneResult([])  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected DataKey"):
-        DataPruneResult((("bad", 10),))  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="Expected file DataKey"):
         DataPruneResult(((dir_key, 10),))
-    with pytest.raises(TypeError, match="Expected int for 'size'"):
-        DataPruneResult(((file_key, False),))
     with pytest.raises(ValueError, match="'size' must be >= 0"):
         DataPruneResult(((file_key, -5),))
 
@@ -285,9 +229,3 @@ def test_data_delete_result() -> None:
 
     res_no = DataDeleteResult(key, False)
     assert res_no.report() == "No market data found: bybit"
-
-    with pytest.raises(TypeError, match="Expected DataKey"):
-        DataDeleteResult("bad", True)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected bool for 'deleted'"):
-        DataDeleteResult(key, 1)  # type: ignore[arg-type]

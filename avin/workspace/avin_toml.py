@@ -10,17 +10,6 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
-_REQUIRED_DIRS = (
-    "cfg",
-    "log",
-    "market_data",
-    "instruments",
-    "watchlist",
-    "analytics",
-    "search",
-    "test",
-)
-
 
 class AvinToml:
     def __init__(self, path: Path) -> None:
@@ -103,3 +92,15 @@ class AvinToml:
             )
 
         return resolved
+
+
+_REQUIRED_DIRS = (
+    "cfg",
+    "log",
+    "market_data",
+    "instruments",
+    "watchlist",
+    "analytics",
+    "search",
+    "test",
+)

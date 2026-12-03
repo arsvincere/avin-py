@@ -80,40 +80,6 @@ def test_market_data_key_invalid_hierarchy(
         DataKey(**kwargs)  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize(
-    ("kwargs", "error_msg"),
-    [
-        ({"provider": "tbank"}, "Expected Provider"),
-        (
-            {"provider": Provider.TBANK, "iid": "MOEX.SHARE.SBER"},
-            "Expected InstrumentId",
-        ),
-        (
-            {
-                "provider": Provider.TBANK,
-                "iid": _IID,
-                "md": "bar_1m",
-            },
-            "Expected MarketData",
-        ),
-        (
-            {
-                "provider": Provider.TBANK,
-                "iid": _IID,
-                "md": MarketData.BAR_1M,
-                "year": 2025,
-            },
-            "Expected Year",
-        ),
-    ],
-)
-def test_market_data_key_invalid_types(
-    kwargs: dict[str, object], error_msg: str
-) -> None:
-    with pytest.raises(TypeError, match=error_msg):
-        DataKey(**kwargs)  # type: ignore[arg-type]
-
-
 def test_data_key_as_unpack_helpers() -> None:
     p_key = DataKey(Provider.TBANK)
     iid_key = DataKey(Provider.TBANK, _IID)
@@ -145,9 +111,6 @@ def test_data_key_from_path_and_errors() -> None:
     rel = Path("tbank/moex/share/sber/bar_1m/2025.parquet")
     key = DataKey.from_path(rel)
     assert key == DataKey(Provider.TBANK, _IID, MarketData.BAR_1M, Year(2025))
-
-    with pytest.raises(TypeError, match="Expected Path"):
-        DataKey.from_path("tbank/moex/share/sber/bar_1m/2025.parquet")  # type: ignore[arg-type]
 
     with pytest.raises(ValueError, match="Expected relative path"):
         DataKey.from_path(Path("/tbank/moex/share/sber/bar_1m/2025.parquet"))

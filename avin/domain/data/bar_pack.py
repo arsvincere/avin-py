@@ -82,7 +82,7 @@ class BarPack:
         return self._tf
 
     @property
-    def range(self) -> TimeRange:
+    def time_range(self) -> TimeRange:
         return self._range
 
     @property

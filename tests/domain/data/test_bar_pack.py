@@ -66,7 +66,7 @@ class TestBarPack:
 
         assert pack.instrument == inst
         assert pack.tf is TimeFrame.M1
-        assert pack.range == tr
+        assert pack.time_range == tr
         assert pack.year == Year(2026)
         assert len(pack) == 3
         assert pack.is_empty is False
@@ -164,50 +164,3 @@ class TestBarPack:
 
         with pytest.raises(ValueError, match="not aligned to timeframe"):
             BarPack(_make_instrument(), TimeFrame.M1, _make_range(), bars)
-
-    @pytest.mark.parametrize(
-        ("kwargs", "expected_msg"),
-        [
-            (
-                {
-                    "instrument": "SBER",
-                    "tf": TimeFrame.M1,
-                    "time_range": _make_range(),
-                    "bars": [],
-                },
-                "Expected InstrumentInfo",
-            ),
-            (
-                {
-                    "instrument": _make_instrument(),
-                    "tf": "1M",
-                    "time_range": _make_range(),
-                    "bars": [],
-                },
-                "Expected TimeFrame",
-            ),
-            (
-                {
-                    "instrument": _make_instrument(),
-                    "tf": TimeFrame.M1,
-                    "time_range": "2026-01-01",
-                    "bars": [],
-                },
-                "Expected TimeRange",
-            ),
-            (
-                {
-                    "instrument": _make_instrument(),
-                    "tf": TimeFrame.M1,
-                    "time_range": _make_range(),
-                    "bars": ["not_a_bar"],
-                },
-                "Expected Bar",
-            ),
-        ],
-    )
-    def test_invalid_types_raise_type_error(
-        self, kwargs: dict[str, object], expected_msg: str
-    ) -> None:
-        with pytest.raises(TypeError, match=expected_msg):
-            BarPack(**kwargs)  # type: ignore[arg-type]

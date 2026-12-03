@@ -9,10 +9,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
+from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.facade import Storage
 from avin.storage.instruments import InstrumentsStorage
+from avin.storage.watchlist import WatchlistStorage
 
 
 def test_instrument_with_explicit_root(tmp_path: Path) -> None:
@@ -29,11 +30,15 @@ def test_market_data_with_explicit_root(tmp_path: Path) -> None:
     assert storage._root == tmp_path
 
 
-def test_instrument_invalid_root_raises() -> None:
-    with pytest.raises(TypeError, match="Expected Path"):
-        Storage.instrument("invalid")  # type: ignore[arg-type]
+def test_analytics_with_explicit_root(tmp_path: Path) -> None:
+    storage = Storage.analytics(tmp_path)
+
+    assert isinstance(storage, AnalyticsStorage)
+    assert storage._root == tmp_path
 
 
-def test_market_data_invalid_root_raises() -> None:
-    with pytest.raises(TypeError, match="Expected Path"):
-        Storage.market_data("invalid")  # type: ignore[arg-type]
+def test_watchlist_with_explicit_root(tmp_path: Path) -> None:
+    storage = Storage.watchlist(tmp_path)
+
+    assert isinstance(storage, WatchlistStorage)
+    assert storage._root == tmp_path

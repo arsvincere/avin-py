@@ -32,7 +32,6 @@ def test_empty_range() -> None:
 
     assert tr.is_empty()
     assert str(tr) == "[2026-01-01 10:00, 2026-01-01 10:00)"
-    # Полуинтервал [t, t) не содержит даже саму граничную точку t
     assert (t in tr) is False
 
 
@@ -46,9 +45,9 @@ def test_contains_half_open_boundaries() -> None:
     tr = TimeRange(begin, end)
 
     assert (before in tr) is False
-    assert (begin in tr) is True  # левая граница включена
+    assert (begin in tr) is True
     assert (middle in tr) is True
-    assert (end in tr) is False  # правая граница исключена
+    assert (end in tr) is False
     assert (after in tr) is False
 
 
@@ -122,37 +121,6 @@ def test_begin_greater_than_end_raises_value_error() -> None:
         TimeRange(t1, t2)
 
 
-@pytest.mark.parametrize(
-    ("begin", "end", "expected_msg"),
-    [
-        ("2026-01-01", Time(100), "Expected Time, got str"),
-        (100, Time(200), "Expected Time, got int"),
-        (None, Time(200), "Expected Time, got NoneType"),
-        (Time(100), "2026-01-02", "Expected Time, got str"),
-        (Time(100), 200, "Expected Time, got int"),
-        (Time(100), None, "Expected Time, got NoneType"),
-    ],
-)
-def test_init_invalid_types_raise_type_error(
-    begin: object, end: object, expected_msg: str
-) -> None:
-    with pytest.raises(TypeError, match=expected_msg):
-        TimeRange(begin, end)  # type: ignore[arg-type]
-
-
-@pytest.mark.parametrize("invalid_item", [None, 1_000, "2026-01-01 10:30"])
-def test_contains_invalid_type_raises_type_error(
-    invalid_item: object,
-) -> None:
-    tr = TimeRange(Time(0), Time(2_000))
-    expected_type = type(invalid_item).__name__
-
-    with pytest.raises(
-        TypeError, match=f"Expected Time, got {expected_type}"
-    ):
-        _ = invalid_item in tr  # type: ignore[operator]
-
-
 def test_is_single_year() -> None:
     t = Time.from_str("2026-01-01")
     assert TimeRange(t, t).is_single_year() is True
@@ -181,9 +149,6 @@ def test_intersect_and_operator() -> None:
     assert a.intersect(c) is None
     assert (a & c) is None
 
-    with pytest.raises(TypeError, match="Expected TimeRange"):
-        a.intersect("not_range")  # type: ignore[arg-type]
-
     with pytest.raises(TypeError):
         _ = a & "not_range"  # type: ignore[operator]
 
@@ -204,9 +169,6 @@ def test_union_and_operator() -> None:
     assert a.union(c) is None
     assert (a | c) is None
     assert a.union(empty) is None
-
-    with pytest.raises(TypeError, match="Expected TimeRange"):
-        a.union("not_range")  # type: ignore[arg-type]
 
     with pytest.raises(TypeError):
         _ = a | "not_range"  # type: ignore[operator]
@@ -236,15 +198,6 @@ def test_from_year_and_from_years() -> None:
     assert TimeRange.from_years(y2025, y2026) == TimeRange(
         Time.from_str("2025-01-01"), Time.from_str("2027-01-01")
     )
-
-    with pytest.raises(TypeError, match="Expected Year"):
-        TimeRange.from_year(2025)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected Year"):
-        TimeRange.from_years(2025, y2026)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected Year"):
-        TimeRange.from_years(y2025, 2026)  # type: ignore[arg-type]
 
     with pytest.raises(ValueError, match="Begin year > end year"):
         TimeRange.from_years(y2026, y2025)

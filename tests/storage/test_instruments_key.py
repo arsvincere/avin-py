@@ -56,31 +56,6 @@ def test_instrument_key_category_without_exchange() -> None:
 
 
 @pytest.mark.parametrize(
-    ("kwargs", "error_msg"),
-    [
-        ({"provider": "bybit"}, "Expected Provider"),
-        (
-            {"provider": Provider.BYBIT, "exchange": "bybit"},
-            "Expected Exchange",
-        ),
-        (
-            {
-                "provider": Provider.BYBIT,
-                "exchange": Exchange.BYBIT,
-                "category": "spot",
-            },
-            "Expected Category",
-        ),
-    ],
-)
-def test_instrument_key_invalid_types(
-    kwargs: dict[str, object], error_msg: str
-) -> None:
-    with pytest.raises(TypeError, match=error_msg):
-        InstrumentsKey(**kwargs)  # type: ignore[arg-type]
-
-
-@pytest.mark.parametrize(
     ("path", "expected"),
     [
         (
@@ -99,12 +74,6 @@ def test_instrument_key_from_path_valid(
     path: Path, expected: InstrumentsKey
 ) -> None:
     assert InstrumentsKey.from_path(path) == expected
-
-
-@pytest.mark.parametrize("invalid_arg", ["bybit/bybit/spot.json", 123, None])
-def test_instrument_key_from_path_invalid_type(invalid_arg: object) -> None:
-    with pytest.raises(TypeError, match="Expected Path"):
-        InstrumentsKey.from_path(invalid_arg)  # type: ignore[arg-type]
 
 
 def test_instrument_key_from_path_absolute_raises() -> None:

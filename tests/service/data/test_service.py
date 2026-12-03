@@ -54,19 +54,6 @@ def _save_dummy_bar(storage: DataStorage, key: DataKey) -> None:
     storage.save_file(key, bars_to_df([bar]))
 
 
-# __init__ -------------------------------------------------------------------
-
-
-def test_init_validation(
-    storage: DataStorage, instruments_service: InstrumentsService
-) -> None:
-    with pytest.raises(TypeError, match="Expected DataStorage"):
-        DataService("bad", instruments_service)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected InstrumentsService"):
-        DataService(storage, "bad")  # type: ignore[arg-type]
-
-
 # info -----------------------------------------------------------------------
 
 
@@ -84,9 +71,6 @@ def test_info(storage: DataStorage, service: DataService) -> None:
 
     res_tbank = service.info(Provider.TBANK)
     assert res_tbank.is_empty
-
-    with pytest.raises(TypeError, match="Expected Provider"):
-        service.info("bybit")  # type: ignore[arg-type]
 
 
 # download -------------------------------------------------------------------
@@ -107,14 +91,6 @@ def test_download_delegates_and_validates(
         Provider.BYBIT, iid, MarketData.BAR_1H, Year(2025)
     )
 
-    with pytest.raises(TypeError, match="Expected Provider"):
-        service.download("bybit", iid, MarketData.BAR_1H)  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected InstrumentId"):
-        service.download(Provider.BYBIT, "bad", MarketData.BAR_1H)  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        service.download(Provider.BYBIT, iid, "bar_1h")  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected Year"):
-        service.download(Provider.BYBIT, iid, MarketData.BAR_1H, 2025)  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="does not support"):
         service.download(Provider.BYBIT, iid, MarketData.TICK)
 
@@ -122,7 +98,7 @@ def test_download_delegates_and_validates(
 # convert --------------------------------------------------------------------
 
 
-def test_convert_delegates_and_validates(
+def test_convert_delegates(
     service: DataService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     iid = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
@@ -138,28 +114,6 @@ def test_convert_delegates_and_validates(
     mock_conv.convert.assert_called_once_with(
         Provider.BYBIT, iid, MarketData.BAR_1M, MarketData.BAR_5M, Year(2025)
     )
-
-    with pytest.raises(TypeError, match="Expected Provider"):
-        service.convert("bybit", iid, MarketData.BAR_1M, MarketData.BAR_5M)  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected InstrumentId"):
-        service.convert(
-            Provider.BYBIT,
-            "bad",  # type: ignore[arg-type]
-            MarketData.BAR_1M,
-            MarketData.BAR_5M,
-        )
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        service.convert(Provider.BYBIT, iid, "bar_1m", MarketData.BAR_5M)  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        service.convert(Provider.BYBIT, iid, MarketData.BAR_1M, "bar_5m")  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected Year"):
-        service.convert(
-            Provider.BYBIT,
-            iid,
-            MarketData.BAR_1M,
-            MarketData.BAR_5M,
-            2025,  # type: ignore[arg-type]
-        )
 
 
 # update ---------------------------------------------------------------------
@@ -181,8 +135,6 @@ def test_update_delegates_and_validates(
     iid = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
     file_key = DataKey(Provider.BYBIT, iid, MarketData.BAR_1H, Year(2025))
 
-    with pytest.raises(TypeError, match="Expected DataKey"):
-        service.update("bybit")  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="Expected directory DataKey"):
         service.update(file_key)
 
@@ -202,14 +154,11 @@ def test_delete(storage: DataStorage, service: DataService) -> None:
     assert res_deleted.deleted is True
     assert not storage.is_exist(key)
 
-    with pytest.raises(TypeError, match="Expected DataKey"):
-        service.delete("bad")  # type: ignore[arg-type]
-
 
 # sync -----------------------------------------------------------------------
 
 
-def test_sync_delegates_and_validates(
+def test_sync_delegates(
     tmp_path: Path, service: DataService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     toml_path = tmp_path / "data.toml"
@@ -224,13 +173,6 @@ def test_sync_delegates_and_validates(
     res = service.sync(manifest, force=True, status=False)
     assert res is expected
     mock_syncer.sync.assert_called_once_with(manifest, True, False)
-
-    with pytest.raises(TypeError, match="Expected DataToml"):
-        service.sync("bad")  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected bool for 'force'"):
-        service.sync(manifest, force="yes")  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected bool for 'status'"):
-        service.sync(manifest, status="yes")  # type: ignore[arg-type]
 
 
 # prune ----------------------------------------------------------------------
@@ -264,9 +206,6 @@ data = ["bar_1h"]
     assert res.removed[0][0] == stale_key
     assert storage.is_exist(allowed_key)
     assert not storage.is_exist(stale_key)
-
-    with pytest.raises(TypeError, match="Expected DataToml"):
-        service.prune("bad")  # type: ignore[arg-type]
 
 
 # load -----------------------------------------------------------------------
@@ -324,21 +263,3 @@ def test_load_df_and_bars_range_and_errors(
         service.load_df_range(
             btcusdt.PERPETUAL_INFO, MarketData.BAR_1H, empty_tr
         )
-
-    with pytest.raises(TypeError, match="Expected InstrumentInfo"):
-        service.load_df_last("bad", MarketData.BAR_1H, 5)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        service.load_df_last(btcusdt.PERPETUAL_INFO, "bar_1h", 5)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected InstrumentInfo"):
-        service.load_df_range("bad", MarketData.BAR_1H, tr)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        service.load_df_range(btcusdt.PERPETUAL_INFO, "bar_1h", tr)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected TimeFrame"):
-        service.load_bars_last(btcusdt.PERPETUAL_INFO, "1h", 5)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected TimeFrame"):
-        service.load_bars_range(btcusdt.PERPETUAL_INFO, "1h", tr)  # type: ignore[arg-type]

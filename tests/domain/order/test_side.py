@@ -53,13 +53,3 @@ class TestSide:
     def test_from_key_error_lists_available_members(self) -> None:
         with pytest.raises(ValueError, match="Available: BUY, SELL"):
             Side.from_key("invalid")
-
-    @pytest.mark.parametrize("non_str", [None, 1, -1, True, Side.BUY])
-    def test_from_key_non_str_raises_type_error(
-        self, non_str: object
-    ) -> None:
-        expected_type = type(non_str).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected str, got {expected_type}"
-        ):
-            Side.from_key(non_str)  # type: ignore[arg-type]

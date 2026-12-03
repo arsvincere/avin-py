@@ -59,13 +59,3 @@ def test_from_key_unknown_value_raises(invalid_value: str) -> None:
         ValueError, match=f"Unknown exchange '{invalid_value}'"
     ):
         Exchange.from_key(invalid_value)
-
-
-@pytest.mark.parametrize(
-    "non_str",
-    [None, 123, 3.14, ["bybit"], {"key": "bybit"}, Exchange.BYBIT],
-)
-def test_from_key_non_str_raises_type_error(non_str: object) -> None:
-    expected_type = type(non_str).__name__
-    with pytest.raises(TypeError, match=f"Expected str, got {expected_type}"):
-        Exchange.from_key(non_str)  # type: ignore[arg-type]

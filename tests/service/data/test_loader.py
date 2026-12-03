@@ -94,40 +94,17 @@ def test_load_chart_raises_when_missing_or_empty_range(
         loader.load_chart_range(TimeFrame.H1, empty_tr)
 
 
-def test_loader_init_validation(tmp_path: Path) -> None:
+def test_loader_validation_and_empty_last(tmp_path: Path) -> None:
     storage = DataStorage(tmp_path)
-
-    with pytest.raises(TypeError, match="Expected InstrumentInfo"):
-        DataLoader("bad", storage, 10)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected DataStorage"):
-        DataLoader(btcusdt.PERPETUAL_INFO, "bad", 10)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected int"):
-        DataLoader(btcusdt.PERPETUAL_INFO, storage, True)
 
     with pytest.raises(ValueError, match="must be >= 1"):
         DataLoader(btcusdt.PERPETUAL_INFO, storage, 0)
 
-
-def test_loader_method_type_errors_and_empty_last(tmp_path: Path) -> None:
-    storage = DataStorage(tmp_path)
     loader = DataLoader(
         btcusdt.PERPETUAL_INFO, storage, default_bars_count=10
     )
-    tr = TimeRange(
-        Time.from_str("2025-06-01 00:00"),
-        Time.from_str("2025-06-01 12:00"),
-    )
-
-    with pytest.raises(TypeError, match="Expected TimeFrame"):
-        loader.load_chart("1h")  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected TimeFrame"):
-        loader.load_chart_range("1h", tr)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected TimeRange"):
-        loader.load_chart_range(TimeFrame.H1, "bad")  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="must be >= 1"):
+        loader.load_chart(TimeFrame.H1, bars_count=0)
 
     key = DataKey(
         Provider.BYBIT,

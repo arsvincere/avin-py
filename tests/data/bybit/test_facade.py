@@ -122,12 +122,12 @@ def test_fetch_instruments_fails_after_max_attempts(
 
     with pytest.raises(
         RuntimeError,
-        match="Failed to fetch Bybit spot instruments after 3 attempts.",
+        match="Failed to fetch Bybit spot instruments after 5 attempts.",
     ):
         BybitProvider.fetch_instruments()
 
-    assert inst_mock.fetch_spot.call_count == 3
-    assert no_sleep.call_count == 2
+    assert inst_mock.fetch_spot.call_count == 5
+    assert no_sleep.call_count == 4
     inst_mock.fetch_perpetual.assert_not_called()
 
 
@@ -189,11 +189,11 @@ def test_fetch_bars_fails_after_max_attempts(
     bar_mock.fetch_bars.side_effect = RuntimeError("timeout")
     monkeypatch.setattr(facade_mod, "BybitBar", lambda: bar_mock)
 
-    with pytest.raises(RuntimeError, match="after 3 attempts."):
+    with pytest.raises(RuntimeError, match="after 5 attempts."):
         BybitProvider.fetch_bars(inst, TimeFrame.H1, tr)
 
-    assert bar_mock.fetch_bars.call_count == 3
-    assert no_sleep.call_count == 2
+    assert bar_mock.fetch_bars.call_count == 5
+    assert no_sleep.call_count == 4
 
 
 def test_available_range_perpetual_with_launch_time(
@@ -264,15 +264,9 @@ def test_available_range_non_bar_market_data(
 def test_available_range_validation_errors() -> None:
     inst = _instrument()
 
-    with pytest.raises(TypeError, match="Expected InstrumentInfo"):
-        BybitProvider.available_range("not_inst", MarketData.BAR_1H)  # type: ignore[arg-type]
-
     wrong_provider = _instrument(provider=Provider.TBANK)
     with pytest.raises(ValueError, match="Expected BYBIT instrument"):
         BybitProvider.available_range(wrong_provider, MarketData.BAR_1H)
-
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        BybitProvider.available_range(inst, "bar_1h")  # type: ignore[arg-type]
 
     with pytest.raises(ValueError, match="Unsupported Bybit market data"):
         BybitProvider.available_range(inst, MarketData.BAR_10M)

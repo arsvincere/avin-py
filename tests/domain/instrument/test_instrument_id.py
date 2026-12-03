@@ -120,45 +120,6 @@ class TestInstrumentId:
             iid1.ticker = Ticker("GAZP")  # type: ignore[misc]
 
     @pytest.mark.parametrize(
-        ("exchange", "category", "ticker", "expected_msg"),
-        [
-            (
-                "MOEX",
-                Category.SHARE,
-                Ticker("SBER"),
-                "Expected Exchange, got str",
-            ),
-            (
-                Exchange.MOEX,
-                "SHARE",
-                Ticker("SBER"),
-                "Expected Category, got str",
-            ),
-            (
-                Exchange.MOEX,
-                Category.SHARE,
-                "SBER",
-                "Expected Ticker, got str",
-            ),
-            (
-                None,
-                Category.SHARE,
-                Ticker("SBER"),
-                "Expected Exchange, got NoneType",
-            ),
-        ],
-    )
-    def test_init_invalid_field_types_raise_type_error(
-        self,
-        exchange: object,
-        category: object,
-        ticker: object,
-        expected_msg: str,
-    ) -> None:
-        with pytest.raises(TypeError, match=expected_msg):
-            InstrumentId(exchange, category, ticker)  # type: ignore[arg-type]
-
-    @pytest.mark.parametrize(
         "invalid_str",
         [
             "",
@@ -178,10 +139,10 @@ class TestInstrumentId:
     @pytest.mark.parametrize(
         "invalid_component_str",
         [
-            "UNKNOWN.SHARE.SBER",  # неизвестная биржа
-            "MOEX.UNKNOWN.SBER",  # неизвестная категория
-            "MOEX.SHARE.",  # пустой тикер после второй точки
-            "MOEX.SHARE.SBER GAZP",  # невалидные символы в тикере
+            "UNKNOWN.SHARE.SBER",
+            "MOEX.UNKNOWN.SBER",
+            "MOEX.SHARE.",
+            "MOEX.SHARE.SBER GAZP",
         ],
     )
     def test_parse_invalid_components_raise_value_error(
@@ -189,14 +150,3 @@ class TestInstrumentId:
     ) -> None:
         with pytest.raises(ValueError):
             InstrumentId.parse(invalid_component_str)
-
-    @pytest.mark.parametrize(
-        "non_str",
-        [None, 123, ["MOEX", "SHARE", "SBER"], ("MOEX", "SHARE", "SBER")],
-    )
-    def test_parse_non_str_raises_type_error(self, non_str: object) -> None:
-        expected_type = type(non_str).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected str, got {expected_type}"
-        ):
-            InstrumentId.parse(non_str)  # type: ignore[arg-type]

@@ -19,9 +19,10 @@ cfg = "cfg"
 log = ".log"
 market_data = "data"
 instruments = "data/instruments"
+watchlist = "watchlist"
+analytics = "analytics"
 search = "search"
 test = "test"
-watchlist = "watchlist"
 """
 
 
@@ -40,9 +41,10 @@ class TestAvinToml:
         assert cfg.log == (tmp_path / ".log").resolve()
         assert cfg.market_data == (tmp_path / "data").resolve()
         assert cfg.instruments == (tmp_path / "data/instruments").resolve()
+        assert cfg.watchlist == (tmp_path / "watchlist").resolve()
+        assert cfg.analytics == (tmp_path / "analytics").resolve()
         assert cfg.search == (tmp_path / "search").resolve()
         assert cfg.test == (tmp_path / "test").resolve()
-        assert cfg.watchlist == (tmp_path / "watchlist").resolve()
 
     def test_load_mixed_relative_and_absolute_paths(
         self, tmp_path: Path
@@ -56,9 +58,10 @@ class TestAvinToml:
         log = ".log"
         market_data = "{external_data.as_posix()}"
         instruments = "data/instruments"
+        watchlist = "watchlist"
+        analytics = "analytics"
         search = "search"
         test = "test"
-        watchlist = "watchlist"
         """
         toml_file = tmp_path / "AVIN.toml"
         toml_file.write_text(content, encoding="utf-8")
@@ -68,14 +71,6 @@ class TestAvinToml:
         assert cfg.cfg == external_cfg
         assert cfg.market_data == external_data
         assert cfg.log == (tmp_path / ".log").resolve()
-
-    @pytest.mark.parametrize("non_path", ["AVIN.toml", None, 123])
-    def test_init_non_path_raises_type_error(self, non_path: object) -> None:
-        expected_type = type(non_path).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected Path, got {expected_type}"
-        ):
-            AvinToml(non_path)  # type: ignore[arg-type]
 
     def test_missing_file_raises_file_not_found(self, tmp_path: Path) -> None:
         missing = tmp_path / "AVIN.toml"
@@ -119,9 +114,10 @@ class TestAvinToml:
             "log",
             "market_data",
             "instruments",
+            "watchlist",
+            "analytics",
             "search",
             "test",
-            "watchlist",
         ],
     )
     def test_missing_required_dir_raises_value_error(

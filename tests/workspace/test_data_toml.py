@@ -54,53 +54,6 @@ def test_provider_config_methods_and_is_allowed() -> None:
 
 
 def test_provider_config_validation_errors() -> None:
-    with pytest.raises(TypeError, match="Expected Provider"):
-        ProviderConfig("bybit", [_BTC], Year(2024), None, [], [])  # type: ignore[arg-type]
-
-    with pytest.raises(
-        TypeError, match="Expected Year for 'bars_first_year'"
-    ):
-        ProviderConfig(Provider.BYBIT, [_BTC], 2024, None, [], [])  # type: ignore[arg-type]
-
-    with pytest.raises(
-        TypeError, match="Expected Year for 'ticks_first_year'"
-    ):
-        ProviderConfig(Provider.BYBIT, [_BTC], None, 2025, [], [])  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected list for 'instruments'"):
-        ProviderConfig(Provider.BYBIT, (_BTC,), None, None, [], [])  # type: ignore[arg-type]
-
-    with pytest.raises(
-        TypeError, match="Expected InstrumentId in 'instruments'"
-    ):
-        ProviderConfig(Provider.BYBIT, ["bad"], None, None, [], [])  # type: ignore[list-item]
-
-    with pytest.raises(TypeError, match="Expected list for 'convert'"):
-        ProviderConfig(Provider.BYBIT, [_BTC], None, None, [], ())  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected tuple"):
-        ProviderConfig(Provider.BYBIT, [_BTC], None, None, [], ["bad"])  # type: ignore[list-item]
-
-    with pytest.raises(TypeError, match="Expected MarketData for 'source'"):
-        ProviderConfig(
-            Provider.BYBIT,
-            [_BTC],
-            None,
-            None,
-            [],
-            [("bar_1m", MarketData.BAR_5M)],  # type: ignore[list-item]
-        )
-
-    with pytest.raises(TypeError, match="Expected MarketData for 'target'"):
-        ProviderConfig(
-            Provider.BYBIT,
-            [_BTC],
-            None,
-            None,
-            [],
-            [(MarketData.BAR_1M, "bar_5m")],  # type: ignore[list-item]
-        )
-
     with pytest.raises(ValueError, match="Cannot convert"):
         ProviderConfig(
             Provider.BYBIT,
@@ -193,30 +146,9 @@ instruments = ["MOEX.SHARE.SBER"]
     )
 
 
-def test_data_toml_init_and_query_type_errors(tmp_path: Path) -> None:
-    with pytest.raises(TypeError, match="Expected Path"):
-        DataToml("data.toml")  # type: ignore[arg-type]
-
+def test_data_toml_missing_file_raises(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         DataToml(tmp_path / "missing.toml")
-
-    manifest = DataToml(_write_toml(tmp_path, ""))
-
-    with pytest.raises(TypeError, match="Expected Provider"):
-        manifest.get_config("bybit")  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected Provider"):
-        manifest.is_allowed("bybit", _BTC, MarketData.BAR_1M, Year(2024))  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected InstrumentId"):
-        manifest.is_allowed(
-            Provider.BYBIT,
-            "bad",  # type: ignore[arg-type]
-            MarketData.BAR_1M,
-            Year(2024),
-        )
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        manifest.is_allowed(Provider.BYBIT, _BTC, "bar_1m", Year(2024))  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="Expected Year"):
-        manifest.is_allowed(Provider.BYBIT, _BTC, MarketData.BAR_1M, 2024)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize(

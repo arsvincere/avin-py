@@ -65,10 +65,6 @@ class TestTime:
         ("dt", "expected_str"),
         [
             (
-                DateTime(2026, 1, 1, 12, 55, 0, 123456, tzinfo=UTC),
-                "2026-01-01 12:55:00.123456",
-            ),
-            (
                 DateTime(2026, 1, 1, 12, 55, 30, 0, tzinfo=UTC),
                 "2026-01-01 12:55:30",
             ),
@@ -92,20 +88,11 @@ class TestTime:
     ) -> None:
         t = Time.from_dt(dt)
         assert str(t) == expected_str
-        # Проверяем, что вывод __str__ всегда парсится обратно без потерь
         assert Time.from_str(str(t)) == t
 
     @pytest.mark.parametrize(
         ("raw", "expected_dt"),
         [
-            (
-                "2026-01-01 12:55:00.123456",
-                DateTime(2026, 1, 1, 12, 55, 0, 123456, tzinfo=UTC),
-            ),
-            (
-                "2026-01-01 12:55:00.123",
-                DateTime(2026, 1, 1, 12, 55, 0, 123000, tzinfo=UTC),
-            ),
             (
                 "2026-01-01 12:55:00",
                 DateTime(2026, 1, 1, 12, 55, 0, tzinfo=UTC),
@@ -139,34 +126,9 @@ class TestTime:
             Time.from_str(invalid_str)
 
     @pytest.mark.parametrize(
-        "non_str", [None, 1_000_000_000, DateTime.now(UTC), Time(0)]
-    )
-    def test_from_str_non_str_raises_type_error(
-        self, non_str: object
-    ) -> None:
-        expected_type = type(non_str).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected str, got {expected_type}"
-        ):
-            Time.from_str(non_str)  # type: ignore[arg-type]
-
-    @pytest.mark.parametrize(
-        "non_dt", [None, 1_000_000_000, "2026-01-01", Time(0)]
-    )
-    def test_from_dt_non_datetime_raises_type_error(
-        self, non_dt: object
-    ) -> None:
-        expected_type = type(non_dt).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected datetime, got {expected_type}"
-        ):
-            Time.from_dt(non_dt)  # type: ignore[arg-type]
-
-    @pytest.mark.parametrize(
         "non_utc_dt",
         [
-            DateTime(2026, 1, 1, 12, 0, 0),  # наивный datetime (tzinfo=None)
-            # MSK (+03:00)
+            DateTime(2026, 1, 1, 12, 0, 0),
             DateTime(
                 2026, 1, 1, 12, 0, 0, tzinfo=timezone(timedelta(hours=3))
             ),

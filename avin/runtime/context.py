@@ -19,7 +19,7 @@ class Context:
     def __init__(
         self,
         ws: Workspace,
-        service: Service,
+        service: Service | None = None,
     ) -> None:
         self._ws = ws
         self._service = service if service is not None else Service(ws)
@@ -36,13 +36,12 @@ class Context:
     def default(cls) -> Context:
         if cls._default is None:
             ws = Workspace.get()
-            service = Service(ws)
-            cls._default = cls(ws, service)
+            cls._default = cls(ws)
 
         return cls._default
 
     @classmethod
-    def set_default(cls, ctx: Context) -> None:
+    def set_default(cls, ctx: Context | None) -> None:
         cls._default = ctx
 
     @classmethod

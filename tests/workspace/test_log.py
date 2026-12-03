@@ -24,9 +24,10 @@ def _create_workspace(root: Path, log_level: str = "debug") -> Workspace:
         'log = ".log"\n'
         'market_data = "data"\n'
         'instruments = "data/instruments"\n'
+        'watchlist = "watchlist"\n'
+        'analytics = "analytics"\n'
         'search = "search"\n'
-        'test = "test"\n'
-        'watchlist = "watchlist"\n',
+        'test = "test"\n',
         encoding="utf-8",
     )
 

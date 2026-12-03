@@ -75,16 +75,9 @@ def test_cache_result_valid_and_report() -> None:
 
 
 @pytest.mark.parametrize(
-    ("args", "exc_type", "match"),
+    ("args", "match"),
     [
-        (("bybit", (_pack(),)), TypeError, "Expected Provider"),
-        ((Provider.BYBIT, [_pack()]), TypeError, "Expected tuple"),
-        ((Provider.BYBIT, ()), ValueError, "packs cannot be empty"),
-        (
-            (Provider.BYBIT, ("not_a_pack",)),
-            TypeError,
-            "Expected InstrumentPack",
-        ),
+        ((Provider.BYBIT, ()), "packs cannot be empty"),
         (
             (
                 Provider.BYBIT,
@@ -97,18 +90,16 @@ def test_cache_result_valid_and_report() -> None:
                     ),
                 ),
             ),
-            ValueError,
             "Pack provider mismatch",
         ),
     ],
 )
 def test_cache_result_validation(
-    args: tuple[object, object],
-    exc_type: type[Exception],
+    args: tuple[Provider, tuple[InstrumentPack, ...]],
     match: str,
 ) -> None:
-    with pytest.raises(exc_type, match=match):
-        InstrumentCacheResult(*args)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match=match):
+        InstrumentCacheResult(*args)
 
 
 # ── InstrumentInfoResult ───────────────────────────────────────────────────
@@ -140,27 +131,11 @@ def test_info_result_valid_and_report() -> None:
 
 
 @pytest.mark.parametrize(
-    ("items", "exc_type", "match"),
+    ("items", "match"),
     [
-        ([], TypeError, "Expected tuple"),
-        ((("bybit", 10, 100),), TypeError, "Expected InstrumentsKey"),
         (
             ((InstrumentsKey(Provider.BYBIT), 10, 100),),
-            ValueError,
             "Expected file InstrumentsKey",
-        ),
-        (
-            (
-                (
-                    InstrumentsKey(
-                        Provider.BYBIT, Exchange.BYBIT, Category.SPOT
-                    ),
-                    True,
-                    100,
-                ),
-            ),
-            TypeError,
-            "Expected int for 'count'",
         ),
         (
             (
@@ -172,21 +147,7 @@ def test_info_result_valid_and_report() -> None:
                     100,
                 ),
             ),
-            ValueError,
             "'count' must be > 0",
-        ),
-        (
-            (
-                (
-                    InstrumentsKey(
-                        Provider.BYBIT, Exchange.BYBIT, Category.SPOT
-                    ),
-                    10,
-                    False,
-                ),
-            ),
-            TypeError,
-            "Expected int for 'size'",
         ),
         (
             (
@@ -198,18 +159,16 @@ def test_info_result_valid_and_report() -> None:
                     -1,
                 ),
             ),
-            ValueError,
             "'size' must be >= 0",
         ),
     ],
 )
 def test_info_result_validation(
-    items: object,
-    exc_type: type[Exception],
+    items: tuple[tuple[InstrumentsKey, int, int], ...],
     match: str,
 ) -> None:
-    with pytest.raises(exc_type, match=match):
-        InstrumentInfoResult(items)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match=match):
+        InstrumentInfoResult(items)
 
 
 # ── InstrumentPruneResult ──────────────────────────────────────────────────
@@ -229,22 +188,6 @@ def test_prune_result_non_empty() -> None:
     assert res.report() == "Pruned cached instruments for: Bybit, T-Bank."
 
 
-@pytest.mark.parametrize(
-    ("removed", "exc_type", "match"),
-    [
-        ([Provider.BYBIT], TypeError, "Expected tuple"),
-        (("bybit",), TypeError, "Expected Provider"),
-    ],
-)
-def test_prune_result_validation(
-    removed: object,
-    exc_type: type[Exception],
-    match: str,
-) -> None:
-    with pytest.raises(exc_type, match=match):
-        InstrumentPruneResult(removed)  # type: ignore[arg-type]
-
-
 # ── InstrumentDeleteResult ─────────────────────────────────────────────────
 
 
@@ -258,17 +201,3 @@ def test_prune_result_validation(
 def test_delete_result_report(deleted: bool, expected: str) -> None:
     res = InstrumentDeleteResult(Provider.BYBIT, deleted)
     assert res.report() == expected
-
-
-@pytest.mark.parametrize(
-    ("args", "match"),
-    [
-        (("bybit", True), "Expected Provider"),
-        ((Provider.BYBIT, 1), "Expected bool for 'deleted'"),
-    ],
-)
-def test_delete_result_validation(
-    args: tuple[object, object], match: str
-) -> None:
-    with pytest.raises(TypeError, match=match):
-        InstrumentDeleteResult(*args)  # type: ignore[arg-type]

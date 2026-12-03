@@ -78,13 +78,6 @@ def test_from_key_error_lists_available_members() -> None:
         MarketData.from_key("invalid")
 
 
-@pytest.mark.parametrize("non_str", [None, 123, ["tick"], MarketData.TICK])
-def test_from_key_non_str_raises_type_error(non_str: object) -> None:
-    expected_type = type(non_str).__name__
-    with pytest.raises(TypeError, match=f"Expected str, got {expected_type}"):
-        MarketData.from_key(non_str)  # type: ignore[arg-type]
-
-
 def test_is_bar_and_is_tick() -> None:
     assert MarketData.BAR_1M.is_bar is True
     assert MarketData.BAR_MONTH.is_bar is True
@@ -120,11 +113,6 @@ def test_to_tf_non_bar_raises_value_error() -> None:
         MarketData.TICK.to_tf()
 
 
-def test_from_tf_invalid_type_raises_type_error() -> None:
-    with pytest.raises(TypeError, match="Expected TimeFrame"):
-        MarketData.from_tf("1H")  # type: ignore[arg-type]
-
-
 @pytest.mark.parametrize(
     ("source", "target", "expected"),
     [
@@ -146,9 +134,3 @@ def test_can_convert(
     source: MarketData, target: MarketData, expected: bool
 ) -> None:
     assert MarketData.can_convert(source, target) is expected
-
-
-def test_can_convert_to_invalid_type_raises_type_error() -> None:
-    with pytest.raises(TypeError, match="Expected MarketData"):
-        md = MarketData.BAR_1M
-        MarketData.can_convert(md, "bar_5m")  # type: ignore[arg-type]

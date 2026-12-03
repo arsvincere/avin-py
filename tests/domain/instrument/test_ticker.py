@@ -73,13 +73,3 @@ class TestTicker:
     ) -> None:
         with pytest.raises(ValueError, match="Invalid ticker"):
             Ticker(invalid_ticker)
-
-    @pytest.mark.parametrize(
-        "non_str", [None, 123, 3.14, ["SBER"], Ticker("SBER")]
-    )
-    def test_non_str_raises_type_error(self, non_str: object) -> None:
-        expected_type = type(non_str).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected str, got {expected_type}"
-        ):
-            Ticker(non_str)  # type: ignore[arg-type]

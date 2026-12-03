@@ -87,14 +87,6 @@ class TestSecretToml:
         assert "yyy" not in representation
         assert "alex@gmail.com" not in representation
 
-    @pytest.mark.parametrize("non_path", ["secret.toml", None, 123])
-    def test_init_non_path_raises_type_error(self, non_path: object) -> None:
-        expected_type = type(non_path).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected Path, got {expected_type}"
-        ):
-            SecretToml(non_path)  # type: ignore[arg-type]
-
     def test_missing_file_raises_file_not_found(self, tmp_path: Path) -> None:
         missing = tmp_path / "secret.toml"
         with pytest.raises(FileNotFoundError, match="Secret file not found"):

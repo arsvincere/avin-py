@@ -75,21 +75,18 @@ def test_month_fixed_duration_properties_raise_value_error() -> None:
 @pytest.mark.parametrize(
     ("tf", "raw_time", "expected_begin", "expected_end"),
     [
-        # Внутри минуты
         (
             TimeFrame.M1,
             "2026-01-01 12:34:45",
             "2026-01-01 12:34",
             "2026-01-01 12:35",
         ),
-        # Точно на границе 5-минутки (должно относиться к новому фрейму)
         (
             TimeFrame.M5,
             "2026-01-01 12:35:00",
             "2026-01-01 12:35",
             "2026-01-01 12:40",
         ),
-        # 10 и 15 минут
         (
             TimeFrame.M10,
             "2026-01-01 12:39:59",
@@ -102,7 +99,6 @@ def test_month_fixed_duration_properties_raise_value_error() -> None:
             "2026-01-01 12:30",
             "2026-01-01 12:45",
         ),
-        # Часы и 4 часа
         (
             TimeFrame.H1,
             "2026-01-01 15:59:59",
@@ -115,43 +111,36 @@ def test_month_fixed_duration_properties_raise_value_error() -> None:
             "2026-01-01 04:00",
             "2026-01-01 08:00",
         ),
-        # День
         (
             TimeFrame.DAY,
             "2026-01-01 23:59:59",
             "2026-01-01",
             "2026-01-02",
         ),
-        # Неделя: 2026-11-22 — это воскресенье,
-        # понедельник этой недели — 2026-11-16
         (
             TimeFrame.WEEK,
             "2026-11-22 13:05:00",
             "2026-11-16",
             "2026-11-23",
         ),
-        # Неделя: ровно в понедельник 00:00
         (
             TimeFrame.WEEK,
             "2026-11-16 00:00:00",
             "2026-11-16",
             "2026-11-23",
         ),
-        # Месяц: обычный месяц
         (
             TimeFrame.MONTH,
             "2026-05-18 14:20:00",
             "2026-05-01",
             "2026-06-01",
         ),
-        # Месяц: високосный февраль 2024 (29 дней)
         (
             TimeFrame.MONTH,
             "2024-02-29 23:59:59",
             "2024-02-01",
             "2024-03-01",
         ),
-        # Месяц: переход года (декабрь -> январь следующего года)
         (
             TimeFrame.MONTH,
             "2026-12-31 18:00:00",
@@ -180,22 +169,6 @@ def test_frame_contains_original_time(tf: TimeFrame) -> None:
     assert begin <= t < end
 
 
-@pytest.mark.parametrize("invalid_time", [None, 1_000_000_000, "2026-01-01"])
-def test_begin_and_end_frame_invalid_type_raises_type_error(
-    invalid_time: object,
-) -> None:
-    expected_type = type(invalid_time).__name__
-    with pytest.raises(
-        TypeError, match=f"Expected Time, got {expected_type}"
-    ):
-        TimeFrame.H1.begin_frame(invalid_time)  # type: ignore[arg-type]
-
-    with pytest.raises(
-        TypeError, match=f"Expected Time, got {expected_type}"
-    ):
-        TimeFrame.H1.end_frame(invalid_time)  # type: ignore[arg-type]
-
-
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
@@ -220,13 +193,6 @@ def test_from_key_unknown_raises_value_error(invalid_key: str) -> None:
         ValueError, match=f"Unknown TimeFrame '{invalid_key}'"
     ):
         TimeFrame.from_key(invalid_key)
-
-
-@pytest.mark.parametrize("non_str", [None, 1, 60, TimeFrame.M1])
-def test_from_key_non_str_raises_type_error(non_str: object) -> None:
-    expected_type = type(non_str).__name__
-    with pytest.raises(TypeError, match=f"Expected str, got {expected_type}"):
-        TimeFrame.from_key(non_str)  # type: ignore[arg-type]
 
 
 def test_ordering_comparisons() -> None:

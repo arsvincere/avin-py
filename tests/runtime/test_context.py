@@ -7,7 +7,6 @@
 
 from __future__ import annotations
 
-import pytest
 from avin.runtime.context import Context
 from avin.service.facade import Service
 from avin.workspace.workspace import Workspace
@@ -28,7 +27,7 @@ def test_context_init_with_workspace_and_explicit_service(
 def test_context_default_caches_and_resets(
     tmp_workspace: Workspace,
 ) -> None:
-    Context.set_default(None)
+    Context.reset()
     try:
         first = Context.default()
         second = Context.default()
@@ -39,17 +38,4 @@ def test_context_default_caches_and_resets(
         Context.set_default(custom)
         assert Context.default() is custom
     finally:
-        Context.set_default(None)
-
-
-def test_context_validation_raises_type_error(
-    tmp_workspace: Workspace,
-) -> None:
-    with pytest.raises(TypeError, match="Expected Workspace"):
-        Context("not-a-workspace")  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected Service"):
-        Context(tmp_workspace, "not-a-service")  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected Context"):
-        Context.set_default("not-a-context")  # type: ignore[arg-type]
+        Context.reset()

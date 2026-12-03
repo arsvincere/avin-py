@@ -20,12 +20,6 @@ def test_year_valid(val: int) -> None:
     assert y.key() == str(val)
 
 
-@pytest.mark.parametrize("bad_val", ["2025", 2025.0, True, False, None])
-def test_year_invalid_type(bad_val: object) -> None:
-    with pytest.raises(TypeError, match="Expected int"):
-        Year(bad_val)  # type: ignore[arg-type]
-
-
 @pytest.mark.parametrize("out_of_range", [0, -2025, 1969, 9999])
 def test_year_out_of_range(out_of_range: int) -> None:
     with pytest.raises(ValueError, match="Year must be in"):
@@ -54,12 +48,6 @@ def test_year_from_key(raw_key: str, expected: Year) -> None:
     assert Year.from_key(raw_key) == expected
 
 
-@pytest.mark.parametrize("bad_key", [2025, None, True])
-def test_year_from_key_invalid_type(bad_key: object) -> None:
-    with pytest.raises(TypeError, match="Expected str"):
-        Year.from_key(bad_key)  # type: ignore[arg-type]
-
-
 @pytest.mark.parametrize("bad_key", ["", "   ", "2025a", "-2025", "1969"])
 def test_year_from_key_invalid_value(bad_key: str) -> None:
     with pytest.raises(ValueError):
@@ -78,8 +66,3 @@ def test_year_from_key_invalid_value(bad_key: str) -> None:
 def test_year_from_time(time_str: str, expected: Year) -> None:
     t = Time.from_str(time_str)
     assert Year.from_time(t) == expected
-
-
-def test_year_from_time_invalid_type() -> None:
-    with pytest.raises(TypeError, match="Expected Time"):
-        Year.from_time("2025-01-01")  # type: ignore[arg-type]

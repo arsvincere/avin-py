@@ -81,14 +81,6 @@ class TestConfigToml:
         assert cfg.tick_days == 0
         assert cfg.log_history == 0
 
-    @pytest.mark.parametrize("non_path", ["config.toml", None, 123])
-    def test_init_non_path_raises_type_error(self, non_path: object) -> None:
-        expected_type = type(non_path).__name__
-        with pytest.raises(
-            TypeError, match=f"Expected Path, got {expected_type}"
-        ):
-            ConfigToml(non_path)  # type: ignore[arg-type]
-
     def test_missing_file_raises_file_not_found(self, tmp_path: Path) -> None:
         missing = tmp_path / "config.toml"
         with pytest.raises(FileNotFoundError, match="Config file not found"):

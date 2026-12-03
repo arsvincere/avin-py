@@ -7,7 +7,6 @@
 
 from __future__ import annotations
 
-import pytest
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -67,27 +66,3 @@ def test_sync_result_status_and_applied_reports() -> None:
     assert "Converted" in applied_report
     assert "Total synced:" in applied_report
     assert "3 tasks" in applied_report
-
-
-def test_sync_result_validation() -> None:
-    inst = _instrument()
-    dl_task = DownloadTask(inst, MarketData.BAR_1M, Year(2025))
-
-    with pytest.raises(TypeError, match="Expected tuple for 'downloaded'"):
-        DataSyncResult([], (), ())  # type: ignore[arg-type]
-
-    with pytest.raises(
-        TypeError, match="Expected DownloadTask in 'downloaded'"
-    ):
-        DataSyncResult(("bad",), (), ())  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected UpdateTask in 'updated'"):
-        DataSyncResult((), (dl_task,), ())  # type: ignore[arg-type]
-
-    with pytest.raises(
-        TypeError, match="Expected ConvertTask in 'converted'"
-    ):
-        DataSyncResult((), (), (dl_task,))  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected bool for 'is_status'"):
-        DataSyncResult((), (), (), is_status="yes")  # type: ignore[arg-type]

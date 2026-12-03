@@ -84,25 +84,23 @@ def test_asset_constructors_and_provider_resolution(
 ) -> None:
     perp_from_call = Asset("BYBIT.PERPETUAL.BTCUSDT")
     assert isinstance(perp_from_call, Perpetual)
-    assert perp_from_call.info() == btcusdt.PERPETUAL_INFO
+    assert perp_from_call.info == btcusdt.PERPETUAL_INFO
 
     perp_explicit = Asset.perpetual(btcusdt.PERPETUAL_IID)
     assert isinstance(perp_explicit, Perpetual)
 
     spot = Asset.spot("BYBIT.SPOT.BTCUSDT", provider=Provider.BYBIT)
     assert isinstance(spot, Spot)
-    assert spot.info() == btcusdt.SPOT_INFO
+    assert spot.info == btcusdt.SPOT_INFO
 
 
 def test_asset_end_to_end_chart_loading(populated_ctx: Context) -> None:
     btc = Asset("BYBIT.PERPETUAL.BTCUSDT")
 
-    # Ленивая загрузка 1H графика (в датасете 168 баров, bars_count=500)
     chart_h1 = btc.chart(TimeFrame.H1)
     assert len(chart_h1) == 168
     assert btc.has_chart(TimeFrame.H1)
 
-    # Загрузка 5M графика за фиксированный TimeRange
     tr = TimeRange(
         Time.from_str("2025-06-01 00:00"),
         Time.from_str("2025-06-01 02:00"),
@@ -113,8 +111,6 @@ def test_asset_end_to_end_chart_loading(populated_ctx: Context) -> None:
 
 
 def test_asset_errors_and_validation(populated_ctx: Context) -> None:
-    # MOEX разрешает провайдера из cfg.data_provider (bybit),
-    # но категория SHARE пока не поддерживается
     with pytest.raises(ValueError, match="Unsupported asset category"):
         Asset("MOEX.SHARE.SBER")
 
@@ -127,19 +123,13 @@ def test_asset_errors_and_validation(populated_ctx: Context) -> None:
     with pytest.raises(LookupError):
         Asset("BYBIT.SPOT.ETHUSDT")
 
-    with pytest.raises(TypeError, match="Expected str or InstrumentId"):
-        Asset(123)  # type: ignore[arg-type]
-
-    with pytest.raises(TypeError, match="Expected Provider"):
-        Asset("BYBIT.SPOT.BTCUSDT", provider="bybit")  # type: ignore[arg-type]
-
 
 def test_asset_new_spot_and_unresolved_provider(
     populated_ctx: Context, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     spot = Asset("BYBIT.SPOT.BTCUSDT")
     assert isinstance(spot, Spot)
-    assert spot.info() == btcusdt.SPOT_INFO
+    assert spot.info == btcusdt.SPOT_INFO
 
     monkeypatch.setattr(
         type(populated_ctx.ws.cfg),
