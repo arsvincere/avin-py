@@ -1,0 +1,49 @@
+# ────────────────────────────────────────────────────────────────────────────
+#  AVIN
+#  Understand the market before trading it.
+#
+#  https://avin.info
+# ────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+import math
+
+import msgspec
+import pytest
+from avin.domain.amount import Amount
+
+
+class TestAmount:
+    def test_init_and_str(self) -> None:
+        amount = Amount(125.5)
+        assert amount.value == 125.5
+        assert str(amount) == "125.5"
+
+        negative = Amount(-0.05)
+        assert negative.value == -0.05
+        assert str(negative) == "-0.05"
+
+        zero = Amount(0.0)
+        assert str(zero) == "0.0"
+
+    def test_ordering_and_equality(self) -> None:
+        a1 = Amount(10.0)
+        a2 = Amount(10.0)
+        a3 = Amount(20.5)
+
+        assert a1 == a2
+        assert a1 < a3
+        assert a3 > a1
+        assert hash(a1) == hash(a2)
+
+    @pytest.mark.parametrize("invalid", [math.nan, math.inf, -math.inf])
+    def test_non_finite_raises_value_error(self, invalid: float) -> None:
+        with pytest.raises(ValueError, match="Amount must be finite"):
+            Amount(invalid)
+
+    def test_msgspec_roundtrip(self) -> None:
+        original = Amount(42.75)
+        encoded = msgspec.json.encode(original)
+        decoded = msgspec.json.decode(encoded, type=Amount)
+        assert decoded == original

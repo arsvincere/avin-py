@@ -1,0 +1,76 @@
+# ────────────────────────────────────────────────────────────────────────────
+#  AVIN
+#  Understand the market before trading it.
+#
+#  https://avin.info
+# ────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+import msgspec
+from avin.domain.instrument.category import Category
+from avin.domain.instrument.exchange import Exchange
+from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.instrument.ticker import Ticker
+from avin.domain.order.limit import LimitOrder
+from avin.domain.order.market import MarketOrder
+from avin.domain.order.order import AnyOrder, Order
+from avin.domain.order.order_status import OrderStatus
+from avin.domain.order.side import Side
+from avin.domain.order.stop import StopOrder
+from avin.domain.order.stop_limit import StopLimitOrder
+from avin.domain.order.time_in_force import TimeInForce
+from avin.domain.price import Price
+from avin.domain.quantity import Quantity
+
+
+def _iid() -> InstrumentId:
+    return InstrumentId(Exchange.BYBIT, Category.SPOT, Ticker("BTCUSDT"))
+
+
+class TestOrderFactory:
+    def test_factory_defaults_and_unique_ids(self) -> None:
+        iid = _iid()
+        m1 = Order.market(iid, Side.BUY, Quantity(1.0))
+        m2 = Order.market(iid, Side.BUY, Quantity(1.0))
+
+        assert isinstance(m1, MarketOrder)
+        assert m1.id != m2.id
+        assert m1.reduce_only is False
+        assert m1.fills == []
+        assert m1.broker_id is None
+        assert m1.status is OrderStatus.NEW
+
+        lim = Order.limit(iid, Side.SELL, Quantity(2.0), Price(100.0))
+        assert isinstance(lim, LimitOrder)
+        assert lim.reduce_only is False
+        assert lim.tif is TimeInForce.GTC
+        assert lim.status is OrderStatus.NEW
+
+        stp = Order.stop(iid, Side.SELL, Quantity(1.5), Price(90.0))
+        assert isinstance(stp, StopOrder)
+        assert stp.reduce_only is False
+        assert stp.status is OrderStatus.NEW
+
+        sl = Order.stop_limit(
+            iid, Side.BUY, Quantity(3.0), Price(105.0), Price(106.0)
+        )
+        assert isinstance(sl, StopLimitOrder)
+        assert sl.reduce_only is False
+        assert sl.tif is TimeInForce.GTC
+        assert sl.status is OrderStatus.NEW
+
+    def test_msgspec_heterogeneous_list_roundtrip(self) -> None:
+        iid = _iid()
+        orders: list[AnyOrder] = [
+            Order.market(iid, Side.BUY, Quantity(1.0)),
+            Order.limit(iid, Side.SELL, Quantity(2.0), Price(100.0)),
+            Order.stop(iid, Side.SELL, Quantity(1.5), Price(90.0)),
+            Order.stop_limit(
+                iid, Side.BUY, Quantity(3.0), Price(105.0), Price(106.0)
+            ),
+        ]
+
+        encoded = msgspec.msgpack.encode(orders)
+        decoded = msgspec.msgpack.decode(encoded, type=list[AnyOrder])
+        assert decoded == orders
