@@ -15,6 +15,7 @@ from avin.domain.market.quantity import Quantity
 from avin.domain.market.side import Side
 from avin.domain.order.fill import Fill
 from avin.domain.order.order_status import OrderStatus
+from avin.math import FLOAT_TOLERANCE
 
 
 class BaseOrder:
@@ -28,7 +29,7 @@ class BaseOrder:
     status: OrderStatus
 
     def __post_init__(self) -> None:
-        if self.qty.value <= 0:
+        if self.qty.value <= FLOAT_TOLERANCE:
             raise ValueError(
                 f"Order quantity must be positive, got {self.qty.value}"
             )
@@ -55,15 +56,11 @@ class BaseOrder:
 
     @property
     def avg_price(self) -> Price | None:
-        total_qty = 0.0
-        total_val = 0.0
-        for f in self.fills:
-            if f.qty.value > 0:
-                total_qty += f.qty.value
-                total_val += f.val.value
-        if total_qty == 0.0:
+        qty = self.filled_qty
+        if qty.is_zero:
             return None
-        return Price(total_val / total_qty)
+
+        return Price(self.val.value / qty.value)
 
     @property
     def commission(self) -> Amount:
@@ -82,7 +79,8 @@ class BaseOrder:
         self._set_status(OrderStatus.POSTED)
 
     def apply_fill(self, fill: Fill) -> None:
-        if fill.qty.value == 0.0:
+        # this is commission
+        if fill.qty.is_zero:
             self.fills.append(fill)
             return
 
@@ -92,7 +90,7 @@ class BaseOrder:
             )
 
         new_filled = self.filled_qty.value + fill.qty.value
-        if new_filled > self.qty.value + 1e-12:
+        if new_filled > self.qty.value + FLOAT_TOLERANCE:
             raise ValueError(
                 f"Filled quantity {new_filled} exceeds order quantity "
                 f"{self.qty.value}"
@@ -101,7 +99,7 @@ class BaseOrder:
         self.fills.append(fill)
         target = (
             OrderStatus.FILLED
-            if new_filled >= self.qty.value - 1e-12
+            if new_filled >= self.qty.value - FLOAT_TOLERANCE
             else OrderStatus.PARTIAL
         )
         self._set_status(target)
