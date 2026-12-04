@@ -17,6 +17,7 @@ class Side(enum.IntEnum):
     def __str__(self) -> str:
         return "Buy" if self is Side.BUY else "Sell"
 
+    @property
     def opposite(self) -> Side:
         return Side.SELL if self is Side.BUY else Side.BUY
 

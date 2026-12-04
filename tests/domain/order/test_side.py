@@ -28,9 +28,9 @@ def test_str_and_key() -> None:
 
 
 def test_opposite() -> None:
-    assert Side.BUY.opposite() is Side.SELL
-    assert Side.SELL.opposite() is Side.BUY
-    assert Side.BUY.opposite().opposite() is Side.BUY
+    assert Side.BUY.opposite is Side.SELL
+    assert Side.SELL.opposite is Side.BUY
+    assert Side.BUY.opposite.opposite is Side.BUY
 
 
 @pytest.mark.parametrize("member", list(Side))
