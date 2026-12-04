@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import pytest
-from avin.domain.id import Id
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -51,12 +50,20 @@ class TestBaseOrder:
         assert order.broker_id == "brk-123"
         assert order.is_open is True
 
-    def test_partial_and_full_fills_and_commission_fill(self) -> None:
+    def test_partial_and_full_fills(self) -> None:
         order = Order.limit(_iid(), Side.BUY, Quantity(10.0), Price(100.0))
         order.post("brk-1")
         t = Time.from_str("2026-01-15 12:00:00")
 
-        f1 = Fill(Id.new(), t, Price(100.0), Quantity(4.0), Amount(0.4))
+        f1 = Fill.new(
+            t,
+            Side.BUY,
+            Price(100.0),
+            Quantity(4.0),
+            Amount(0.4),
+            order.id,
+            "f-1",
+        )
         order.apply_fill(f1)
         assert order.status is OrderStatus.PARTIAL
         assert order.filled_qty == Quantity(4.0)
@@ -65,7 +72,15 @@ class TestBaseOrder:
         assert order.commission == Amount(0.4)
         assert order.val == Amount(400.0)
 
-        f2 = Fill(Id.new(), t, Price(110.0), Quantity(6.0), Amount(0.6))
+        f2 = Fill.new(
+            t,
+            Side.BUY,
+            Price(110.0),
+            Quantity(6.0),
+            Amount(0.6),
+            order.id,
+            "f-2",
+        )
         order.apply_fill(f2)
         assert order.status is OrderStatus.FILLED
         assert order.is_closed is True
@@ -75,17 +90,19 @@ class TestBaseOrder:
         assert order.commission == Amount(1.0)
         assert order.val == Amount(1060.0)
 
-        # Zero-qty fee adjustment fill allowed even on closed order
-        fee_fill = Fill(Id.new(), t, Price(106.0), Quantity(0.0), Amount(0.5))
-        order.apply_fill(fee_fill)
-        assert order.commission == Amount(1.5)
-        assert order.avg_price == Price(106.0)
-
     def test_fill_validation_errors(self) -> None:
         order = Order.market(_iid(), Side.SELL, Quantity(5.0))
         t = Time.from_str("2026-01-15 12:00:00")
 
-        overfill = Fill(Id.new(), t, Price(50.0), Quantity(6.0), Amount(0.0))
+        overfill = Fill.new(
+            t,
+            Side.SELL,
+            Price(50.0),
+            Quantity(6.0),
+            Amount(0.0),
+            order.id,
+            "f-1",
+        )
         with pytest.raises(ValueError, match="exceeds order quantity"):
             order.apply_fill(overfill)
 
@@ -93,7 +110,15 @@ class TestBaseOrder:
         assert order.status is OrderStatus.CANCELED
         assert order.leaves_qty == Quantity(0.0)
 
-        late_fill = Fill(Id.new(), t, Price(50.0), Quantity(1.0), Amount(0.0))
+        late_fill = Fill.new(
+            t,
+            Side.SELL,
+            Price(50.0),
+            Quantity(1.0),
+            Amount(0.0),
+            order.id,
+            "f-2",
+        )
         with pytest.raises(ValueError, match="Cannot apply fill"):
             order.apply_fill(late_fill)
 

@@ -79,11 +79,6 @@ class BaseOrder:
         self._set_status(OrderStatus.POSTED)
 
     def apply_fill(self, fill: Fill) -> None:
-        # this is commission
-        if fill.qty.is_zero:
-            self.fills.append(fill)
-            return
-
         if self.status.is_closed:
             raise ValueError(
                 f"Cannot apply fill to closed order in status {self.status}"

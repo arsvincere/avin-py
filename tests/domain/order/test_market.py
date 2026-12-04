@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import msgspec
-from avin.domain.id import Id
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -38,12 +37,14 @@ class TestMarketOrder:
         assert order.reduce_only is True
         assert str(order) == "Market [new] Buy BTCUSDT 0.5"
 
-        fill = Fill(
-            id=Id.new(),
+        fill = Fill.new(
             time=Time.from_str("2026-01-15 12:00:00"),
+            side=Side.BUY,
             price=Price(90000.0),
             qty=Quantity(0.5),
             commission=Amount(4.5),
+            order_id=order.id,
+            broker_id="exec-1",
         )
         order.apply_fill(fill)
         assert (
