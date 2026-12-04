@@ -11,6 +11,7 @@ import math
 
 import msgspec
 from avin.fmt import format_float
+from avin.math import is_zero
 
 
 class Amount(msgspec.Struct, frozen=True, order=True):
@@ -25,3 +26,7 @@ class Amount(msgspec.Struct, frozen=True, order=True):
 
     def __str__(self) -> str:
         return format_float(self.value)
+
+    @property
+    def is_zero(self) -> bool:
+        return is_zero(self.value)

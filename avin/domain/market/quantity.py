@@ -11,6 +11,7 @@ import math
 from decimal import Decimal
 
 import msgspec
+from avin.math import is_zero
 
 
 class Quantity(msgspec.Struct, frozen=True, order=True):
@@ -30,3 +31,7 @@ class Quantity(msgspec.Struct, frozen=True, order=True):
 
     def __str__(self) -> str:
         return format(Decimal(str(self.value)), "f")
+
+    @property
+    def is_zero(self) -> bool:
+        return is_zero(self.value)

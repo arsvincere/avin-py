@@ -9,6 +9,12 @@ from __future__ import annotations
 
 import math
 
+FLOAT_TOLERANCE = 1e-12
+
+
+def is_zero(value: float) -> bool:
+    return abs(value) <= FLOAT_TOLERANCE
+
 
 def round_sig(value: float, sig: int = 3) -> float:
     if value == 0.0:
