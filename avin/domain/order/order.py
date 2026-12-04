@@ -37,7 +37,7 @@ class Order:
             qty=qty,
             reduce_only=reduce_only,
             fills=[],
-            broker_id=None,
+            ext_id=None,
             status=OrderStatus.NEW,
         )
 
@@ -59,7 +59,7 @@ class Order:
             reduce_only=reduce_only,
             tif=tif,
             fills=[],
-            broker_id=None,
+            ext_id=None,
             status=OrderStatus.NEW,
         )
 
@@ -79,7 +79,7 @@ class Order:
             stop_price=stop_price,
             reduce_only=reduce_only,
             fills=[],
-            broker_id=None,
+            ext_id=None,
             status=OrderStatus.NEW,
         )
 
@@ -103,6 +103,6 @@ class Order:
             reduce_only=reduce_only,
             tif=tif,
             fills=[],
-            broker_id=None,
+            ext_id=None,
             status=OrderStatus.NEW,
         )

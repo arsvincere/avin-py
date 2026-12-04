@@ -38,7 +38,7 @@ class TestOrderFactory:
         assert m1.id != m2.id
         assert m1.reduce_only is False
         assert m1.fills == []
-        assert m1.broker_id is None
+        assert m1.ext_id is None
         assert m1.status is OrderStatus.NEW
 
         lim = Order.limit(iid, Side.SELL, Quantity(2.0), Price(100.0))

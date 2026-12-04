@@ -33,7 +33,7 @@ class LimitOrder(
     reduce_only: bool
     tif: TimeInForce
     fills: list[Fill]
-    broker_id: str | None
+    ext_id: str | None
     status: OrderStatus
 
     def __str__(self) -> str:

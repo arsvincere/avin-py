@@ -47,7 +47,7 @@ class TestBaseOrder:
 
         order.post("brk-123")
         assert order.status is OrderStatus.POSTED
-        assert order.broker_id == "brk-123"
+        assert order.ext_id == "brk-123"
         assert order.is_open is True
 
     def test_partial_and_full_fills(self) -> None:

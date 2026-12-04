@@ -31,7 +31,7 @@ class StopOrder(
     stop_price: Price
     reduce_only: bool
     fills: list[Fill]
-    broker_id: str | None
+    ext_id: str | None
     status: OrderStatus
 
     def __str__(self) -> str:

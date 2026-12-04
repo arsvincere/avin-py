@@ -25,7 +25,7 @@ class BaseOrder:
     qty: Quantity
     reduce_only: bool
     fills: list[Fill]
-    broker_id: str | None
+    ext_id: str | None
     status: OrderStatus
 
     def __post_init__(self) -> None:
@@ -75,7 +75,7 @@ class BaseOrder:
     def post(self, broker_id: str) -> None:
         if not broker_id:
             raise ValueError("Broker ID cannot be empty")
-        self.broker_id = broker_id
+        self.ext_id = broker_id
         self._set_status(OrderStatus.POSTED)
 
     def apply_fill(self, fill: Fill) -> None:
