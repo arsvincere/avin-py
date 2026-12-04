@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import pytest
-from avin.domain.order.side import Side
+from avin.domain.market.side import Side
 
 
 def test_int_values_and_math() -> None:

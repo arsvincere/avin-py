@@ -27,6 +27,7 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.instrument.ticker import Ticker
 from avin.domain.market.amount import Amount
+from avin.domain.market.side import Side
 from avin.domain.order.base_order import BaseOrder
 from avin.domain.order.fill import Fill
 from avin.domain.order.limit import LimitOrder
@@ -34,7 +35,6 @@ from avin.domain.order.market import MarketOrder
 from avin.domain.order.order import AnyOrder, Order
 from avin.domain.order.order_kind import OrderKind
 from avin.domain.order.order_status import OrderStatus
-from avin.domain.order.side import Side
 from avin.domain.order.stop import StopOrder
 from avin.domain.order.stop_limit import StopLimitOrder
 from avin.domain.order.time_in_force import TimeInForce

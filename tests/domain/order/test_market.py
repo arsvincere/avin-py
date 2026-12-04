@@ -16,11 +16,11 @@ from avin.domain.instrument.ticker import Ticker
 from avin.domain.market.amount import Amount
 from avin.domain.market.price import Price
 from avin.domain.market.quantity import Quantity
+from avin.domain.market.side import Side
 from avin.domain.order.fill import Fill
 from avin.domain.order.market import MarketOrder
 from avin.domain.order.order import AnyOrder, Order
 from avin.domain.order.order_kind import OrderKind
-from avin.domain.order.side import Side
 from avin.domain.time.time import Time
 
 
