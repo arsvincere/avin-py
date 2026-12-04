@@ -21,8 +21,18 @@ class Fill(msgspec.Struct, frozen=True):
     time: Time
     price: Price
     qty: Quantity
-    commission: Amount = Amount(0.0)
+    commission: Amount
 
     @property
     def val(self) -> Amount:
         return Amount(self.price.value * self.qty.value)
+
+    @classmethod
+    def new(
+        cls,
+        time: Time,
+        price: Price,
+        qty: Quantity,
+        commission: Amount,
+    ) -> Fill:
+        return cls(Id.new(), time, price, qty, commission)

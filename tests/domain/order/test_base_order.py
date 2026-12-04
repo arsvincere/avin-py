@@ -85,7 +85,7 @@ class TestBaseOrder:
         order = Order.market(_iid(), Side.SELL, Quantity(5.0))
         t = Time.from_str("2026-01-15 12:00:00")
 
-        overfill = Fill(Id.new(), t, Price(50.0), Quantity(6.0))
+        overfill = Fill(Id.new(), t, Price(50.0), Quantity(6.0), Amount(0.0))
         with pytest.raises(ValueError, match="exceeds order quantity"):
             order.apply_fill(overfill)
 
@@ -93,7 +93,7 @@ class TestBaseOrder:
         assert order.status is OrderStatus.CANCELED
         assert order.leaves_qty == Quantity(0.0)
 
-        late_fill = Fill(Id.new(), t, Price(50.0), Quantity(1.0))
+        late_fill = Fill(Id.new(), t, Price(50.0), Quantity(1.0), Amount(0.0))
         with pytest.raises(ValueError, match="Cannot apply fill"):
             order.apply_fill(late_fill)
 

@@ -36,6 +36,7 @@ class TestFill:
             time=t,
             price=Price(50.0),
             qty=Quantity(1.0),
+            commission=Amount(0.0),
         )
         assert default_fill.commission == Amount(0.0)
 
