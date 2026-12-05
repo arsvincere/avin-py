@@ -72,6 +72,17 @@ quote-style = "double"
 indent-style = "space"
 line-ending = "lf"
 
+[tool.typos.files]
+extend-exclude = [
+    ".venv/",
+    ".cache/",
+]
+
+[tool.typos.default.extend-words]
+PnL = "PnL"
+pn = "pn"
+pnl = "pnl"
+
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
