@@ -1,56 +1,45 @@
 # Virtual environments
-.venv/
-venv/
+/.venv/
 
 # Python cache / bytecode
+*$py.class
+*.py[cod]
 __pycache__/
 pycache/
-*.py[cod]
-*$py.class
 
 # Tool caches
+.coverage
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
-.coverage
 coverage.xml
 htmlcov/
 
 # Distribution / packaging
-*.spec
 *.egg-info/
-build/
-dist/
-target/
+*.spec
 /.cache/
+/build/
+/dist/
+/target/
 
 # IDE / editor
-Session.vim*
-*.swp
-*.swo
-.idea/
-.vscode/
-
-# Scripts results
-/script/results/*.csv
-/script/*.csv
+/Session.vim*
 
 # Project-local temporary folders
-/tmp
-/ws
+/tmp/
+/work/
 
 # Project-local temporary files
+*.bak
 /*.tmp
-/*.bak
-/tmp.*
-/prompt.md
-
-# Scratch numbered files in project root
 /1.py
 /2.py
 /3.py
 /4.py
 /5.py
-
-# Project-local archive
 /avin.zip
+/cov.txt
+/prompt.md
+/tmp.*
+/ws
