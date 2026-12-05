@@ -12,6 +12,7 @@ from pathlib import Path
 
 _SECRET_KEYS = (
     "bybit_api_key",
+    "bybit_api_secret",
     "tbank_token",
     "moex_login",
     "moex_password",
@@ -44,6 +45,10 @@ class SecretToml:
     @property
     def bybit_api_key(self) -> str | None:
         return self._secrets["bybit_api_key"]
+
+    @property
+    def bybit_api_secret(self) -> str | None:
+        return self._secrets["bybit_api_secret"]
 
     @property
     def tbank_token(self) -> str | None:

@@ -16,6 +16,7 @@ from avin.workspace.secret_toml import SecretToml
 _SAMPLE_SECRET_TOML = """
 # Bybit api key
 bybit_api_key = ""
+bybit_api_secret = ""
 
 # TBank token
 tbank_token = "xxx"
