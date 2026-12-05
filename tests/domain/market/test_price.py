@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import pytest
 from avin.domain.market.price import Price
+from avin.math import FLOAT_TOLERANCE
 
 
 def test_creation_and_str() -> None:
@@ -23,6 +24,13 @@ def test_int_converted_to_float() -> None:
     assert p.value == 100.0
     assert isinstance(p.value, float)
     assert str(p) == "100.0"
+
+
+def test_is_zero() -> None:
+    assert Price(0.0).is_zero is True
+    assert Price(FLOAT_TOLERANCE / 2).is_zero is True
+    assert Price(-FLOAT_TOLERANCE / 2).is_zero is True
+    assert Price(10.0).is_zero is False
 
 
 @pytest.mark.parametrize(

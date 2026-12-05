@@ -12,6 +12,7 @@ import math
 import msgspec
 import pytest
 from avin.domain.market.amount import Amount
+from avin.math import FLOAT_TOLERANCE
 
 
 class TestAmount:
@@ -26,6 +27,13 @@ class TestAmount:
 
         zero = Amount(0.0)
         assert str(zero) == "0.0"
+
+    def test_is_zero(self) -> None:
+        assert Amount(0.0).is_zero is True
+        assert Amount(FLOAT_TOLERANCE / 2).is_zero is True
+        assert Amount(-FLOAT_TOLERANCE / 2).is_zero is True
+        assert Amount(1.0).is_zero is False
+        assert Amount(-1.0).is_zero is False
 
     def test_ordering_and_equality(self) -> None:
         a1 = Amount(10.0)
