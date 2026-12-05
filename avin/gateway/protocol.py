@@ -1,0 +1,65 @@
+# ────────────────────────────────────────────────────────────────────────────
+#  AVIN
+#  Understand the market before trading it.
+#
+#  https://avin.info
+# ────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator, Sequence
+from typing import Protocol
+
+from avin.domain.chart.bar import Bar
+from avin.domain.command.bar import SubscribeBars, UnsubscribeBars
+from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
+from avin.domain.event.event import MarketEvent
+from avin.domain.event.order import OrderEvent
+from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.market.money import Money
+from avin.domain.order.order import AnyOrder
+from avin.domain.time.time_range import TimeRange
+from avin.domain.time.timeframe import TimeFrame
+
+
+class MarketDataGateway(Protocol):
+    async def connect(self) -> None: ...
+
+    async def disconnect(self) -> None: ...
+
+    async def fetch_bars(
+        self,
+        iid: InstrumentId,
+        tf: TimeFrame,
+        time_range: TimeRange,
+    ) -> list[Bar]: ...
+
+    async def subscribe_bars(
+        self,
+        subscriptions: Sequence[SubscribeBars],
+    ) -> None: ...
+
+    async def unsubscribe_bars(
+        self,
+        subscriptions: Sequence[UnsubscribeBars],
+    ) -> None: ...
+
+    def market_events(self) -> AsyncIterator[MarketEvent]: ...
+
+
+class ExecutionGateway(Protocol):
+    async def connect(self) -> None: ...
+
+    async def disconnect(self) -> None: ...
+
+    async def post_order(self, cmd: PostOrder) -> None: ...
+
+    async def amend_order(self, cmd: AmendOrder) -> None: ...
+
+    async def cancel_order(self, cmd: CancelOrder) -> None: ...
+
+    async def fetch_balances(self) -> list[Money]: ...
+
+    async def fetch_open_orders(self) -> list[AnyOrder]: ...
+
+    def execution_events(self) -> AsyncIterator[OrderEvent]: ...
