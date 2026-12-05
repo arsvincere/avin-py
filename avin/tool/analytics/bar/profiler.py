@@ -60,7 +60,7 @@ from functools import lru_cache
 
 import msgspec
 import polars as pl
-from avin.domain.asset import AnyAsset
+from avin.domain.asset.asset import AnyAsset
 from avin.domain.chart.bar import Bar
 from avin.domain.data.data_kind import DataKind
 from avin.domain.data.market_data import MarketData
