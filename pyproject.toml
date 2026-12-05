@@ -16,10 +16,12 @@ readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "PyQt6==6.11.0",
+    "aiohttp>=3.14,<4",
     "click>=8.1,<9",
-    "msgspec==0.23",
-    "polars[rtcompat]",
-    "pybit>=5.17",
+    "msgspec>=0.23,<1",
+    "polars[rtcompat]>=1.0,<2",
+    "pybit>=5.17,<6",
+    "websockets>=17,<18",
 ]
 
 [project.urls]
@@ -31,13 +33,13 @@ avin = "avin.cli.main:main"
 
 [dependency-groups]
 dev = [
-    "basedpyright>=1.40.2",
+    "basedpyright",
     "plotly",
     "pytest",
     "pytest-asyncio",
-    "pytest-cov>=7.1.0",
+    "pytest-cov",
     "ruff",
-    "typos>=1.53.0",
+    "typos",
 ]
 
 [build-system]
