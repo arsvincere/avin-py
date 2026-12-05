@@ -15,11 +15,11 @@ from avin.gateway.bybit.channel import BybitChannel
 from avin.gateway.bybit.error import BybitWsError
 
 _WS_PUBLIC_URLS: dict[str, str] = {
-    "spot": "wss://https://bybit.com",
-    "linear": "wss://https://bybit.com",
-    "inverse": "wss://https://bybit.com",
+    "spot": "wss://stream.bybit.com/v5/public/spot",
+    "linear": "wss://stream.bybit.com/v5/public/linear",
+    "inverse": "wss://stream.bybit.com/v5/public/inverse",
 }
-_WS_PRIVATE_URL = "wss://https://bybit.com"
+_WS_PRIVATE_URL = "wss://stream.bybit.com/v5/private"
 
 
 class BybitWs:

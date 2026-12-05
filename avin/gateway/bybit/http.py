@@ -18,7 +18,7 @@ import msgspec
 
 from avin.gateway.bybit.error import BybitHttpError
 
-_BASE_URL = "https://bybit.com"
+_BASE_URL = "https://api.bybit.com"
 _RECV_WINDOW = 5000
 _MSG_DECODER = msgspec.json.Decoder(dict[str, Any])
 
