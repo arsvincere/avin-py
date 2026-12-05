@@ -76,12 +76,12 @@ class BybitChannel:
             self._task = None
 
     async def subscribe(self, topics: Sequence[str]) -> None:
+        await self._ready.wait()
         new_topics = [t for t in topics if t not in self._topics]
         if not new_topics:
             return
 
         self._topics.update(new_topics)
-        await self._ready.wait()
         await self._send_op("subscribe", new_topics)
 
     async def unsubscribe(self, topics: Sequence[str]) -> None:

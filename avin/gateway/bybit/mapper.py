@@ -60,42 +60,6 @@ from avin.gateway.bybit.schema import (
     WsOrderMsg,
 )
 
-_BYBIT_TIF: dict[TimeInForce, str] = {
-    TimeInForce.GTC: "GTC",
-    TimeInForce.IOC: "IOC",
-    TimeInForce.FOK: "FOK",
-    TimeInForce.POST_ONLY: "PostOnly",
-}
-
-_FROM_BYBIT_TIF: dict[str, TimeInForce] = {
-    "GTC": TimeInForce.GTC,
-    "IOC": TimeInForce.IOC,
-    "FOK": TimeInForce.FOK,
-    "PostOnly": TimeInForce.POST_ONLY,
-}
-
-_FROM_BYBIT_TF: dict[str, TimeFrame] = {
-    "1": TimeFrame.M1,
-    "5": TimeFrame.M5,
-    "15": TimeFrame.M15,
-    "60": TimeFrame.H1,
-    "240": TimeFrame.H4,
-    "D": TimeFrame.DAY,
-    "W": TimeFrame.WEEK,
-    "M": TimeFrame.MONTH,
-}
-
-_FROM_BYBIT_CATEGORY: dict[str, Category] = {
-    "spot": Category.SPOT,
-    "linear": Category.PERPETUAL,
-}
-
-_CURRENCIES: dict[str, Currency] = {c.value: c for c in Currency}
-
-_KLINE_MSG_DECODER = msgspec.json.Decoder(WsKlineMsg)
-_ORDER_MSG_DECODER = msgspec.json.Decoder(WsOrderMsg)
-_EXEC_MSG_DECODER = msgspec.json.Decoder(WsExecutionMsg)
-
 
 class Mapper:
     @staticmethod
@@ -349,12 +313,12 @@ def _to_order_event(item: OrderItem) -> OrderEvent | None:
     status = item.orderStatus
 
     if status in ("New", "Untriggered"):
-        return OrderPosted(order_id=order_id, ext_id=item.orderId)
+        return _to_order_posted(order_id, item)
 
     if status == "Cancelled":
         reason = (
             item.rejectReason
-            if item.rejectReason and item.rejectReason != "EC_NoError"
+            if item.rejectReason not in _NORMAL_CANCEL_REASONS
             else None
         )
         return OrderCanceled(order_id=order_id, reason=reason)
@@ -369,16 +333,38 @@ def _to_order_event(item: OrderItem) -> OrderEvent | None:
     return None
 
 
-def _to_order_amended(order_id: Id, item: OrderItem) -> OrderAmended | None:
+def _to_order_posted(order_id: Id, item: OrderItem) -> OrderPosted:
     qty = Quantity(float(item.qty)) if item.qty else None
     price = (
         Price(float(item.price))
-        if item.price and float(item.price) > 0
+        if item.price and item.orderType == "Limit"
         else None
     )
     stop_price = (
         Price(float(item.triggerPrice))
-        if item.triggerPrice and float(item.triggerPrice) > 0
+        if item.triggerPrice and item.stopOrderType != ""
+        else None
+    )
+
+    return OrderPosted(
+        order_id=order_id,
+        ext_id=item.orderId,
+        qty=qty,
+        price=price,
+        stop_price=stop_price,
+    )
+
+
+def _to_order_amended(order_id: Id, item: OrderItem) -> OrderAmended | None:
+    qty = Quantity(float(item.qty)) if item.qty else None
+    price = (
+        Price(float(item.price))
+        if item.price and item.orderType == "Limit"
+        else None
+    )
+    stop_price = (
+        Price(float(item.triggerPrice))
+        if item.triggerPrice and item.stopOrderType != ""
         else None
     )
 
@@ -494,3 +480,47 @@ def _from_bybit_order_status(status: str) -> OrderStatus:
         return OrderStatus.REJECTED
 
     raise ValueError(f"Unknown Bybit orderStatus: {status}")
+
+
+_BYBIT_TIF: dict[TimeInForce, str] = {
+    TimeInForce.GTC: "GTC",
+    TimeInForce.IOC: "IOC",
+    TimeInForce.FOK: "FOK",
+    TimeInForce.POST_ONLY: "PostOnly",
+}
+
+_FROM_BYBIT_TIF: dict[str, TimeInForce] = {
+    "GTC": TimeInForce.GTC,
+    "IOC": TimeInForce.IOC,
+    "FOK": TimeInForce.FOK,
+    "PostOnly": TimeInForce.POST_ONLY,
+}
+
+_FROM_BYBIT_TF: dict[str, TimeFrame] = {
+    "1": TimeFrame.M1,
+    "5": TimeFrame.M5,
+    "15": TimeFrame.M15,
+    "60": TimeFrame.H1,
+    "240": TimeFrame.H4,
+    "D": TimeFrame.DAY,
+    "W": TimeFrame.WEEK,
+    "M": TimeFrame.MONTH,
+}
+
+_FROM_BYBIT_CATEGORY: dict[str, Category] = {
+    "spot": Category.SPOT,
+    "linear": Category.PERPETUAL,
+}
+
+_CURRENCIES: dict[str, Currency] = {c.value: c for c in Currency}
+
+_NORMAL_CANCEL_REASONS = (
+    "",
+    "EC_NoError",
+    "EC_PerCancelRequest",
+    "CancelByUser",
+)
+
+_KLINE_MSG_DECODER = msgspec.json.Decoder(WsKlineMsg)
+_ORDER_MSG_DECODER = msgspec.json.Decoder(WsOrderMsg)
+_EXEC_MSG_DECODER = msgspec.json.Decoder(WsExecutionMsg)

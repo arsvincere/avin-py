@@ -19,6 +19,9 @@ from avin.math import FLOAT_TOLERANCE
 class OrderPosted(msgspec.Struct, frozen=True):
     order_id: Id
     ext_id: str
+    qty: Quantity | None = None
+    price: Price | None = None
+    stop_price: Price | None = None
 
     def __post_init__(self) -> None:
         if not self.ext_id.strip():

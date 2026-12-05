@@ -45,6 +45,8 @@ class OrderItem(msgspec.Struct, frozen=True):
     orderStatus: str  # статус ("New", "PartiallyFilled", "Filled", ...)
     rejectReason: str  # причина отклонения/отмены ("EC_NoError" если ок)
     reduceOnly: bool  # флаг только сокращения позиции
+    createdTime: str = ""  # время создания ордера (мс)
+    updatedTime: str = ""  # время последнего обновления ордера (мс)
     category: str = ""  # категория рынка ("linear", "spot", "inverse")
 
 
