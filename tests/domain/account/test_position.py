@@ -36,7 +36,7 @@ def make_fill(side: Side, price: float, qty: float) -> Fill:
         qty=Quantity(qty),
         commission=Amount(0.5),
         order_id=Id.new(),
-        broker_id="b_1",
+        ext_id="b_1",
     )
 
 

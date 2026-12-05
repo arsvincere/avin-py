@@ -44,7 +44,7 @@ class TestMarketOrder:
             qty=Quantity(0.5),
             commission=Amount(4.5),
             order_id=order.id,
-            broker_id="exec-1",
+            ext_id="exec-1",
         )
         order.apply_fill(fill)
         assert (

@@ -72,10 +72,10 @@ class BaseOrder:
         total = sum(f.val.value for f in self.fills)
         return Amount(total)
 
-    def post(self, broker_id: str) -> None:
-        if not broker_id:
+    def post(self, ext_id: str) -> None:
+        if not ext_id:
             raise ValueError("Broker ID cannot be empty")
-        self.ext_id = broker_id
+        self.ext_id = ext_id
         self._set_status(OrderStatus.POSTED)
 
     def apply_fill(self, fill: Fill) -> None:

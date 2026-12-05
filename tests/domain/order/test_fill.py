@@ -29,14 +29,14 @@ class TestFill:
             qty=Quantity(2.5),
             commission=Amount(0.25),
             order_id=oid,
-            broker_id="exec-1",
+            ext_id="exec-1",
         )
 
         assert fill.val == Amount(250.0)
         assert fill.commission == Amount(0.25)
         assert fill.side is Side.BUY
         assert fill.order_id == oid
-        assert fill.broker_id == "exec-1"
+        assert fill.ext_id == "exec-1"
 
     def test_zero_qty_raises_and_rebate_allowed(self) -> None:
         t = Time.from_str("2026-01-15 10:30:00")
@@ -48,7 +48,7 @@ class TestFill:
                 qty=Quantity(0.0),
                 commission=Amount(0.0),
                 order_id=Id.new(),
-                broker_id="exec-0",
+                ext_id="exec-0",
             )
 
         rebate_fill = Fill.new(
@@ -58,7 +58,7 @@ class TestFill:
             qty=Quantity(1.0),
             commission=Amount(-0.15),
             order_id=Id.new(),
-            broker_id="exec-2",
+            ext_id="exec-2",
         )
         assert rebate_fill.val == Amount(50.0)
         assert rebate_fill.commission == Amount(-0.15)
@@ -72,7 +72,7 @@ class TestFill:
             commission=Amount(4.75),
             id=Id.new(),
             order_id=Id.new(),
-            broker_id="exec-3",
+            ext_id="exec-3",
         )
         encoded = msgspec.json.encode(original)
         decoded = msgspec.json.decode(encoded, type=Fill)

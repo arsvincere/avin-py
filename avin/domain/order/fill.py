@@ -25,8 +25,8 @@ class Fill(msgspec.Struct, frozen=True):
     qty: Quantity
     commission: Amount
     id: Id
+    ext_id: str
     order_id: Id
-    broker_id: str
 
     def __post_init__(self) -> None:
         if self.qty.value <= FLOAT_TOLERANCE:
@@ -47,7 +47,7 @@ class Fill(msgspec.Struct, frozen=True):
         qty: Quantity,
         commission: Amount,
         order_id: Id,
-        broker_id: str,
+        ext_id: str,
     ) -> Fill:
         return cls(
             time=time,
@@ -57,5 +57,5 @@ class Fill(msgspec.Struct, frozen=True):
             commission=commission,
             id=Id.new(),
             order_id=order_id,
-            broker_id=broker_id,
+            ext_id=ext_id,
         )

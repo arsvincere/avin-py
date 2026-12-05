@@ -45,7 +45,7 @@ def make_fill(
         qty=Quantity(qty),
         commission=Amount(commission),
         order_id=Id.new(),
-        broker_id="b_1",
+        ext_id="b_1",
     )
 
 
