@@ -46,3 +46,16 @@ class LimitOrder(
     @property
     def kind(self) -> OrderKind:
         return OrderKind.LIMIT
+
+    def amend(
+        self,
+        *,
+        qty: Quantity | None = None,
+        price: Price | None = None,
+    ) -> None:
+        if qty is None and price is None:
+            raise ValueError("LimitOrder.amend requires qty or price")
+
+        self._amend_qty(qty)
+        if price is not None:
+            self.price = price

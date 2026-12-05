@@ -42,7 +42,7 @@ class TestBaseOrder:
         assert order.commission == Amount(0.0)
         assert order.val == Amount(0.0)
 
-        with pytest.raises(ValueError, match="Broker ID cannot be empty"):
+        with pytest.raises(ValueError, match="External ID cannot be empty"):
             order.post("")
 
         order.post("brk-123")

@@ -44,3 +44,16 @@ class StopOrder(
     @property
     def kind(self) -> OrderKind:
         return OrderKind.STOP
+
+    def amend(
+        self,
+        *,
+        qty: Quantity | None = None,
+        stop_price: Price | None = None,
+    ) -> None:
+        if qty is None and stop_price is None:
+            raise ValueError("StopOrder.amend requires qty or stop_price")
+
+        self._amend_qty(qty)
+        if stop_price is not None:
+            self.stop_price = stop_price

@@ -74,7 +74,7 @@ class BaseOrder:
 
     def post(self, ext_id: str) -> None:
         if not ext_id:
-            raise ValueError("Broker ID cannot be empty")
+            raise ValueError("External ID cannot be empty")
         self.ext_id = ext_id
         self._set_status(OrderStatus.POSTED)
 
@@ -104,6 +104,24 @@ class BaseOrder:
 
     def reject(self) -> None:
         self._set_status(OrderStatus.REJECTED)
+
+    def _amend_qty(self, qty: Quantity | None) -> None:
+        if not self.status.is_open:
+            raise ValueError(
+                f"Cannot amend closed order in status {self.status}"
+            )
+
+        if qty is None:
+            return
+
+        filled = self.filled_qty.value
+        if qty.value <= filled + FLOAT_TOLERANCE:
+            raise ValueError(
+                f"Amended quantity {qty.value} must exceed filled quantity "
+                f"{filled}"
+            )
+
+        self.qty = qty
 
     def _set_status(self, target: OrderStatus) -> None:
         if not self.status.can_set(target):

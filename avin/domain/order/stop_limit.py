@@ -50,3 +50,21 @@ class StopLimitOrder(
     @property
     def kind(self) -> OrderKind:
         return OrderKind.STOP_LIMIT
+
+    def amend(
+        self,
+        *,
+        qty: Quantity | None = None,
+        stop_price: Price | None = None,
+        exec_price: Price | None = None,
+    ) -> None:
+        if qty is None and stop_price is None and exec_price is None:
+            raise ValueError(
+                "StopLimitOrder.amend requires qty, stop_price, or exec_price"
+            )
+
+        self._amend_qty(qty)
+        if stop_price is not None:
+            self.stop_price = stop_price
+        if exec_price is not None:
+            self.exec_price = exec_price
