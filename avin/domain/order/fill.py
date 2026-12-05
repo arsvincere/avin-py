@@ -25,8 +25,8 @@ class Fill(msgspec.Struct, frozen=True):
     qty: Quantity
     commission: Amount
     id: Id
-    ext_id: str
     order_id: Id
+    ext_id: str
 
     def __post_init__(self) -> None:
         if self.qty.value <= FLOAT_TOLERANCE:
