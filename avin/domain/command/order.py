@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import msgspec
 
+from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.market.price import Price
 from avin.domain.market.quantity import Quantity
 from avin.domain.order.limit import LimitOrder
@@ -68,4 +69,28 @@ class CancelOrder(msgspec.Struct, frozen=True):
             )
 
 
-type OrderCommand = PostOrder | AmendOrder | CancelOrder
+class CancelOrders(msgspec.Struct, frozen=True):
+    iid: InstrumentId
+
+
+class CancelAllOrders(msgspec.Struct, frozen=True):
+    pass
+
+
+class ClosePosition(msgspec.Struct, frozen=True):
+    iid: InstrumentId
+
+
+class CloseAllPositions(msgspec.Struct, frozen=True):
+    pass
+
+
+type OrderCommand = (
+    PostOrder
+    | AmendOrder
+    | CancelOrder
+    | CancelOrders
+    | CancelAllOrders
+    | ClosePosition
+    | CloseAllPositions
+)
