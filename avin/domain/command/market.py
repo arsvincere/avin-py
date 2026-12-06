@@ -23,4 +23,28 @@ class UnsubscribeBars(msgspec.Struct, frozen=True):
     tf: TimeFrame
 
 
-type BarCommand = SubscribeBars | UnsubscribeBars
+class SubscribeTicks(msgspec.Struct, frozen=True):
+    iid: InstrumentId
+
+
+class UnsubscribeTicks(msgspec.Struct, frozen=True):
+    iid: InstrumentId
+
+
+class SubscribeBook(msgspec.Struct, frozen=True):
+    iid: InstrumentId
+    depth: int
+
+
+class UnsubscribeBook(msgspec.Struct, frozen=True):
+    iid: InstrumentId
+
+
+type MarketCommand = (
+    SubscribeBars
+    | UnsubscribeBars
+    | SubscribeTicks
+    | UnsubscribeTicks
+    | SubscribeBook
+    | UnsubscribeBook
+)
