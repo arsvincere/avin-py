@@ -20,4 +20,4 @@ class CloseAllPositions(msgspec.Struct, frozen=True):
     pass
 
 
-type AccountCommand = ClosePosition | CloseAllPositions
+type PositionCommand = ClosePosition | CloseAllPositions
