@@ -7,16 +7,11 @@
 
 from __future__ import annotations
 
-import msgspec
-
-from avin.domain.indicator.factory import (
-    AssetIndicatorFactory,
-    ChartIndicatorFactory,
-)
 from avin.domain.indicator.kind import IndicatorKind
-from avin.indicator.waves.waves import WavesFactory
+from avin.domain.indicator.meta import IndicatorMeta
+from avin.indicator.waves.waves import WavesMeta
 
-type IndicatorFactory = ChartIndicatorFactory | AssetIndicatorFactory
+_ITEMS: tuple[IndicatorMeta, ...] = (WavesMeta(),)
 
 
 class IndicatorCatalog:
@@ -35,16 +30,3 @@ class IndicatorCatalog:
                 return item
 
         raise ValueError(f"Unknown indicator '{name}'")
-
-
-class IndicatorMeta(msgspec.Struct, frozen=True):
-    name: str
-    kind: IndicatorKind
-    factory: IndicatorFactory
-
-
-_ITEMS: tuple[IndicatorMeta, ...] = (
-    IndicatorMeta(
-        name="Waves", kind=IndicatorKind.CHART, factory=WavesFactory()
-    ),
-)

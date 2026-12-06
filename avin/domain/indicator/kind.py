@@ -13,7 +13,6 @@ import enum
 class IndicatorKind(enum.StrEnum):
     CHART = "Chart"
     ASSET = "Asset"
-    PAIR = "Pair"
 
     def key(self) -> str:
         return self.name.lower()

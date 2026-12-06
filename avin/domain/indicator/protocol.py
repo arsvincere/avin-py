@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Protocol
 
 from avin.domain.id import Id
+from avin.domain.indicator.meta import AssetIndicatorMeta, ChartIndicatorMeta
 
 
 class ChartIndicator(Protocol):
@@ -18,6 +19,9 @@ class ChartIndicator(Protocol):
 
     @property
     def name(self) -> str: ...
+
+    @property
+    def meta(self) -> ChartIndicatorMeta: ...
 
     def __eq__(self, other: object) -> bool: ...
 
@@ -30,6 +34,9 @@ class AssetIndicator(Protocol):
 
     @property
     def name(self) -> str: ...
+
+    @property
+    def meta(self) -> AssetIndicatorMeta: ...
 
     def __eq__(self, other: object) -> bool: ...
 

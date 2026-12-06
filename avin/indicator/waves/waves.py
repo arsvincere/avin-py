@@ -91,12 +91,16 @@ from __future__ import annotations
 
 from bisect import bisect_left
 from collections.abc import Sequence
+from typing import Literal
 
 import msgspec
 
 from avin.domain.chart.bar import Bar
 from avin.domain.chart.chart import Chart
 from avin.domain.id import Id
+from avin.domain.indicator.factory import ChartIndicatorFactory
+from avin.domain.indicator.kind import IndicatorKind
+from avin.domain.indicator.protocol import ChartIndicator
 from avin.indicator.waves.extremum import Extr
 from avin.indicator.waves.extremum_kind import ExtremumKind
 from avin.indicator.waves.rank import Rank
@@ -109,14 +113,20 @@ MIN, MAX = ExtremumKind.MIN, ExtremumKind.MAX
 
 
 class WavesFactory(msgspec.Struct, frozen=True):
-    def create(self, chart: Chart) -> Waves:
+    def create(self, chart: Chart) -> ChartIndicator:
         return Waves(chart)
+
+
+class WavesMeta(msgspec.Struct, frozen=True):
+    name: str = "Waves"
+    kind: Literal[IndicatorKind.CHART] = IndicatorKind.CHART
+    factory: ChartIndicatorFactory = WavesFactory()
 
 
 class Waves:
     def __init__(self, chart: Chart) -> None:
         self._id = Id.new()
-        self._name = "Waves"
+        self._meta = WavesMeta()
 
         self._prev_bar: Bar | None = None
         self._bar_idx: int = -1
@@ -134,7 +144,7 @@ class Waves:
         )
 
     def __str__(self) -> str:
-        return self._name
+        return self._meta.name
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Waves):
@@ -151,7 +161,11 @@ class Waves:
 
     @property
     def name(self) -> str:
-        return self._name
+        return self._meta.name
+
+    @property
+    def meta(self) -> WavesMeta:
+        return self._meta
 
     def extr(self, rank: Rank, n: int = 0) -> Extr | None:
         items = self._extr[rank]
