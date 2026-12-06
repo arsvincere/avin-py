@@ -9,12 +9,27 @@ from __future__ import annotations
 
 import msgspec
 
-from avin.domain.chart.bar import Bar
+from avin.domain.account.account import Account
+from avin.domain.account.position import Position
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.time.timeframe import TimeFrame
 
 
-class BarEvent(msgspec.Struct, frozen=True):
+class PositionOpened(msgspec.Struct, frozen=True):
+    position: Position
+
+
+class PositionUpdated(msgspec.Struct, frozen=True):
+    position: Position
+
+
+class PositionClosed(msgspec.Struct, frozen=True):
     iid: InstrumentId
-    tf: TimeFrame
-    bar: Bar
+
+
+class AccountSynced(msgspec.Struct, frozen=True):
+    account: Account
+
+
+type AccountEvent = (
+    AccountSynced | PositionOpened | PositionUpdated | PositionClosed
+)

@@ -15,13 +15,16 @@ from avin.domain.account.account import Account
 from avin.domain.asset.asset import AnyAsset
 from avin.domain.chart.chart import Chart
 from avin.domain.command.order import OrderCommand
-from avin.domain.event.event import AnyEvent
+from avin.domain.event.market import MarketEvent
+from avin.domain.event.order import OrderEvent
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time.timeframe import TimeFrame
 from avin.engine.execution import ExecutionEngine
 from avin.engine.market_data import MarketDataEngine
 from avin.gateway.protocol import ExecutionGateway, MarketDataGateway
 from avin.service.facade import Service
+
+type AnyEvent = MarketEvent | OrderEvent
 
 
 class Terminal:

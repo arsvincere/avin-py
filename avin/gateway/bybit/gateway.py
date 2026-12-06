@@ -14,7 +14,7 @@ from collections.abc import AsyncIterator, Sequence
 from avin.domain.chart.bar import Bar
 from avin.domain.command.market import SubscribeBars, UnsubscribeBars
 from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
-from avin.domain.event.event import MarketEvent
+from avin.domain.event.market import MarketEvent
 from avin.domain.event.order import OrderEvent
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.instrument_id import InstrumentId

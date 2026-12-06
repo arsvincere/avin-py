@@ -13,7 +13,7 @@ from typing import Protocol
 from avin.domain.chart.bar import Bar
 from avin.domain.command.market import SubscribeBars, UnsubscribeBars
 from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
-from avin.domain.event.event import MarketEvent
+from avin.domain.event.market import MarketEvent
 from avin.domain.event.order import OrderEvent
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.market.money import Money

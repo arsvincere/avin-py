@@ -7,10 +7,17 @@
 
 from __future__ import annotations
 
-from avin.domain.event.bar import BarEvent
-from avin.domain.event.order import (
-    OrderEvent,
-)
+import msgspec
+
+from avin.domain.chart.bar import Bar
+from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.time.timeframe import TimeFrame
+
+
+class BarEvent(msgspec.Struct, frozen=True):
+    iid: InstrumentId
+    tf: TimeFrame
+    bar: Bar
+
 
 type MarketEvent = BarEvent
-type AnyEvent = MarketEvent | OrderEvent
