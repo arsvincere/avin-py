@@ -42,9 +42,13 @@ class Chart:
         self._iid = iid
         self._tf = tf
         self._bars: list[Bar] = bars if bars is not None else []
+
         self._indicators: weakref.WeakKeyDictionary[
             ChartIndicator, _IndicatorHooks
         ] = weakref.WeakKeyDictionary()
+        self._new_hooks: tuple[_WeakBarCallback, ...] = ()
+        self._upd_hooks: tuple[_WeakBarCallback, ...] = ()
+        self._bf_hooks: tuple[_WeakBackfillCallback, ...] = ()
 
     def __len__(self) -> int:
         return len(self._bars)
@@ -125,15 +129,18 @@ class Chart:
             _make_weak(on_upd) if on_upd is not None else None,
             _make_weak(on_backfill) if on_backfill is not None else None,
         )
+        self._rebuild_hooks()
 
     def remove_indicator(self, indicator_id: Id) -> None:
         for ind in list(self._indicators.keys()):
             if ind.id == indicator_id:
                 del self._indicators[ind]
+                self._rebuild_hooks()
                 return
 
     def clear_indicators(self) -> None:
         self._indicators.clear()
+        self._rebuild_hooks()
 
     def select(self, from_t: Time, till_t: Time) -> list[Bar]:
         if from_t > till_t:
@@ -199,25 +206,39 @@ class Chart:
         self._notify_backfill(bars)
 
     def _notify_new(self, bar: Bar) -> None:
-        for weak_new, _, _ in list(self._indicators.values()):
-            if weak_new is not None:
-                callback = weak_new()
-                if callback is not None:
-                    callback(self, bar)
+        for weak_new in self._new_hooks:
+            callback = weak_new()
+            if callback is not None:
+                callback(self, bar)
 
     def _notify_upd(self, bar: Bar) -> None:
-        for _, weak_upd, _ in list(self._indicators.values()):
-            if weak_upd is not None:
-                callback = weak_upd()
-                if callback is not None:
-                    callback(self, bar)
+        for weak_upd in self._upd_hooks:
+            callback = weak_upd()
+            if callback is not None:
+                callback(self, bar)
 
     def _notify_backfill(self, bars: Sequence[Bar]) -> None:
-        for _, _, weak_bf in list(self._indicators.values()):
+        for weak_bf in self._bf_hooks:
+            callback = weak_bf()
+            if callback is not None:
+                callback(self, bars)
+
+    def _rebuild_hooks(self) -> None:
+        new_hooks: list[_WeakBarCallback] = []
+        upd_hooks: list[_WeakBarCallback] = []
+        bf_hooks: list[_WeakBackfillCallback] = []
+
+        for weak_new, weak_upd, weak_bf in self._indicators.values():
+            if weak_new is not None:
+                new_hooks.append(weak_new)
+            if weak_upd is not None:
+                upd_hooks.append(weak_upd)
             if weak_bf is not None:
-                callback = weak_bf()
-                if callback is not None:
-                    callback(self, bars)
+                bf_hooks.append(weak_bf)
+
+        self._new_hooks = tuple(new_hooks)
+        self._upd_hooks = tuple(upd_hooks)
+        self._bf_hooks = tuple(bf_hooks)
 
 
 def _make_weak[T: Callable[..., None]](callback: T) -> weakref.ref[T]:

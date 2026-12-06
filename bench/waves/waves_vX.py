@@ -22,7 +22,7 @@ IID = "BYBIT.PERPETUAL.BTCUSDT"
 TF = TimeFrame.M5
 FROM_TIME = "2025-01-01 00:00"
 TILL_TIME = "2026-01-01 00:00"
-COMMENT = "v7_val_r0"
+COMMENT = "v8_domain_chart_hooks"
 RESULT_PATH = Path(__file__).parent / "results.csv"
 
 
@@ -63,7 +63,16 @@ def main() -> None:
 
 
 def verify_with_reference(chart: Chart, inc_waves: Waves) -> None:
+    from waves_v0 import Chart as OldChart
     from waves_v0 import Waves as WavesRef
+
+    asset = Asset(IID)
+    tr = TimeRange(Time.from_str(FROM_TIME), Time.from_str(TILL_TIME))
+    src_chart = asset.load_chart_range(TF, tr)
+    bars = src_chart.bars
+    chart = OldChart(IID, TF, bars)
+
+    waves_chart = Waves(src_chart)
 
     ref_waves = WavesRef(chart)
 
