@@ -35,6 +35,10 @@ class SubscribeBook(msgspec.Struct, frozen=True):
     iid: InstrumentId
     depth: int
 
+    def __post_init__(self) -> None:
+        if self.depth <= 0:
+            raise ValueError(f"Book depth must be positive, got {self.depth}")
+
 
 class UnsubscribeBook(msgspec.Struct, frozen=True):
     iid: InstrumentId

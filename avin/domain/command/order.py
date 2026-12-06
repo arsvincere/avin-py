@@ -77,20 +77,6 @@ class CancelAllOrders(msgspec.Struct, frozen=True):
     pass
 
 
-class ClosePosition(msgspec.Struct, frozen=True):
-    iid: InstrumentId
-
-
-class CloseAllPositions(msgspec.Struct, frozen=True):
-    pass
-
-
 type OrderCommand = (
-    PostOrder
-    | AmendOrder
-    | CancelOrder
-    | CancelOrders
-    | CancelAllOrders
-    | ClosePosition
-    | CloseAllPositions
+    PostOrder | AmendOrder | CancelOrder | CancelOrders | CancelAllOrders
 )
