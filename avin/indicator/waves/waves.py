@@ -90,10 +90,13 @@
 from __future__ import annotations
 
 from bisect import bisect_left
+from collections.abc import Sequence
+
+import msgspec
 
 from avin.domain.chart.bar import Bar
 from avin.domain.chart.chart import Chart
-from avin.domain.indicator.base_indicator import BaseIndicator
+from avin.domain.id import Id
 from avin.indicator.waves.extremum import Extr
 from avin.indicator.waves.extremum_kind import ExtremumKind
 from avin.indicator.waves.rank import Rank
@@ -105,10 +108,15 @@ _RANKS: tuple[Rank, ...] = (R0, R1, R2, R3, R4)
 MIN, MAX = ExtremumKind.MIN, ExtremumKind.MAX
 
 
-class Waves(BaseIndicator):
+class WavesFactory(msgspec.Struct, frozen=True):
+    def create(self, chart: Chart) -> Waves:
+        return Waves(chart)
+
+
+class Waves:
     def __init__(self, chart: Chart) -> None:
-        super().__init__("Waves")
-        self._chart = chart
+        self._id = Id.new()
+        self._name = "Waves"
 
         self._prev_bar: Bar | None = None
         self._bar_idx: int = -1
@@ -118,10 +126,32 @@ class Waves(BaseIndicator):
         self._extr: list[list[Extr]] = [[] for _ in range(5)]
         self._extr_prev: list[Extr | None] = [None] * 5
 
-        for bar in chart.bars:
-            self._push_bar(bar)
+        self._recalculate(chart)
+        chart.add_indicator(
+            self,
+            on_new=self._on_new_bar,
+            on_backfill=self._on_backfill,
+        )
 
-        self.watch(chart, on_new=self._on_bar_new)
+    def __str__(self) -> str:
+        return self._name
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Waves):
+            return NotImplemented
+
+        return self._id == other._id
+
+    def __hash__(self) -> int:
+        return hash(self._id)
+
+    @property
+    def id(self) -> Id:
+        return self._id
+
+    @property
+    def name(self) -> str:
+        return self._name
 
     def extr(self, rank: Rank, n: int = 0) -> Extr | None:
         items = self._extr[rank]
@@ -174,8 +204,16 @@ class Waves(BaseIndicator):
 
         return (i_end - i_begin + 1) // 2
 
-    def _on_bar_new(self, chart: Chart, bar: Bar) -> None:
-        self._push_bar(bar)
+    def _recalculate(self, chart: Chart) -> None:
+        self._prev_bar = None
+        self._bar_idx = -1
+        self._cum_vol.clear()
+        self._cum_val.clear()
+        self._extr = [[] for _ in range(5)]
+        self._extr_prev = [None] * 5
+
+        for bar in chart.bars:
+            self._push_bar(bar)
 
     def _push_bar(self, bar: Bar) -> None:
         self._bar_idx += 1
@@ -268,3 +306,9 @@ class Waves(BaseIndicator):
             val=val,
             kind=kind,
         )
+
+    def _on_new_bar(self, chart: Chart, bar: Bar) -> None:
+        self._push_bar(bar)
+
+    def _on_backfill(self, chart: Chart, bars: Sequence[Bar]) -> None:
+        self._recalculate(chart)

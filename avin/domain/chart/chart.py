@@ -21,8 +21,15 @@ from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 
 BarCallback = Callable[["Chart", Bar], None]
-_WeakBarCallback = weakref.ref[BarCallback]
-_WeakChartIndicator = weakref.ref[ChartIndicator]
+BackfillCallback = Callable[["Chart", Sequence[Bar]], None]
+
+type _WeakBarCallback = weakref.ref[BarCallback]
+type _WeakBackfillCallback = weakref.ref[BackfillCallback]
+type _IndicatorHooks = tuple[
+    _WeakBarCallback | None,
+    _WeakBarCallback | None,
+    _WeakBackfillCallback | None,
+]
 
 
 class Chart:
@@ -35,9 +42,9 @@ class Chart:
         self._iid = iid
         self._tf = tf
         self._bars: list[Bar] = bars if bars is not None else []
-        self._on_new: list[_WeakBarCallback] = []
-        self._on_upd: list[_WeakBarCallback] = []
-        self._indicators: list[_WeakChartIndicator] = []
+        self._indicators: weakref.WeakKeyDictionary[
+            ChartIndicator, _IndicatorHooks
+        ] = weakref.WeakKeyDictionary()
 
     def __len__(self) -> int:
         return len(self._bars)
@@ -98,35 +105,32 @@ class Chart:
 
     @property
     def indicators(self) -> list[ChartIndicator]:
-        alive: list[_WeakChartIndicator] = []
-        result: list[ChartIndicator] = []
+        return list(self._indicators.keys())
 
-        for weak_ind in self._indicators:
-            ind = weak_ind()
-            if ind is not None:
-                alive.append(weak_ind)
-                result.append(ind)
+    def add_indicator(
+        self,
+        indicator: ChartIndicator,
+        *,
+        on_new: BarCallback | None = None,
+        on_upd: BarCallback | None = None,
+        on_backfill: BackfillCallback | None = None,
+    ) -> None:
+        if indicator in self._indicators:
+            raise ValueError(
+                f"Indicator '{indicator.id}' already attached to {self}"
+            )
 
-        self._indicators = alive
-        return result
-
-    def add_indicator(self, ind: ChartIndicator) -> None:
-        for existing in self.indicators:
-            if existing.id == ind.id:
-                raise ValueError(
-                    f"Indicator '{ind.id}' already attached to {self}"
-                )
-
-        self._indicators.append(weakref.ref(ind))
+        self._indicators[indicator] = (
+            _make_weak(on_new) if on_new is not None else None,
+            _make_weak(on_upd) if on_upd is not None else None,
+            _make_weak(on_backfill) if on_backfill is not None else None,
+        )
 
     def remove_indicator(self, indicator_id: Id) -> None:
-        alive: list[_WeakChartIndicator] = []
-        for weak_ind in self._indicators:
-            ind = weak_ind()
-            if ind is not None and ind.id != indicator_id:
-                alive.append(weak_ind)
-
-        self._indicators = alive
+        for ind in list(self._indicators.keys()):
+            if ind.id == indicator_id:
+                del self._indicators[ind]
+                return
 
     def clear_indicators(self) -> None:
         self._indicators.clear()
@@ -145,31 +149,6 @@ class Chart:
         right = bisect_left(self._bars, time_range.end, key=lambda b: b.t)
 
         return self._bars[left:right]
-
-    def subscribe(
-        self,
-        on_new: BarCallback | None = None,
-        on_upd: BarCallback | None = None,
-    ) -> Callable[[], None]:
-        weak_new = _make_weak(on_new) if on_new is not None else None
-        weak_upd = _make_weak(on_upd) if on_upd is not None else None
-
-        if weak_new is not None:
-            self._on_new.append(weak_new)
-        if weak_upd is not None:
-            self._on_upd.append(weak_upd)
-
-        def unsubscribe() -> None:
-            if weak_new is not None and weak_new in self._on_new:
-                self._on_new.remove(weak_new)
-            if weak_upd is not None and weak_upd in self._on_upd:
-                self._on_upd.remove(weak_upd)
-
-        return unsubscribe
-
-    def clear_subscribers(self) -> None:
-        self._on_new.clear()
-        self._on_upd.clear()
 
     def add(self, bar: Bar) -> None:
         # 1. График пустой — добавляем первый бар.
@@ -217,47 +196,32 @@ class Chart:
                 )
 
         self._bars = [*bars, *self._bars]
-        self._notify_backfill()
+        self._notify_backfill(bars)
 
     def _notify_new(self, bar: Bar) -> None:
-        for ind in self.indicators:
-            ind.on_new_bar(self, bar)
-
-        if not self._on_new:
-            return
-
-        alive: list[_WeakBarCallback] = []
-        for weak_cb in self._on_new:
-            callback = weak_cb()
-            if callback is not None:
-                alive.append(weak_cb)
-                callback(self, bar)
-
-        self._on_new = alive
+        for weak_new, _, _ in list(self._indicators.values()):
+            if weak_new is not None:
+                callback = weak_new()
+                if callback is not None:
+                    callback(self, bar)
 
     def _notify_upd(self, bar: Bar) -> None:
-        for ind in self.indicators:
-            ind.on_upd_bar(self, bar)
+        for _, weak_upd, _ in list(self._indicators.values()):
+            if weak_upd is not None:
+                callback = weak_upd()
+                if callback is not None:
+                    callback(self, bar)
 
-        if not self._on_upd:
-            return
-
-        alive: list[_WeakBarCallback] = []
-        for weak_cb in self._on_upd:
-            callback = weak_cb()
-            if callback is not None:
-                alive.append(weak_cb)
-                callback(self, bar)
-
-        self._on_upd = alive
-
-    def _notify_backfill(self) -> None:
-        for ind in self.indicators:
-            ind.on_backfill(self)
+    def _notify_backfill(self, bars: Sequence[Bar]) -> None:
+        for _, _, weak_bf in list(self._indicators.values()):
+            if weak_bf is not None:
+                callback = weak_bf()
+                if callback is not None:
+                    callback(self, bars)
 
 
-def _make_weak(callback: BarCallback) -> _WeakBarCallback:
+def _make_weak[T: Callable[..., None]](callback: T) -> weakref.ref[T]:
     if hasattr(callback, "__self__"):
-        return weakref.WeakMethod(callback)  # type: ignore[arg-type]
+        return weakref.WeakMethod(callback)
 
     return weakref.ref(callback)
