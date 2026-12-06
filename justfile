@@ -75,16 +75,15 @@ fmt:
 lint:
     uv run ruff check avin tests
 
-# Run basedpyright type check
-[group('Code quality')]
-type:
-    uv run basedpyright avin
-    uv run basedpyright tests
-
 # Check spelling
 [group('Code quality')]
 spell:
     uv run typos
+
+# Run basedpyright type check
+[group('Code quality')]
+type:
+    uv run basedpyright avin
 
 # Check private workspace
 [group('Code quality')]
@@ -93,6 +92,13 @@ check-ws:
     uv run ruff format ws
     uv run ruff check ws
     uv run basedpyright ws
+
+[group('Code quality')]
+check-tests:
+    uv run ruff check --select I --fix tests
+    uv run ruff format tests
+    uv run ruff check tests
+    uv run basedpyright tests
 
 # ----------------------------------------------------------------------------
 # Tests
@@ -163,8 +169,8 @@ pre-commit:
     just imports
     just fmt
     just lint
-    just type
     just spell
+    just type
     just test
 
 # Remove caches
