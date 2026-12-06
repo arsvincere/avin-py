@@ -19,7 +19,7 @@ from avin.data.bybit.mapper import (
     to_bybit_time,
 )
 from avin.domain.chart.bar import Bar
-from avin.domain.command.bar import SubscribeBars, UnsubscribeBars
+from avin.domain.command.market import SubscribeBars, UnsubscribeBars
 from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
 from avin.domain.event.bar import BarEvent
 from avin.domain.event.order import (

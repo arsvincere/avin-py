@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from avin.domain.command.bar import (
+from avin.domain.command.market import (
     BarCommand,
 )
 from avin.domain.command.order import (

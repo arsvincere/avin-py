@@ -11,7 +11,7 @@ from avin.domain.asset.asset import AnyAsset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.asset.spot import Spot
 from avin.domain.chart.chart import Chart
-from avin.domain.command.bar import SubscribeBars, UnsubscribeBars
+from avin.domain.command.market import SubscribeBars, UnsubscribeBars
 from avin.domain.event.bar import BarEvent
 from avin.domain.event.event import MarketEvent
 from avin.domain.instrument.category import Category
