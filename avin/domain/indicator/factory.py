@@ -21,3 +21,6 @@ class ChartIndicatorFactory(Protocol):
 
 class AssetIndicatorFactory(Protocol):
     def create(self, asset: AnyAsset) -> AssetIndicator: ...
+
+
+type IndicatorFactory = ChartIndicatorFactory | AssetIndicatorFactory
