@@ -2,17 +2,14 @@
 ## Assets
 • SelectWatchlist(name: str)
 • SelectInstrument(iid: InstrumentId)
-• SelectTimeFrame(tf: TimeFrame)
+• SelectChart(tf: TimeFrame)
 
 ## Indicators
 
 ## Orders
-OrderEvent
-    OrderPosted
-    OrderAmended
-    OrderFilled
-    OrderCanceled
-    OrderRejected
+type OrderCommand = (
+    PostOrder | AmendOrder | CancelOrder | CancelOrders | CancelAllOrders
+)
 
 ## Positions
 ClosePositionIntent(asset_id)
