@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import weakref
 from bisect import bisect_left, bisect_right
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 
 from avin.domain.chart.bar import Bar
+from avin.domain.id import Id
+from avin.domain.indicator.protocol import ChartIndicator
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.ticker import Ticker
 from avin.domain.time.time import Time
@@ -20,6 +22,7 @@ from avin.domain.time.timeframe import TimeFrame
 
 BarCallback = Callable[["Chart", Bar], None]
 _WeakBarCallback = weakref.ref[BarCallback]
+_WeakChartIndicator = weakref.ref[ChartIndicator]
 
 
 class Chart:
@@ -34,6 +37,7 @@ class Chart:
         self._bars: list[Bar] = bars if bars is not None else []
         self._on_new: list[_WeakBarCallback] = []
         self._on_upd: list[_WeakBarCallback] = []
+        self._indicators: list[_WeakChartIndicator] = []
 
     def __len__(self) -> int:
         return len(self._bars)
@@ -91,6 +95,41 @@ class Chart:
     @property
     def is_empty(self) -> bool:
         return not self._bars
+
+    @property
+    def indicators(self) -> list[ChartIndicator]:
+        alive: list[_WeakChartIndicator] = []
+        result: list[ChartIndicator] = []
+
+        for weak_ind in self._indicators:
+            ind = weak_ind()
+            if ind is not None:
+                alive.append(weak_ind)
+                result.append(ind)
+
+        self._indicators = alive
+        return result
+
+    def add_indicator(self, ind: ChartIndicator) -> None:
+        for existing in self.indicators:
+            if existing.id == ind.id:
+                raise ValueError(
+                    f"Indicator '{ind.id}' already attached to {self}"
+                )
+
+        self._indicators.append(weakref.ref(ind))
+
+    def remove_indicator(self, indicator_id: Id) -> None:
+        alive: list[_WeakChartIndicator] = []
+        for weak_ind in self._indicators:
+            ind = weak_ind()
+            if ind is not None and ind.id != indicator_id:
+                alive.append(weak_ind)
+
+        self._indicators = alive
+
+    def clear_indicators(self) -> None:
+        self._indicators.clear()
 
     def select(self, from_t: Time, till_t: Time) -> list[Bar]:
         if from_t > till_t:
@@ -166,7 +205,24 @@ class Chart:
         self._bars.insert(index, bar)
         self._notify_upd(bar)
 
+    def backfill(self, bars: Sequence[Bar]) -> None:
+        if not bars:
+            return
+
+        if self._bars:
+            first_t = self._bars[0].t
+            if bars[-1].t >= first_t:
+                raise ValueError(
+                    f"Backfill bars must precede first chart bar ({first_t})"
+                )
+
+        self._bars = [*bars, *self._bars]
+        self._notify_backfill()
+
     def _notify_new(self, bar: Bar) -> None:
+        for ind in self.indicators:
+            ind.on_new_bar(self, bar)
+
         if not self._on_new:
             return
 
@@ -180,6 +236,9 @@ class Chart:
         self._on_new = alive
 
     def _notify_upd(self, bar: Bar) -> None:
+        for ind in self.indicators:
+            ind.on_upd_bar(self, bar)
+
         if not self._on_upd:
             return
 
@@ -191,6 +250,10 @@ class Chart:
                 callback(self, bar)
 
         self._on_upd = alive
+
+    def _notify_backfill(self) -> None:
+        for ind in self.indicators:
+            ind.on_backfill(self)
 
 
 def _make_weak(callback: BarCallback) -> _WeakBarCallback:
