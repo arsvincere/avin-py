@@ -1,0 +1,33 @@
+# ────────────────────────────────────────────────────────────────────────────
+#  AVIN
+#  Understand the market before trading it.
+#
+#  https://avin.info
+# ────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+import enum
+
+
+class Venue(enum.Enum):
+    BYBIT = "Bybit"
+
+    def __str__(self) -> str:
+        return self.value
+
+    def key(self) -> str:
+        return self.name.lower()
+
+    @classmethod
+    def from_key(cls, key: str) -> Venue:
+        normalized = key.strip().lower()
+
+        for member in cls:
+            if member.key() == normalized:
+                return member
+
+        raise ValueError(
+            f"Unknown venue '{key}'. "
+            f"Available: {', '.join(cls._member_names_)}"
+        )

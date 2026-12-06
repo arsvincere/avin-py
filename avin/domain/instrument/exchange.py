@@ -10,6 +10,7 @@ from __future__ import annotations
 import enum
 
 from avin.domain.data.provider import Provider
+from avin.domain.market.venue import Venue
 
 
 class Exchange(enum.Enum):
@@ -26,6 +27,13 @@ class Exchange(enum.Enum):
         match self:
             case Exchange.BYBIT:
                 return Provider.BYBIT
+            case Exchange.MOEX:
+                return None
+
+    def venue(self) -> Venue | None:
+        match self:
+            case Exchange.BYBIT:
+                return Venue.BYBIT
             case Exchange.MOEX:
                 return None
 
