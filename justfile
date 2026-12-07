@@ -45,7 +45,15 @@ install: venv cache
 # Install AVIN with dev dependencies
 [group('Prepare')]
 install-dev: venv cache
-    uv sync --group dev --inexact
+    mkdir -p .cache
+    @if [ -f /etc/NIXOS ]; then \
+        nix-shell -p pkg-config cairo.dev gobject-introspection.dev glib.dev \
+            libffi.dev fontconfig.dev freetype.dev libpng.dev pixman zlib.dev \
+            libxcb.dev libX11.dev xorgproto \
+            --run "uv sync --group dev --inexact"; \
+    else \
+        uv sync --group dev --inexact; \
+    fi
     just install-tbank
 
 # Install T-Bank SDK from custom registry

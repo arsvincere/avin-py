@@ -54,6 +54,7 @@ venvPath = "."
 venv = ".venv"
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
+reportMissingModuleSource = false # GTK warnings...
 # Отключаем проверки, которые быстрее и лучше делает Ruff
 reportUnusedImport = "none"
 reportUnusedVariable = "none"
