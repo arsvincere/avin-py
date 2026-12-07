@@ -71,50 +71,16 @@ indicator   -> domain
 domain      ->
 ```
 
-# Flows
-
-## Historical data
-
-Принципиальная схема:
-
-```text
-external historical market data, provider specific format
-    ↓
-data provider -> normalization to AVIN domain objects
-    ↓
-service -> codec -> .parquet raw data
-    ↓
-storage
-    ↓
-service -> codec -> AVIN domain objects
-    ↓
-public user API / GUI / CLI
-```
-
-## Asset
-
-Принципиальная схема:
-
-```text
-InstrumentId                - identity (Exchange + Category + Ticker)
-    ↓
-InstrumentInfo              - reference data
-    ↓
-Share / Future / Bond / ... - concrete types, runtime container for loaded data
-    ↓
-Asset                       - wrapper for all tradable instrument kind
-```
 
 
-# Архитектура AVIN
-
+# Таблица слоев
 
 ┌─────────────────────────────────────────────────────────┐
 │  Слой 6: Entrypoints / Presentation (Точки входа)       │
 │  avin/api/      (высокоуровневый фасад с дефолтами)     │
 │  avin/app/      (модульные оконные приложения + виджеты)│
 │  avin/cli/      (консольный интерфейс на click)         │
-│  * Никто из внутренних слоёв не импортирует этот слой    │
+│  * Никто из внутренних слоёв не импортирует этот слой   │
 └───────────────────────────┬─────────────────────────────┘
                             ▼
 ┌─────────────────────────────────────────────────────────┐
@@ -149,9 +115,10 @@ Asset                       - wrapper for all tradable instrument kind
 │  Слой 1: Domain (Ядро предметной области)               │
 │  avin/domain/   (Asset, Bar, Chart, Order, Position,    │
 │                  Command, Event, Time, Venue)           │
-│  * 0 зависимостей от других слоёв avin                 │
+│  * 0 зависимостей от других слоёв avin                  │
 └─────────────────────────────────────────────────────────┘
 
+# Подробнее про слои
 
 ## Слои системы (снизу вверх)
 
@@ -196,26 +163,56 @@ Asset                       - wrapper for all tradable instrument kind
 * **`gui`:** модульный графический интерфейс (`PyQt6` / `GTK`). Состоит из общих виджетов и отдельных оконных приложений под конкретные инструменты (`tool`). Общается с `tool` исключительно через доменные команды и события.
 * **Зависимости:** все нижележащие слои (преимущественно `domain`, `context`, `tool`, `api`).
 
-
-
-# Краткая шпаргалка по границам и ответственности
+## Границы ответственности
 
 • avin/api/: тонкие обертки с дефолтами для пользовательских скриптов и исследований; реэкспортируются в avin/__init__.py.
+
 • avin/app/: оконные приложения (app/terminal/, app/backtester/) и переиспользуемые виджеты (app/widgets/). Поднимают Context, связывают GUI-фреймворк с asyncio-потоком инструмента (tool) и общаются с ним через команды и события.
+
 • avin/cli/: консольные команды (click) для управления данными, запуска ботов, терминала или утилитарных задач с прямым выводом логов в терминал.
+
 • avin/tool/: прикладные инструменты (Terminal, Trader, Backtester, Analytics). Работают как независимые акторы со своим циклом событий, не знают о существовании GUI или CLI.
+
 • avin/engine/: MarketDataEngine и ExecutionEngine — stateful-прослойка торговой сессии. Инкапсулируют работу с Account, Chart и подписками, объединяя данные с диска (Service) и реалтайм (Gateway).
+
 • avin/service/ и avin/context.py: stateless-оркестрация хранения и каталогов (Service) и DI-контейнер (Context), связывающий Workspace и Service (папка runtime/ удаляется).
+
 • avin/gateway/: протоколы и адаптеры бирж/брокеров (Bybit, TBank, симулятор для бэктеста), резолвятся по доменному Venue.
+
 • avin/storage/ и avin/workspace/: чтение/запись данных на диск, конфиги, секреты и настройка логирования (workspace/log.py).
+
 • avin/domain/: чистые модели, инварианты, команды и события без внешних зависимостей от инфраструктуры.
 
-# рекомендации
-1. Перенести avin/runtime/context.py -> avin/context.py (или avin/service/context.py) и удалить пустую папку avin/runtime/.
-2. Оставить log.py в avin/workspace/log.py — он там на своём месте.
-3. Оставить avin/engine/ на своём уровне, но перевести его методы на доменные команды (SubscribeBars, UnsubscribeBars) и убрать молчаливые return при рассинхронах (заменить на логирование + переподписку/синхронизацию).
-4. В Terminal принимать ctx: Context и venue: Venue, а наружу выставить очереди команд/событий вместо колбэка on_event.
-1. Перенести avin/runtime/context.py -> avin/context.py (или avin/service/context.py) и удалить пустую папку avin/runtime/.
-2. Оставить log.py в avin/workspace/log.py — он там на своём месте.
-3. Оставить avin/engine/ на своём уровне, но перевести его методы на доменные команды (SubscribeBars, UnsubscribeBars) и убрать молчаливые return при рассинхронах (заменить на логирование + переподписку/синхронизацию).
-4. В Terminal принимать ctx: Context и venue: Venue, а наружу выставить очереди команд/событий вместо колбэка on_event.
+# Flows
+
+## Historical data
+
+Принципиальная схема:
+
+```text
+external historical market data, provider specific format
+    ↓
+data provider -> normalization to AVIN domain objects
+    ↓
+service -> codec -> .parquet raw data
+    ↓
+storage
+    ↓
+service -> codec -> AVIN domain objects
+    ↓
+public user API / GUI / CLI
+```
+
+## Asset
+
+Принципиальная схема:
+
+```text
+InstrumentId                - identity (Exchange + Category + Ticker)
+    ↓
+InstrumentInfo              - reference data
+    ↓
+Share / Future / Bond / ... - concrete types, runtime container for loaded data
+    ↓
+Asset                       - wrapper for all tradable instrument kind
+```

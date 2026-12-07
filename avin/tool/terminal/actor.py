@@ -23,7 +23,23 @@ from avin.domain.account.position import Position
 from avin.domain.asset.asset import AnyAsset
 from avin.domain.chart.chart import Chart
 from avin.domain.command.account import AccountCommand
-from avin.domain.command.market import SubscribeBars, UnsubscribeBars
+from avin.domain.command.chart import ChartCommand, SelectTimeFrame
+from avin.domain.command.indicator import (
+    AddIndicator,
+    ClearIndicators,
+    IndicatorCommand,
+    RemoveIndicator,
+)
+from avin.domain.command.instrument import (
+    InstrumentCommand,
+    SelectAsset,
+    SelectWatchlist,
+)
+from avin.domain.command.market import (
+    MarketCommand,
+    SubscribeBars,
+    UnsubscribeBars,
+)
 from avin.domain.command.order import (
     AmendOrder,
     CancelAllOrders,
@@ -33,7 +49,15 @@ from avin.domain.command.order import (
     PostOrder,
 )
 from avin.domain.command.position import PositionCommand
+from avin.domain.command.session import SelectVenue, SessionCommand
 from avin.domain.event.account import AccountChanged, AccountEvent
+from avin.domain.event.chart import ChartChanged, ChartEvent
+from avin.domain.event.indicator import IndicatorEvent
+from avin.domain.event.instrument import (
+    AssetChanged,
+    InstrumentEvent,
+    WatchlistChanged,
+)
 from avin.domain.event.market import BarEvent, MarketEvent
 from avin.domain.event.order import (
     OrderAmended,
@@ -44,6 +68,7 @@ from avin.domain.event.order import (
     OrderRejected,
 )
 from avin.domain.event.position import PositionEvent
+from avin.domain.event.session import SessionEvent, VenueChanged
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.watchlist import Watchlist
 from avin.domain.market.venue import Venue
@@ -54,50 +79,29 @@ from avin.engine.market_data import MarketDataEngine
 from avin.gateway.config import BybitConfig, GatewayConfig
 from avin.gateway.factory import GatewayFactory
 from avin.gateway.protocol import ExecutionGateway, MarketDataGateway
-from avin.tool.terminal.command.chart import ChartCommand, SelectTimeFrame
-from avin.tool.terminal.command.indicator import (
-    AddIndicator,
-    ClearIndicators,
-    IndicatorCommand,
-    RemoveIndicator,
-)
-from avin.tool.terminal.command.instrument import (
-    InstrumentCommand,
-    SelectAsset,
-    SelectWatchlist,
-)
-from avin.tool.terminal.command.session import SelectVenue, SessionCommand
-from avin.tool.terminal.event.chart import ChartChanged, ChartEvent
-from avin.tool.terminal.event.indicator import IndicatorEvent
-from avin.tool.terminal.event.instrument import (
-    AssetChanged,
-    InstrumentEvent,
-    WatchlistChanged,
-)
-from avin.tool.terminal.event.notify import TerminalError
-from avin.tool.terminal.event.session import SessionEvent, VenueChanged
 
 log = logging.getLogger(__name__)
 
 type TerminalCommand = (
-    SessionCommand
-    | InstrumentCommand
+    AccountCommand
     | ChartCommand
     | IndicatorCommand
-    | AccountCommand
+    | InstrumentCommand
+    | MarketCommand
     | OrderCommand
     | PositionCommand
+    | SessionCommand
 )
 
 type TerminalEvent = (
-    SessionEvent
-    | InstrumentEvent
+    AccountEvent
     | ChartEvent
     | IndicatorEvent
-    | AccountEvent
+    | InstrumentEvent
+    | MarketEvent
     | OrderEvent
     | PositionEvent
-    | TerminalError
+    | SessionEvent
 )
 
 type GatewayEvent = MarketEvent | OrderEvent
@@ -373,6 +377,9 @@ class Terminal:
             return
 
         wl = self._load_watchlist(name)
+        if wl.is_empty:
+            raise ValueError(f"Watchlist '{name}' is empty")
+
         self._active_watchlist = wl
         self._emit(WatchlistChanged(wl))
 
@@ -464,7 +471,6 @@ class Terminal:
         except Exception as exc:
             msg = "Terminal background task failed"
             log.exception(f"{msg}: {exc}")
-            self._emit(TerminalError(str(exc), msg))
             self._flush()
 
     def _load_watchlist(self, name: str) -> Watchlist:

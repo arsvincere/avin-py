@@ -9,19 +9,11 @@ from __future__ import annotations
 
 import msgspec
 
-from avin.domain.indicator.meta import IndicatorMeta
+from avin.domain.market.venue import Venue
 
 
-class AddIndicator(msgspec.Struct, frozen=True):
-    meta: IndicatorMeta
+class VenueChanged(msgspec.Struct, frozen=True):
+    venue: Venue
 
 
-class RemoveIndicator(msgspec.Struct, frozen=True):
-    meta: IndicatorMeta
-
-
-class ClearIndicators(msgspec.Struct, frozen=True):
-    pass
-
-
-type IndicatorCommand = AddIndicator | RemoveIndicator
+type SessionEvent = VenueChanged

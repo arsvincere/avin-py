@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import msgspec
+
 from avin.domain.asset.asset import AnyAsset
 from avin.domain.instrument.watchlist import Watchlist
 

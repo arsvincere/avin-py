@@ -9,7 +9,19 @@ from __future__ import annotations
 
 import msgspec
 
+from avin.domain.indicator.meta import IndicatorMeta
 
-class TerminalError(msgspec.Struct, frozen=True):
-    source: str
-    message: str
+
+class AddIndicator(msgspec.Struct, frozen=True):
+    meta: IndicatorMeta
+
+
+class RemoveIndicator(msgspec.Struct, frozen=True):
+    meta: IndicatorMeta
+
+
+class ClearIndicators(msgspec.Struct, frozen=True):
+    pass
+
+
+type IndicatorCommand = AddIndicator | RemoveIndicator | ClearIndicators
