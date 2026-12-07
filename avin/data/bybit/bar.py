@@ -86,7 +86,7 @@ class BybitBar:
 
             current_end = oldest_ms - 1
 
-            time.sleep(1)
+            time.sleep(0.1)
 
         raw_bars.reverse()
 

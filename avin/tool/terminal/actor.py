@@ -143,38 +143,6 @@ class Terminal:
         self._bg_tasks: set[asyncio.Task[Any]] = set()
         self._reader_tasks: list[asyncio.Task[None]] = []
 
-    def start(self) -> None:
-        if self._thread is not None and self._thread.is_alive():
-            return
-
-        self._ready.clear()
-        self._thread = threading.Thread(
-            target=self._thread_entry,
-            name="avin-terminal",
-            daemon=True,
-        )
-        self._thread.start()
-        self._ready.wait()
-
-    def stop(self) -> None:
-        if self._loop is None or self._thread is None:
-            return
-
-        self._loop.call_soon_threadsafe(self._request_stop)
-        self._thread.join(timeout=5.0)
-        self._thread = None
-        self._loop = None
-
-    def send(self, cmd: TerminalCommand) -> None:
-        if self._loop is None or self._cmd_queue is None:
-            raise RuntimeError("Terminal is not running")
-
-        self._loop.call_soon_threadsafe(self._cmd_queue.put_nowait, cmd)
-
-    def drain_events(self) -> Iterator[TerminalEvent]:
-        while not self._out_queue.empty():
-            yield self._out_queue.get_nowait()
-
     @property
     def watchlists(self) -> tuple[str, ...]:
         return tuple(self._ctx.service.watchlist.names())
@@ -210,6 +178,38 @@ class Terminal:
     @property
     def orders(self) -> tuple[AnyOrder, ...]:
         return tuple(self._exec_engine.account.orders.values())
+
+    def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+
+        self._ready.clear()
+        self._thread = threading.Thread(
+            target=self._thread_entry,
+            name="avin-terminal",
+            daemon=True,
+        )
+        self._thread.start()
+        self._ready.wait()
+
+    def stop(self) -> None:
+        if self._loop is None or self._thread is None:
+            return
+
+        self._loop.call_soon_threadsafe(self._request_stop)
+        self._thread.join(timeout=5.0)
+        self._thread = None
+        self._loop = None
+
+    def send(self, cmd: TerminalCommand) -> None:
+        if self._loop is None or self._cmd_queue is None:
+            raise RuntimeError("Terminal is not running")
+
+        self._loop.call_soon_threadsafe(self._cmd_queue.put_nowait, cmd)
+
+    def drain_events(self) -> Iterator[TerminalEvent]:
+        while not self._out_queue.empty():
+            yield self._out_queue.get_nowait()
 
     def _thread_entry(self) -> None:
         uvloop.run(self._run())

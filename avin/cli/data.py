@@ -7,6 +7,9 @@
 
 from __future__ import annotations
 
+import logging
+import time
+
 import click
 
 from avin.cli.types import INSTRUMENT_ID, MARKET_DATA, PROVIDER, YEAR
@@ -17,6 +20,11 @@ from avin.domain.time.year import Year
 from avin.service.facade import Service
 from avin.storage.data_key import DataKey
 from avin.workspace.root import Workspace
+
+log = logging.getLogger(__name__)
+
+_ATTEMPTS = range(1, 101)
+_DELAY = 60
 
 CliCtx = tuple[Workspace, Service]
 
@@ -294,8 +302,15 @@ def sync(
     """Sync market data with data.toml manifest."""
 
     ws, service = obj
-    result = service.data.sync(ws.data, force=force, status=status)
-    click.echo(result.report())
+    for i in _ATTEMPTS:
+        try:
+            result = service.data.sync(ws.data, force=force, status=status)
+            click.echo(result.report())
+            return
+        except Exception as exc:
+            msg = f"Failed to sync (attempt {i}/{_ATTEMPTS[-1]}): {exc}"
+            log.exception(msg)
+            time.sleep(_DELAY)
 
 
 @data.command("prune")
