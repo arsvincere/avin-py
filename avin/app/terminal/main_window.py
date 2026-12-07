@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import gi
-from avin.app.widget.watchlist import WatchlistWidget
+from avin.app.widget.watchlist.widget import WatchlistWidget
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.watchlist import Watchlist
 
