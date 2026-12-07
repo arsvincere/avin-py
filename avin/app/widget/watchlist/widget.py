@@ -12,27 +12,45 @@ from avin.app.widget.watchlist.row import WatchlistRow
 from avin.domain.instrument.watchlist import Watchlist
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gio, Gtk  # noqa: E402
+from gi.repository import Gio, GObject, Gtk  # noqa: E402
 
 
 class WatchlistWidget(Gtk.Box):
+    iid_clicked = GObject.Signal(  # type: ignore
+        name="iid-clicked",
+        arg_types=(object,),
+        return_type=None,
+    )
+    iid_dbl_clicked = GObject.Signal(  # type: ignore
+        name="iid-dbl-clicked",
+        arg_types=(object,),
+        return_type=None,
+    )
+
     def __init__(self) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
 
         # 1. Хранилище данных (принимает только объекты GObject)
         self._store = Gio.ListStore(item_type=WatchlistRow)
 
-        # 2. Модель выделения (нужна для работы ColumnView)
-        selection = Gtk.SingleSelection(model=self._store)
+        # 2. Модель выделения
+        self._selection = Gtk.SingleSelection(
+            model=self._store,
+            autoselect=False,
+        )
+        self._selection.connect(
+            "selection-changed",
+            self._on_selection_changed,
+        )
 
         # 3. Сама таблица
-        self._view = Gtk.ColumnView(model=selection)
+        self._view = Gtk.ColumnView(model=self._selection)
+        self._view.connect("activate", self._on_row_activated)
 
         # 4. Настройка колонки Ticker
         factory = Gtk.SignalListItemFactory()
         factory.connect("setup", self._on_row_setup)
         factory.connect("bind", self._on_row_bind)
-
         column = Gtk.ColumnViewColumn(title="Ticker", factory=factory)
         self._view.append_column(column)
 
@@ -64,3 +82,27 @@ class WatchlistWidget(Gtk.Box):
         assert isinstance(row, WatchlistRow)
 
         label.set_text(str(row.iid.ticker))
+
+    def _on_selection_changed(
+        self,
+        selection: Gtk.SingleSelection,
+        position: int,
+        n_items: int,
+    ) -> None:
+        # single click
+        row = selection.get_selected_item()
+        if row is None:
+            return
+
+        assert isinstance(row, WatchlistRow)
+        self.iid_clicked.emit(row.iid)
+
+    def _on_row_activated(
+        self,
+        view: Gtk.ColumnView,
+        position: int,
+    ) -> None:
+        # double click / enter
+        row = self._selection.get_item(position)
+        assert isinstance(row, WatchlistRow)
+        self.iid_dbl_clicked.emit(row.iid)

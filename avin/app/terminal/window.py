@@ -16,15 +16,15 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk  # noqa: E402
 
 
-class MainWindow(Gtk.ApplicationWindow):
-    """Главное окно конкретной утилиты (например, Терминала)."""
-
+class TerminalMainWindow(Gtk.ApplicationWindow):
     def __init__(self, app: Gtk.Application) -> None:
         super().__init__(application=app, title="AVIN Terminal")
         self.set_default_size(400, 250)
 
         # Создаем экземпляр нашего независимого виджета
         self._watchlist = WatchlistWidget()
+        self._watchlist.iid_clicked.connect(self._on_iid_clicked)
+        self._watchlist.iid_dbl_clicked.connect(self._on_iid_dbl_clicked)
         self.set_child(self._watchlist)
 
         wl = self._create_test_wl()
@@ -37,3 +37,21 @@ class MainWindow(Gtk.ApplicationWindow):
         xpr = InstrumentId.parse("bybit.perpetual.xprusdt")
 
         return Watchlist("test", [btc, eth, sol, xpr])
+
+    def _on_iid_clicked(
+        self,
+        widget: WatchlistWidget,
+        iid: InstrumentId,
+    ) -> None:
+        # Здесь сырое событие GUI превращается в Intent
+        # и отправляется в terminal.inbox (или presenter)
+        print(f"Intent: select instrument {iid}")
+
+    def _on_iid_dbl_clicked(
+        self,
+        widget: WatchlistWidget,
+        iid: InstrumentId,
+    ) -> None:
+        # Здесь сырое событие GUI превращается в Intent
+        # и отправляется в terminal.inbox (или presenter)
+        print(f"Intent: double click instrument {iid}")
