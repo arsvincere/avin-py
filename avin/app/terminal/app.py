@@ -11,7 +11,7 @@ import gi
 from avin.app.terminal.window import TerminalMainWindow
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk  # noqa: E402
+from gi.repository import Gtk  # noqa
 
 
 class TerminalApp(Gtk.Application):

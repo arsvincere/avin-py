@@ -12,7 +12,7 @@ from avin.app.widget.watchlist.row import WatchlistRow
 from avin.domain.instrument.watchlist import Watchlist
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gio, GObject, Gtk  # noqa: E402
+from gi.repository import Gio, GObject, Gtk  # noqa
 
 
 class WatchlistWidget(Gtk.Box):
@@ -30,6 +30,15 @@ class WatchlistWidget(Gtk.Box):
     def __init__(self) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
 
+        self._create()
+        self._connect()
+
+    def set_watchlist(self, wl: Watchlist) -> None:
+        self._store.remove_all()
+        for iid in wl:
+            self._store.append(WatchlistRow(iid))
+
+    def _create(self) -> None:
         # 1. Хранилище данных (принимает только объекты GObject)
         self._store = Gio.ListStore(item_type=WatchlistRow)
 
@@ -38,28 +47,29 @@ class WatchlistWidget(Gtk.Box):
             model=self._store,
             autoselect=False,
         )
-        self._selection.connect(
-            "selection-changed",
-            self._on_selection_changed,
-        )
 
         # 3. Сама таблица
         self._view = Gtk.ColumnView(model=self._selection)
-        self._view.connect("activate", self._on_row_activated)
 
         # 4. Настройка колонки Ticker
-        factory = Gtk.SignalListItemFactory()
-        factory.connect("setup", self._on_row_setup)
-        factory.connect("bind", self._on_row_bind)
-        column = Gtk.ColumnViewColumn(title="Ticker", factory=factory)
+        self._factory = Gtk.SignalListItemFactory()
+        column = Gtk.ColumnViewColumn(title="Ticker", factory=self._factory)
         self._view.append_column(column)
 
         self.append(self._view)
 
-    def set_watchlist(self, wl: Watchlist) -> None:
-        self._store.remove_all()
-        for iid in wl:
-            self._store.append(WatchlistRow(iid))
+    def _connect(self) -> None:
+        self._factory.connect("setup", self._on_row_setup)
+        self._factory.connect("bind", self._on_row_bind)
+
+        self._selection.connect(
+            "selection-changed",
+            self._on_selection_changed,
+        )
+        self._view.connect(
+            "activate",
+            self._on_row_activated,
+        )
 
     def _on_row_setup(
         self,

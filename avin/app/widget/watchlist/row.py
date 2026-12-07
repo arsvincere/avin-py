@@ -11,7 +11,7 @@ import gi
 from avin.domain.instrument.instrument_id import InstrumentId
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import GObject  # noqa: E402
+from gi.repository import GObject  # noqa
 
 
 class WatchlistRow(GObject.Object):
