@@ -16,12 +16,4 @@ class SelectVenue(msgspec.Struct, frozen=True):
     venue: Venue
 
 
-class SelectAccount(msgspec.Struct, frozen=True):
-    name: str
-
-    def __post_init__(self) -> None:
-        if not self.name.strip():
-            raise ValueError("Account name cannot be empty")
-
-
-type SessionCommand = SelectVenue | SelectAccount
+type SessionCommand = SelectVenue

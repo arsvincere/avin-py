@@ -20,4 +20,8 @@ class RemoveIndicator(msgspec.Struct, frozen=True):
     meta: IndicatorMeta
 
 
+class ClearIndicators(msgspec.Struct, frozen=True):
+    pass
+
+
 type IndicatorCommand = AddIndicator | RemoveIndicator

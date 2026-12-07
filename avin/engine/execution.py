@@ -7,13 +7,18 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+from collections.abc import Coroutine
+from typing import Any
 
 from avin.domain.account.account import Account
 from avin.domain.account.position import Position
 from avin.domain.command.order import (
     AmendOrder,
+    CancelAllOrders,
     CancelOrder,
+    CancelOrders,
     OrderCommand,
     PostOrder,
 )
@@ -47,6 +52,7 @@ class ExecutionEngine:
         self._gateway = gateway
         self._account = account
         self._new_orders: dict[Id, AnyOrder] = {}
+        self._bg_tasks: set[asyncio.Task[Any]] = set()
 
     @property
     def account(self) -> Account:
@@ -79,7 +85,18 @@ class ExecutionEngine:
             case CancelOrder():
                 await self._gateway.cancel_order(cmd)
 
-    def on_event(self, event: OrderEvent) -> OrderEvent:
+            case CancelOrders(iid=iid):
+                targets = [
+                    o for o in self._account.orders.values() if o.iid == iid
+                ]
+                for order in targets:
+                    await self._gateway.cancel_order(CancelOrder(order))
+
+            case CancelAllOrders():
+                for order in tuple(self._account.orders.values()):
+                    await self._gateway.cancel_order(CancelOrder(order))
+
+    def process(self, event: OrderEvent) -> OrderEvent | None:
         match event:
             case OrderPosted(
                 order_id=oid,
@@ -96,19 +113,23 @@ class ExecutionEngine:
                 price=price,
                 stop_price=stop_price,
             ):
-                self._on_amended(oid, qty, price, stop_price)
+                if not self._on_amended(oid, qty, price, stop_price):
+                    return None
                 return event
 
             case OrderFilled(order_id=oid, fill=fill):
-                self._on_filled(oid, fill)
+                if not self._on_filled(oid, fill):
+                    return None
                 return event
 
             case OrderCanceled(order_id=oid):
-                self._on_canceled(oid)
+                if not self._on_canceled(oid):
+                    return None
                 return event
 
             case OrderRejected(order_id=oid):
-                self._on_rejected(oid)
+                if not self._on_rejected(oid):
+                    return None
                 return event
 
     def _on_posted(
@@ -118,7 +139,7 @@ class ExecutionEngine:
         qty: Quantity | None,
         price: Price | None,
         stop_price: Price | None,
-    ) -> OrderPosted | OrderAmended:
+    ) -> OrderPosted | OrderAmended | None:
         new_order = self._new_orders.pop(order_id, None)
         if new_order is not None:
             new_order.post(ext_id)
@@ -131,9 +152,12 @@ class ExecutionEngine:
                 stop_price=stop_price,
             )
 
-        active = self._require_active_order(order_id)
-        _apply_amend(active, qty, price, stop_price)
+        active = self._account.order(order_id)
+        if active is None:
+            self._handle_desync(order_id, "OrderPosted")
+            return None
 
+        _apply_amend(active, qty, price, stop_price)
         return OrderAmended(
             order_id=order_id,
             qty=qty,
@@ -147,12 +171,21 @@ class ExecutionEngine:
         qty: Quantity | None,
         price: Price | None,
         stop_price: Price | None,
-    ) -> None:
-        active = self._require_active_order(order_id)
-        _apply_amend(active, qty, price, stop_price)
+    ) -> bool:
+        active = self._account.order(order_id)
+        if active is None:
+            self._handle_desync(order_id, "OrderAmended")
+            return False
 
-    def _on_filled(self, order_id: Id, fill: Fill) -> None:
+        _apply_amend(active, qty, price, stop_price)
+        return True
+
+    def _on_filled(self, order_id: Id, fill: Fill) -> bool:
         order = self._find_order(order_id)
+        if order is None:
+            self._handle_desync(order_id, "OrderFilled")
+            return False
+
         order.apply_fill(fill)
         self._apply_fill_to_position(order, fill)
 
@@ -160,17 +193,29 @@ class ExecutionEngine:
             self._new_orders.pop(order_id, None)
             self._account.remove_order(order_id)
 
-    def _on_canceled(self, order_id: Id) -> None:
+        return True
+
+    def _on_canceled(self, order_id: Id) -> bool:
         order = self._find_order(order_id)
+        if order is None:
+            self._handle_desync(order_id, "OrderCanceled")
+            return False
+
         order.cancel()
         self._new_orders.pop(order_id, None)
         self._account.remove_order(order_id)
+        return True
 
-    def _on_rejected(self, order_id: Id) -> None:
+    def _on_rejected(self, order_id: Id) -> bool:
         order = self._find_order(order_id)
+        if order is None:
+            self._handle_desync(order_id, "OrderRejected")
+            return False
+
         order.reject()
         self._new_orders.pop(order_id, None)
         self._account.remove_order(order_id)
+        return True
 
     def _apply_fill_to_position(self, order: AnyOrder, fill: Fill) -> None:
         current = self._account.position(order.iid)
@@ -185,30 +230,29 @@ class ExecutionEngine:
         else:
             self._account.set_position(updated)
 
-    def _find_order(self, order_id: Id) -> AnyOrder:
+    def _find_order(self, order_id: Id) -> AnyOrder | None:
         order = self._account.order(order_id)
         if order is not None:
             return order
 
-        new_order = self._new_orders.get(order_id)
-        if new_order is not None:
-            return new_order
+        return self._new_orders.get(order_id)
 
-        # TODO: аналогично с _require_active_order -  рассинхроны в ордерах
-        # надо логировать и лечить а орать как истеричка raise
-        raise LookupError(f"Order {order_id} not found in ExecutionEngine")
+    def _handle_desync(self, order_id: Id, event_name: str) -> None:
+        log.error(
+            f"Order {order_id} not found on {event_name}, syncing account"
+        )
+        self._spawn(self._sync_safe())
 
-    def _require_active_order(self, order_id: Id) -> AnyOrder:
-        order = self._account.order(order_id)
-        if order is None:
-            # TODO: здесь наоборот помоему пережестил... мне кажется такую
-            # ситуацию как раз надо как то мягче обрабатывать... например
-            # залогировать и запросить sync по этому ордеру и добавить
-            # его в аккаунт.. но опять же, для чернового первого прохода
-            # по вертикали можно и так.
-            raise LookupError(f"Active order {order_id} not found in Account")
+    async def _sync_safe(self) -> None:
+        try:
+            await self.sync()
+        except Exception as exc:
+            log.error(f"Account sync failed after desync: {exc}")
 
-        return order
+    def _spawn(self, coro: Coroutine[Any, Any, None]) -> None:
+        task = asyncio.create_task(coro)
+        self._bg_tasks.add(task)
+        task.add_done_callback(self._bg_tasks.discard)
 
 
 def _apply_amend(

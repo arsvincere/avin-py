@@ -54,6 +54,10 @@ class Watchlist:
     def iids(self) -> list[InstrumentId]:
         return self._iids
 
+    @property
+    def is_empty(self) -> bool:
+        return not self._iids
+
     def add(self, iid: InstrumentId) -> None:
         self._iids.append(iid)
 

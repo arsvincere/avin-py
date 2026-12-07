@@ -15,6 +15,10 @@ from avin.domain.market.money import Money
 from avin.domain.order.order import AnyOrder
 
 
+class AccountChanged(msgspec.Struct, frozen=True):
+    account: Account
+
+
 class AccountSynced(msgspec.Struct, frozen=True):
     account: Account
 
@@ -32,5 +36,9 @@ class PositionsSynced(msgspec.Struct, frozen=True):
 
 
 type AccountEvent = (
-    AccountSynced | BalancesSynced | OrdersSynced | PositionsSynced
+    AccountChanged
+    | AccountSynced
+    | BalancesSynced
+    | OrdersSynced
+    | PositionsSynced
 )

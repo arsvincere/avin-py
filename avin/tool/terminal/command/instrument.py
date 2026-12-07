@@ -20,8 +20,8 @@ class SelectWatchlist(msgspec.Struct, frozen=True):
             raise ValueError("Watchlist name cannot be empty")
 
 
-class SelectInstrument(msgspec.Struct, frozen=True):
+class SelectAsset(msgspec.Struct, frozen=True):
     iid: InstrumentId
 
 
-type InstrumentCommand = SelectWatchlist | SelectInstrument
+type InstrumentCommand = SelectWatchlist | SelectAsset

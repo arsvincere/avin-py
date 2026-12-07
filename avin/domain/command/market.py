@@ -17,10 +17,16 @@ class SubscribeBars(msgspec.Struct, frozen=True):
     iid: InstrumentId
     tf: TimeFrame
 
+    def key(self) -> tuple[InstrumentId, TimeFrame]:
+        return (self.iid, self.tf)
+
 
 class UnsubscribeBars(msgspec.Struct, frozen=True):
     iid: InstrumentId
     tf: TimeFrame
+
+    def key(self) -> tuple[InstrumentId, TimeFrame]:
+        return (self.iid, self.tf)
 
 
 class SubscribeTicks(msgspec.Struct, frozen=True):

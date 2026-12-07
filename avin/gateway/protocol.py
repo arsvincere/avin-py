@@ -13,16 +13,24 @@ from typing import Protocol
 from avin.domain.chart.bar import Bar
 from avin.domain.command.market import SubscribeBars, UnsubscribeBars
 from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
+from avin.domain.data.provider import Provider
 from avin.domain.event.market import MarketEvent
 from avin.domain.event.order import OrderEvent
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.market.money import Money
+from avin.domain.market.venue import Venue
 from avin.domain.order.order import AnyOrder
 from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 
 
 class MarketDataGateway(Protocol):
+    @property
+    def venue(self) -> Venue: ...
+
+    @property
+    def provider(self) -> Provider: ...
+
     async def connect(self) -> None: ...
 
     async def disconnect(self) -> None: ...
@@ -48,6 +56,9 @@ class MarketDataGateway(Protocol):
 
 
 class ExecutionGateway(Protocol):
+    @property
+    def venue(self) -> Venue: ...
+
     async def connect(self) -> None: ...
 
     async def disconnect(self) -> None: ...
