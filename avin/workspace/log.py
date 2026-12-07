@@ -11,7 +11,7 @@ import logging
 import sys
 from logging.handlers import TimedRotatingFileHandler
 
-from avin.workspace.workspace import Workspace
+from avin.workspace.root import Workspace
 
 _LOGGER_NAME = "avin"
 
@@ -25,13 +25,13 @@ _LEVEL_MAP: dict[str, int] = {
 }
 
 
-def setup_logging(ws: Workspace) -> logging.Logger:
+def setup_logging(workspace: Workspace) -> logging.Logger:
     logger = logging.getLogger(_LOGGER_NAME)
     for handler in list(logger.handlers):
         logger.removeHandler(handler)
         handler.close()
 
-    level_name = ws.cfg.log_level
+    level_name = workspace.cfg.log.level
     if level_name == "off":
         logger.disabled = True
         return logger
@@ -43,7 +43,7 @@ def setup_logging(ws: Workspace) -> logging.Logger:
     logger.setLevel(level)
 
     _setup_console(logger, level)
-    _setup_file(logger, level, ws)
+    _setup_file(logger, level, workspace)
 
     return logger
 
@@ -74,7 +74,7 @@ def _setup_file(logger: logging.Logger, level: int, ws: Workspace) -> None:
         filename=log_dir / "avin.log",
         when="midnight",
         interval=1,
-        backupCount=ws.cfg.log_history,
+        backupCount=ws.cfg.log.history,
         encoding="utf-8",
     )
     file_handler.setLevel(level)

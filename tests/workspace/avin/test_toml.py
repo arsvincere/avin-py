@@ -11,7 +11,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from avin.workspace.avin_toml import AvinToml
+from avin.workspace.avin.toml import AvinToml
 
 _VALID_TOML = """
 [dirs]

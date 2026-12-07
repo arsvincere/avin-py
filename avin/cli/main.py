@@ -14,7 +14,8 @@ import click
 from avin.cli.data import data
 from avin.cli.instruments import instruments
 from avin.service.facade import Service
-from avin.workspace import Workspace, setup_logging
+from avin.workspace.log import setup_logging
+from avin.workspace.root import Workspace
 
 _NO_WORKSPACE_COMMANDS = frozenset({"init", "new"})
 

@@ -16,7 +16,7 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time.year import Year
 from avin.service.facade import Service
 from avin.storage.data_key import DataKey
-from avin.workspace.workspace import Workspace
+from avin.workspace.root import Workspace
 
 CliCtx = tuple[Workspace, Service]
 

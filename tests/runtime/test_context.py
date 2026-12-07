@@ -9,14 +9,14 @@ from __future__ import annotations
 
 from avin.context import Context
 from avin.service.facade import Service
-from avin.workspace.workspace import Workspace
+from avin.workspace.root import Workspace
 
 
 def test_context_init_with_workspace_and_explicit_service(
     tmp_workspace: Workspace,
 ) -> None:
     ctx = Context(tmp_workspace)
-    assert ctx.ws is tmp_workspace
+    assert ctx.wsp is tmp_workspace
     assert isinstance(ctx.service, Service)
 
     explicit_service = Service(tmp_workspace)
@@ -32,7 +32,7 @@ def test_context_default_caches_and_resets(
         first = Context.default()
         second = Context.default()
         assert first is second
-        assert first.ws is tmp_workspace
+        assert first.wsp is tmp_workspace
 
         custom = Context(tmp_workspace)
         Context.set_default(custom)

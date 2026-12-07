@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 from avin.workspace.log import setup_logging
-from avin.workspace.workspace import Workspace
+from avin.workspace.root import Workspace
 
 
 def _create_workspace(root: Path, log_level: str = "debug") -> Workspace:
@@ -34,14 +34,24 @@ def _create_workspace(root: Path, log_level: str = "debug") -> Workspace:
     cfg_dir = root / "cfg"
     cfg_dir.mkdir(parents=True, exist_ok=True)
     (cfg_dir / "config.toml").write_text(
-        "[default]\n"
-        'data_provider = "tbank"\n'
-        'watchlist = "trio"\n'
-        "bars_count = 5000\n"
-        "tick_days = 7\n"
         "[log]\n"
         f'level = "{log_level}"\n'
-        "history = 7\n",
+        "history = 7\n"
+        "[default]\n"
+        'venue = "bybit"\n'
+        'watchlist = "trio"\n'
+        'timeframe = "1H"\n'
+        "bars_count = 5000\n"
+        "tick_days = 7\n"
+        "[terminal]\n"
+        'venue = "bybit"\n'
+        'account = "Bybit Main"\n'
+        'watchlist = "trio"\n'
+        'timeframe = "1H"\n'
+        "bars_count = 2000\n"
+        "tick_days = 7\n"
+        "[data]\n"
+        'provider = "tbank"\n',
         encoding="utf-8",
     )
     (cfg_dir / "data.toml").write_text("", encoding="utf-8")
@@ -70,8 +80,8 @@ class TestLogging:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         monkeypatch.chdir(tmp_path)
-        ws = _create_workspace(tmp_path, log_level="debug")
-        setup_logging(ws)
+        wsp = _create_workspace(tmp_path, log_level="debug")
+        setup_logging(wsp)
 
         child_log = logging.getLogger("avin.domain.test_component")
         child_log.debug("Debug message")
@@ -89,7 +99,7 @@ class TestLogging:
         )
 
         # Проверка файлового вывода: "module: YYYY-MM-DD HH:MM:SS [LEVEL] msg"
-        log_file = ws.dirs.log / "avin.log"
+        log_file = wsp.dirs.log / "avin.log"
         assert log_file.is_file()
         file_lines = log_file.read_text(encoding="utf-8").strip().splitlines()
         assert len(file_lines) == 2
@@ -106,8 +116,8 @@ class TestLogging:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         monkeypatch.chdir(tmp_path)
-        ws = _create_workspace(tmp_path, log_level="warning")
-        setup_logging(ws)
+        wsp = _create_workspace(tmp_path, log_level="warning")
+        setup_logging(wsp)
 
         log = logging.getLogger("avin.core")
         log.debug("Hidden debug")
@@ -128,12 +138,12 @@ class TestLogging:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         monkeypatch.chdir(tmp_path)
-        ws = _create_workspace(tmp_path, log_level="off")
-        logger = setup_logging(ws)
+        wsp = _create_workspace(tmp_path, log_level="off")
+        logger = setup_logging(wsp)
 
         assert logger.disabled is True
         logging.getLogger("avin.core").critical("Should not appear")
 
         captured = capsys.readouterr()
         assert captured.out == ""
-        assert not (ws.dirs.log / "avin.log").exists()
+        assert not (wsp.dirs.log / "avin.log").exists()

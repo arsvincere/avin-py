@@ -16,7 +16,7 @@ from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.service.facade import Service
-from avin.workspace import Workspace
+from avin.workspace.root import Workspace
 
 CliCtx = tuple[Workspace, Service]
 

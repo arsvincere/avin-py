@@ -16,7 +16,7 @@ from avin.service.data.syncer.step import (
 )
 from avin.service.instruments.service import InstrumentsService
 from avin.storage.data import DataStorage
-from avin.workspace.data_toml import DataToml
+from avin.workspace.data.toml import DataToml
 
 
 class DataSyncer:

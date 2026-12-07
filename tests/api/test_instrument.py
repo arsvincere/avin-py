@@ -24,7 +24,7 @@ from tests._dataset import btcusdt
 
 @pytest.fixture
 def populated_ctx(tmp_ctx: Context) -> Context:
-    storage = InstrumentsStorage(tmp_ctx.ws.dirs.instruments)
+    storage = InstrumentsStorage(tmp_ctx.wsp.dirs.instruments)
     storage.save(
         InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL),
         [btcusdt.PERPETUAL_INFO],
@@ -63,8 +63,8 @@ def test_instrument_get_by_str_iid_and_provider_resolution(
     assert sber.name == "Sberbank"
 
     monkeypatch.setattr(
-        type(populated_ctx.ws.cfg),
-        "data_provider",
+        type(populated_ctx.wsp.cfg.data),
+        "provider",
         property(lambda self: None),
     )
     with pytest.raises(ValueError, match="Cannot resolve data provider"):

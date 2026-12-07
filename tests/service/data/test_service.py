@@ -26,7 +26,7 @@ from avin.service.instruments.service import InstrumentsService
 from avin.storage.data import DataStorage
 from avin.storage.data_key import DataKey
 from avin.storage.instruments import InstrumentsStorage
-from avin.workspace.data_toml import DataToml
+from avin.workspace.data.toml import DataToml
 from tests._dataset import btcusdt
 
 

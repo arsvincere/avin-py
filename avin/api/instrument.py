@@ -30,7 +30,7 @@ class Instrument:
         if provider is None:
             provider = iid.exchange.provider()
         if provider is None:
-            provider = ctx.ws.cfg.data_provider
+            provider = ctx.wsp.cfg.data.provider
         if provider is None:
             raise ValueError(
                 f"Cannot resolve data provider for '{iid}'. "

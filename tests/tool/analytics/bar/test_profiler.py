@@ -32,7 +32,7 @@ from tests._dataset import btcusdt
 
 @pytest.fixture
 def populated_ctx(tmp_ctx: Context) -> Context:
-    inst_storage = InstrumentsStorage(tmp_ctx.ws.dirs.instruments)
+    inst_storage = InstrumentsStorage(tmp_ctx.wsp.dirs.instruments)
     inst_storage.save(
         InstrumentsKey(
             Provider.BYBIT,
@@ -42,7 +42,7 @@ def populated_ctx(tmp_ctx: Context) -> Context:
         [btcusdt.PERPETUAL_INFO],
     )
 
-    data_storage = DataStorage(tmp_ctx.ws.dirs.market_data)
+    data_storage = DataStorage(tmp_ctx.wsp.dirs.market_data)
     data_storage.save_file(
         DataKey(
             Provider.BYBIT,
@@ -110,7 +110,7 @@ def test_bar_profiler_run_query_and_zero_volume_branch(
     )
 
     # Zero-volume data branch logs warning and skips saving
-    data_storage = DataStorage(populated_ctx.ws.dirs.market_data)
+    data_storage = DataStorage(populated_ctx.wsp.dirs.market_data)
     t0 = Time.from_str("2025-06-01 00:00")
     zero_df = pl.DataFrame(
         [

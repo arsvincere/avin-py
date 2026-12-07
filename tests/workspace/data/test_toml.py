@@ -14,7 +14,7 @@ from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time.year import Year
-from avin.workspace.data_toml import DataToml, ProviderConfig
+from avin.workspace.data.toml import DataToml, ProviderConfig
 
 _BTC = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")
 _ETH = InstrumentId.parse("BYBIT.PERPETUAL.ETHUSDT")

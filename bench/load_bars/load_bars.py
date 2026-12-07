@@ -21,7 +21,7 @@ from avin.domain.time.year import Year
 from avin.service.data.df import bars_from_df
 from avin.service.facade import Service
 from avin.storage.data_key import DataKey
-from avin.workspace.workspace import Workspace
+from avin.workspace.root import Workspace
 
 PROVIDER = Provider.BYBIT
 IID = InstrumentId.parse("BYBIT.PERPETUAL.BTCUSDT")

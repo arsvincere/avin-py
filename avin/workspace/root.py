@@ -11,10 +11,10 @@ import os
 from pathlib import Path
 from typing import ClassVar
 
-from avin.workspace.avin_toml import AvinToml
-from avin.workspace.config_toml import ConfigToml
-from avin.workspace.data_toml import DataToml
-from avin.workspace.secret_toml import SecretToml
+from avin.workspace.avin.toml import AvinToml
+from avin.workspace.config.toml import ConfigToml
+from avin.workspace.data.toml import DataToml
+from avin.workspace.secret.toml import SecretToml
 
 _WS_FILE = "AVIN.toml"
 _WS_ENV_VAR = "AVIN_WORKSPACE"

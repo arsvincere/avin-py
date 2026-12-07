@@ -33,7 +33,7 @@ from tests._dataset import btcusdt
 
 @pytest.fixture
 def populated_ctx(tmp_ctx: Context) -> Context:
-    inst_storage = InstrumentsStorage(tmp_ctx.ws.dirs.instruments)
+    inst_storage = InstrumentsStorage(tmp_ctx.wsp.dirs.instruments)
     inst_storage.save(
         InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.PERPETUAL),
         [btcusdt.PERPETUAL_INFO],
@@ -57,7 +57,7 @@ def populated_ctx(tmp_ctx: Context) -> Context:
         [sber_info],
     )
 
-    data_storage = DataStorage(tmp_ctx.ws.dirs.market_data)
+    data_storage = DataStorage(tmp_ctx.wsp.dirs.market_data)
     data_storage.save_file(
         DataKey(
             Provider.BYBIT,
@@ -132,8 +132,8 @@ def test_asset_new_spot_and_unresolved_provider(
     assert spot.info == btcusdt.SPOT_INFO
 
     monkeypatch.setattr(
-        type(populated_ctx.ws.cfg),
-        "data_provider",
+        type(populated_ctx.wsp.cfg.data),
+        "provider",
         property(lambda self: None),
     )
     with pytest.raises(ValueError, match="Cannot resolve data provider"):

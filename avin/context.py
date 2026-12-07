@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import ClassVar
 
 from avin.service.facade import Service
-from avin.workspace.workspace import Workspace
+from avin.workspace.root import Workspace
 
 
 class Context:
@@ -18,15 +18,15 @@ class Context:
 
     def __init__(
         self,
-        ws: Workspace,
+        wsp: Workspace,
         service: Service | None = None,
     ) -> None:
-        self._ws = ws
-        self._service = service if service is not None else Service(ws)
+        self._wsp = wsp
+        self._service = service if service is not None else Service(wsp)
 
     @property
-    def ws(self) -> Workspace:
-        return self._ws
+    def wsp(self) -> Workspace:
+        return self._wsp
 
     @property
     def service(self) -> Service:

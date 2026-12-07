@@ -19,14 +19,14 @@ from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.instruments import InstrumentsStorage
 from avin.storage.watchlist import WatchlistStorage
-from avin.workspace.workspace import Workspace
+from avin.workspace.root import Workspace
 
 
 def test_service_with_workspace_caches_subservices(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ws = _make_workspace(tmp_path, monkeypatch)
-    service = Service(ws)
+    wsp = _make_workspace(tmp_path, monkeypatch)
+    service = Service(wsp)
 
     inst_first = service.instruments
     inst_second = service.instruments
@@ -75,12 +75,12 @@ def test_service_with_explicit_storages(tmp_path: Path) -> None:
 
 def test_service_invalid_init_raises(tmp_path: Path) -> None:
     with pytest.raises(
-        ValueError, match="Either 'ws' or all storages must be provided"
+        ValueError, match="Either 'wsp' or all storages must be provided"
     ):
         Service()
 
     with pytest.raises(
-        ValueError, match="Either 'ws' or all storages must be provided"
+        ValueError, match="Either 'wsp' or all storages must be provided"
     ):
         Service(instruments_storage=InstrumentsStorage(tmp_path))
 
@@ -105,20 +105,30 @@ def _make_workspace(
         encoding="utf-8",
     )
     (cfg_dir / "config.toml").write_text(
-        "[default]\n"
-        'data_provider = "bybit"\n'
-        'watchlist = "default"\n'
-        "bars_count = 500\n"
-        "tick_days = 5\n"
         "[log]\n"
         'level = "off"\n'
-        "history = 7\n",
+        "history = 7\n"
+        "[default]\n"
+        'venue = "bybit"\n'
+        'watchlist = "default"\n'
+        'timeframe = "1H"\n'
+        "bars_count = 500\n"
+        "tick_days = 5\n"
+        "[terminal]\n"
+        'venue = "bybit"\n'
+        'account = "Bybit Main"\n'
+        'watchlist = "default"\n'
+        'timeframe = "1H"\n'
+        "bars_count = 500\n"
+        "tick_days = 5\n"
+        "[data]\n"
+        'provider = "bybit"\n',
         encoding="utf-8",
     )
     (cfg_dir / "data.toml").write_text("", encoding="utf-8")
     (cfg_dir / "secret.toml").write_text("", encoding="utf-8")
 
     monkeypatch.setenv("AVIN_WORKSPACE", str(tmp_path))
-    ws = Workspace.get()
+    wsp = Workspace.get()
     Workspace._reset()
-    return ws
+    return wsp

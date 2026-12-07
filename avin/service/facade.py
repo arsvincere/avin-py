@@ -16,28 +16,28 @@ from avin.storage.data import DataStorage
 from avin.storage.facade import Storage
 from avin.storage.instruments import InstrumentsStorage
 from avin.storage.watchlist import WatchlistStorage
-from avin.workspace.workspace import Workspace
+from avin.workspace.root import Workspace
 
 
 class Service:
     def __init__(
         self,
-        ws: Workspace | None = None,
+        wsp: Workspace | None = None,
         *,
         instruments_storage: InstrumentsStorage | None = None,
         data_storage: DataStorage | None = None,
         analytics_storage: AnalyticsStorage | None = None,
         watchlist_storage: WatchlistStorage | None = None,
     ) -> None:
-        if ws is None and (
+        if wsp is None and (
             instruments_storage is None
             or data_storage is None
             or analytics_storage is None
             or watchlist_storage is None
         ):
-            raise ValueError("Either 'ws' or all storages must be provided")
+            raise ValueError("Either 'wsp' or all storages must be provided")
 
-        self._ws = ws
+        self._ws = wsp
 
         self._instruments_storage = instruments_storage
         self._data_storage = data_storage

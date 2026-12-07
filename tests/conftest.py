@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from avin.context import Context
 from avin.service.facade import Service
-from avin.workspace.workspace import Workspace
+from avin.workspace.root import Workspace
 
 
 @pytest.fixture
@@ -37,23 +37,33 @@ def tmp_workspace(
         encoding="utf-8",
     )
     (cfg_dir / "config.toml").write_text(
-        "[default]\n"
-        'data_provider = "bybit"\n'
-        'watchlist = "default"\n'
-        "bars_count = 500\n"
-        "tick_days = 5\n"
         "[log]\n"
         'level = "off"\n'
-        "history = 7\n",
+        "history = 7\n"
+        "[default]\n"
+        'venue = "bybit"\n'
+        'watchlist = "default"\n'
+        'timeframe = "1H"\n'
+        "bars_count = 500\n"
+        "tick_days = 5\n"
+        "[terminal]\n"
+        'venue = "bybit"\n'
+        'account = "Bybit Main"\n'
+        'watchlist = "default"\n'
+        'timeframe = "1H"\n'
+        "bars_count = 500\n"
+        "tick_days = 5\n"
+        "[data]\n"
+        'provider = "bybit"\n',
         encoding="utf-8",
     )
     (cfg_dir / "data.toml").write_text("", encoding="utf-8")
     (cfg_dir / "secret.toml").write_text("", encoding="utf-8")
 
     monkeypatch.setenv("AVIN_WORKSPACE", str(tmp_path))
-    ws = Workspace.get()
+    wsp = Workspace.get()
     try:
-        yield ws
+        yield wsp
     finally:
         Workspace._reset()
 

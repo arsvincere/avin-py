@@ -27,7 +27,7 @@ from tests._dataset import btcusdt
 
 @pytest.fixture
 def populated_ctx(tmp_ctx: Context) -> Context:
-    inst_storage = InstrumentsStorage(tmp_ctx.ws.dirs.instruments)
+    inst_storage = InstrumentsStorage(tmp_ctx.wsp.dirs.instruments)
     inst_storage.save(
         InstrumentsKey(
             Provider.BYBIT,
@@ -37,7 +37,7 @@ def populated_ctx(tmp_ctx: Context) -> Context:
         [btcusdt.PERPETUAL_INFO],
     )
 
-    data_storage = DataStorage(tmp_ctx.ws.dirs.market_data)
+    data_storage = DataStorage(tmp_ctx.wsp.dirs.market_data)
     data_storage.save_file(
         DataKey(
             Provider.BYBIT,

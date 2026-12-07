@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 from avin.domain.data.provider import Provider
-from avin.workspace.workspace import Workspace
+from avin.workspace.root import Workspace
 
 _AVIN_TOML = """
 [dirs]
@@ -27,15 +27,27 @@ test = "test"
 """
 
 _CONFIG_TOML = """
-[default]
-data_provider = "tbank"
-watchlist = "trio"
-bars_count = 5000
-tick_days = 7
-
 [log]
 level = "debug"
 history = 7
+
+[default]
+venue = "bybit"
+watchlist = "trio"
+timeframe = "1H"
+bars_count = 5000
+tick_days = 7
+
+[terminal]
+venue = "bybit"
+account = "Bybit Main"
+watchlist = "trio"
+timeframe = "1H"
+bars_count = 2000
+tick_days = 7
+
+[data]
+provider = "tbank"
 """
 
 _DATA_TOML = """
@@ -82,7 +94,7 @@ class TestWorkspace:
         assert ws1 is ws2
         assert str(ws1) == f"Workspace({tmp_path.resolve()})"
         assert ws1.dirs.root == tmp_path.resolve()
-        assert ws1.cfg.data_provider == Provider.TBANK
+        assert ws1.cfg.data.provider == Provider.TBANK
         assert ws1.data.providers == [Provider.TBANK]
         assert ws1.secret.tbank_token == "test_token"
 

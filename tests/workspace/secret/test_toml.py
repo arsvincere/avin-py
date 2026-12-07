@@ -11,7 +11,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from avin.workspace.secret_toml import SecretToml
+from avin.workspace.secret.toml import SecretToml
 
 _SAMPLE_SECRET_TOML = """
 # Bybit api key
