@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 from avin.api.watchlist import Watchlist
+from avin.context import Context
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.runtime.context import Context
 
 
 def test_watchlist_api_lifecycle(tmp_ctx: Context) -> None:

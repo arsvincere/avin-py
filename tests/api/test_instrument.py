@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import pytest
 from avin.api.instrument import Instrument
+from avin.context import Context
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
@@ -16,7 +17,6 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.market.price import Price
 from avin.domain.market.quantity import Quantity
-from avin.runtime.context import Context
 from avin.storage.instruments import InstrumentsStorage
 from avin.storage.instruments_key import InstrumentsKey
 from tests._dataset import btcusdt

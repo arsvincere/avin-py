@@ -10,6 +10,7 @@ from __future__ import annotations
 import polars as pl
 
 from avin.api.instrument import Instrument
+from avin.context import Context
 from avin.domain.chart.bar import Bar
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
@@ -18,7 +19,6 @@ from avin.domain.time.time import Time
 from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 from avin.domain.time.year import Year
-from avin.runtime.context import Context
 
 type RangeArg = (
     TimeRange | tuple[Time, Time] | tuple[str, str] | Year | tuple[Year, Year]

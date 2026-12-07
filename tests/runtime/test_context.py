@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from avin.runtime.context import Context
+from avin.context import Context
 from avin.service.facade import Service
 from avin.workspace.workspace import Workspace
 

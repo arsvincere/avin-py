@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from avin.context import Context
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.watchlist import Watchlist as _Watchlist
-from avin.runtime.context import Context
 
 
 class Watchlist(_Watchlist):
