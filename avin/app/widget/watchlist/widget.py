@@ -7,112 +7,90 @@
 
 from __future__ import annotations
 
-import gi
-from avin.app.widget.watchlist.row import WatchlistRow
-from avin.domain.instrument.watchlist import Watchlist
+import PySide6  # noqa: F401 # isort: skip
+from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
-gi.require_version("Gtk", "4.0")
-from gi.repository import Gio, GObject, Gtk  # noqa
+from avin import Watchlist
+from avin.app.widget.watchlist.item import WatchlistItem
+from avin.domain.instrument.instrument_id import InstrumentId
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QHeaderView,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QWidget,
+)
 
 
-class WatchlistWidget(Gtk.Box):
-    iid_clicked = GObject.Signal(  # type: ignore
-        name="iid-clicked",
-        arg_types=(object,),
-        return_type=None,
-    )
-    iid_dbl_clicked = GObject.Signal(  # type: ignore
-        name="iid-dbl-clicked",
-        arg_types=(object,),
-        return_type=None,
-    )
+class WatchlistWidget(QTreeWidget):
+    instrument_selected = Signal(InstrumentId)
+    instrument_activated = Signal(InstrumentId)
 
-    def __init__(self) -> None:
-        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._watchlist: Watchlist | None = None
+        self._setup_ui()
+        self._connect_signals()
 
-        self._create()
-        self._connect()
+    @property
+    def watchlist(self) -> Watchlist | None:
+        return self._watchlist
 
-    def set_watchlist(self, wl: Watchlist) -> None:
-        self._store.remove_all()
-        for iid in wl:
-            self._store.append(WatchlistRow(iid))
+    def set(self, watchlist: Watchlist) -> None:
+        self.clear()
+        self._watchlist = watchlist
 
-    def _create(self) -> None:
-        # 1. Хранилище данных (принимает только объекты GObject)
-        self._store = Gio.ListStore(item_type=WatchlistRow)
+        items = [WatchlistItem(iid) for iid in watchlist]
+        self.add_top_level_items(items)
 
-        # 2. Модель выделения
-        self._selection = Gtk.SingleSelection(
-            model=self._store,
-            autoselect=False,
+    def selected_iid(self) -> InstrumentId | None:
+        item = self.current_item()
+        assert isinstance(item, WatchlistItem)
+
+        if item is not None:
+            return item.iid
+
+        return None
+
+    def _setup_ui(self) -> None:
+        self.set_header_labels(["Ticker", "Exchange", "Category"])
+        self.set_root_is_decorated(False)
+        self.set_alternating_row_colors(True)
+        self.set_sorting_enabled(True)
+        self.set_selection_mode(
+            QAbstractItemView.SelectionMode.SingleSelection
+        )
+        self.set_selection_behavior(
+            QAbstractItemView.SelectionBehavior.SelectRows
         )
 
-        # 3. Сама таблица
-        self._view = Gtk.ColumnView(model=self._selection)
-
-        # 4. Настройка колонки Ticker
-        self._factory = Gtk.SignalListItemFactory()
-        column = Gtk.ColumnViewColumn(title="Ticker", factory=self._factory)
-        self._view.append_column(column)
-
-        self.append(self._view)
-
-    def _connect(self) -> None:
-        self._factory.connect("setup", self._on_row_setup)
-        self._factory.connect("bind", self._on_row_bind)
-
-        self._selection.connect(
-            "selection-changed",
-            self._on_selection_changed,
+        header = self.header()
+        header.set_stretch_last_section(False)
+        header.set_section_resize_mode(0, QHeaderView.ResizeMode.Stretch)
+        header.set_section_resize_mode(
+            1, QHeaderView.ResizeMode.ResizeToContents
         )
-        self._view.connect(
-            "activate",
-            self._on_row_activated,
+        header.set_section_resize_mode(
+            2, QHeaderView.ResizeMode.ResizeToContents
         )
 
-    def _on_row_setup(
+    def _connect_signals(self) -> None:
+        self.currentItemChanged.connect(self._on_current_item_changed)
+        self.itemDoubleClicked.connect(self._on_item_double_clicked)
+
+    def _on_current_item_changed(
         self,
-        factory: Gtk.SignalListItemFactory,
-        list_item: Gtk.ListItem,
+        current: QTreeWidgetItem | None,
+        _previous: QTreeWidgetItem | None,
     ) -> None:
-        # Вызывается один раз при создании пустой ячейки
-        label = Gtk.Label(xalign=0.0)
-        list_item.set_child(label)
+        if isinstance(current, WatchlistItem):
+            self.instrument_selected.emit(current.iid)
 
-    def _on_row_bind(
+    def _on_item_double_clicked(
         self,
-        factory: Gtk.SignalListItemFactory,
-        list_item: Gtk.ListItem,
+        item: QTreeWidgetItem,
+        _column: int,
     ) -> None:
-        # Вызывается при привязке данных к ячейке (и при переиспользовании)
-        label = list_item.get_child()
-        row = list_item.get_item()
-        assert isinstance(label, Gtk.Label)
-        assert isinstance(row, WatchlistRow)
-
-        label.set_text(str(row.iid.ticker))
-
-    def _on_selection_changed(
-        self,
-        selection: Gtk.SingleSelection,
-        position: int,
-        n_items: int,
-    ) -> None:
-        # single click
-        row = selection.get_selected_item()
-        if row is None:
-            return
-
-        assert isinstance(row, WatchlistRow)
-        self.iid_clicked.emit(row.iid)
-
-    def _on_row_activated(
-        self,
-        view: Gtk.ColumnView,
-        position: int,
-    ) -> None:
-        # double click / enter
-        row = self._selection.get_item(position)
-        assert isinstance(row, WatchlistRow)
-        self.iid_dbl_clicked.emit(row.iid)
+        if isinstance(item, WatchlistItem):
+            self.instrument_activated.emit(item.iid)

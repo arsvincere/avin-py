@@ -37,6 +37,19 @@ install-hooks:
     chmod +x script/hooks/commit-msg
     git config core.hooksPath script/hooks
 
+# Install T-Bank SDK from custom registry
+[group('Prepare')]
+install-tbank: venv
+    uv pip install t-tech-investments==1.49.2 \
+        --allow-insecure-host opensource.tbank.ru \
+        --extra-index-url \
+        https://opensource.tbank.ru/api/v4/projects/238/packages/pypi/simple
+
+# Regenerate PySide6 stubs with snake_case support
+[group('Prepare')]
+gen-stubs: venv
+    uv run pyside6-genpyi QtCore QtGui QtWidgets --feature snake_case
+
 # Install AVIN in editable mode
 [group('Prepare')]
 install: venv cache
@@ -55,14 +68,8 @@ install-dev: venv cache
         uv sync --group dev --inexact; \
     fi
     just install-tbank
+    just get-stubs
 
-# Install T-Bank SDK from custom registry
-[group('Prepare')]
-install-tbank: venv
-    uv pip install t-tech-investments==1.49.2 \
-        --allow-insecure-host opensource.tbank.ru \
-        --extra-index-url \
-        https://opensource.tbank.ru/api/v4/projects/238/packages/pypi/simple
 
 # ----------------------------------------------------------------------------
 # Code quality

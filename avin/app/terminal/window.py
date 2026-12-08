@@ -7,56 +7,42 @@
 
 from __future__ import annotations
 
-import gi
+import PySide6  # noqa: F401 # isort: skip
+from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
+
+from avin import Watchlist
 from avin.app.widget.watchlist.widget import WatchlistWidget
-from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.instrument.watchlist import Watchlist
+from PySide6.QtWidgets import (
+    QMainWindow,
+    QWidget,
+)
 
-gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk  # noqa
 
-
-class TerminalMainWindow(Gtk.ApplicationWindow):
-    def __init__(self, app: Gtk.Application) -> None:
-        super().__init__(application=app, title="AVIN Terminal")
-
-        self._create()
-        self._connect()
+class TerminalMainWindow(QMainWindow):
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
 
         wl = self._create_test_wl()
-        self._watchlist.set_watchlist(wl)
+        self._watchlist = WatchlistWidget()
+        self._watchlist.set(wl)
+
+        self._setup_window()
+        self._setup_dock_options()
+        self._setup_central_widget()
 
     def _create_test_wl(self) -> Watchlist:
-        btc = InstrumentId.parse("bybit.perpetual.btcusdt")
-        eth = InstrumentId.parse("bybit.perpetual.ethusdt")
-        sol = InstrumentId.parse("bybit.perpetual.solusdt")
-        xpr = InstrumentId.parse("bybit.perpetual.xprusdt")
+        return Watchlist.load("Bybit x100")
 
-        return Watchlist("test", [btc, eth, sol, xpr])
+    def _setup_window(self) -> None:
+        self.set_window_title("AVIN Terminal")
 
-    def _create(self) -> None:
-        self.set_default_size(400, 250)
-        self._watchlist = WatchlistWidget()
-        self.set_child(self._watchlist)
+    def _setup_dock_options(self) -> None:
+        options = (
+            QMainWindow.DockOption.AllowNestedDocks
+            | QMainWindow.DockOption.AllowTabbedDocks
+            | QMainWindow.DockOption.AnimatedDocks
+        )
+        self.set_dock_options(options)
 
-    def _connect(self) -> None:
-        self._watchlist.iid_clicked.connect(self._on_iid_clicked)
-        self._watchlist.iid_dbl_clicked.connect(self._on_iid_dbl_clicked)
-
-    def _on_iid_clicked(
-        self,
-        widget: WatchlistWidget,
-        iid: InstrumentId,
-    ) -> None:
-        # Здесь сырое событие GUI превращается в Intent
-        # и отправляется в terminal.inbox (или presenter)
-        print(f"Intent: select instrument {iid}")
-
-    def _on_iid_dbl_clicked(
-        self,
-        widget: WatchlistWidget,
-        iid: InstrumentId,
-    ) -> None:
-        # Здесь сырое событие GUI превращается в Intent
-        # и отправляется в terminal.inbox (или presenter)
-        print(f"Intent: double click instrument {iid}")
+    def _setup_central_widget(self) -> None:
+        self.set_central_widget(self._watchlist)
