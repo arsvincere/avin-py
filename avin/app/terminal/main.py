@@ -13,15 +13,20 @@ import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
 from avin.app.terminal.window import TerminalMainWindow
+from avin.context import Context
+from avin.workspace.log import setup_logging
 from PySide6.QtWidgets import QApplication
 
 
 def main() -> int:
+    ctx = Context.default()
+    setup_logging(ctx.wsp)
+
     app = QApplication(sys.argv)
     app.set_application_name("AVIN Terminal")
     app.set_organization_name("AVIN")
 
-    window = TerminalMainWindow()
+    window = TerminalMainWindow(ctx)
     window.show()
 
     return app.exec()

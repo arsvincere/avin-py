@@ -10,28 +10,44 @@ from __future__ import annotations
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
-from avin import Watchlist
 from avin.app.widget.watchlist.widget import WatchlistWidget
+from avin.context import Context
+from avin.domain.event.any import AnyEvent
+from avin.domain.event.instrument import WatchlistChanged
+from avin.tool.terminal.actor import Terminal
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
+    QDockWidget,
+    QLabel,
     QMainWindow,
     QWidget,
 )
 
 
 class TerminalMainWindow(QMainWindow):
-    def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
+    _wakeup = Signal()
 
-        wl = self._create_test_wl()
-        self._watchlist = WatchlistWidget()
-        self._watchlist.set(wl)
+    def __init__(
+        self,
+        ctx: Context,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self._terminal = Terminal(ctx)
 
         self._setup_window()
         self._setup_dock_options()
         self._setup_central_widget()
+        self._setup_watchlist_dock()
+        self._connect_signals()
 
-    def _create_test_wl(self) -> Watchlist:
-        return Watchlist.load("Bybit x100")
+        self._sync_initial_state()
+        self._terminal.start(self._wakeup.emit)
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self._terminal.stop()
+        super().close_event(event)
 
     def _setup_window(self) -> None:
         self.set_window_title("AVIN Terminal")
@@ -45,4 +61,33 @@ class TerminalMainWindow(QMainWindow):
         self.set_dock_options(options)
 
     def _setup_central_widget(self) -> None:
-        self.set_central_widget(self._watchlist)
+        label = QLabel("Hello, AVIN!", parent=self)
+        label.set_alignment(Qt.AlignmentFlag.AlignCenter)
+        self.set_central_widget(label)
+
+    def _setup_watchlist_dock(self) -> None:
+        self._watchlist = WatchlistWidget(self._terminal, parent=self)
+
+        dock = QDockWidget("Watchlist", parent=self)
+        dock.set_object_name("WatchlistDock")
+        dock.set_widget(self._watchlist)
+        self.add_dock_widget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
+
+    def _connect_signals(self) -> None:
+        self._wakeup.connect(self._on_wakeup)
+
+    def _sync_initial_state(self) -> None:
+        self._watchlist.set(self._terminal.active_watchlist)
+
+    def _on_wakeup(self) -> None:
+        for event in self._terminal.drain_events():
+            self._handle_event(event)
+
+    def _handle_event(self, event: AnyEvent) -> None:
+        match event:
+            case WatchlistChanged(watchlist=watchlist):
+                self._watchlist.set(watchlist)
+
+            case _:
+                print(event)
+                pass
