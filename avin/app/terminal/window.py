@@ -15,7 +15,7 @@ from avin.context import Context
 from avin.domain.event.any import AnyEvent
 from avin.domain.event.instrument import WatchlistChanged
 from avin.tool.terminal.actor import Terminal
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QDockWidget,
@@ -46,6 +46,7 @@ class TerminalMainWindow(QMainWindow):
         self._terminal.start(self._wakeup.emit)
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        print("Goodbuy Alex!")
         self._terminal.stop()
         super().close_event(event)
 
@@ -74,10 +75,15 @@ class TerminalMainWindow(QMainWindow):
         self.add_dock_widget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
 
     def _connect_signals(self) -> None:
+        app = QCoreApplication.instance()
+        if app is not None:
+            app.aboutToQuit.connect(self._terminal.stop)
+
         self._wakeup.connect(self._on_wakeup)
 
     def _sync_initial_state(self) -> None:
-        self._watchlist.set(self._terminal.active_watchlist)
+        self._watchlist.set_watchlists(self._terminal.watchlists)
+        self._watchlist.set_current(self._terminal.active_watchlist)
 
     def _on_wakeup(self) -> None:
         for event in self._terminal.drain_events():
@@ -86,7 +92,7 @@ class TerminalMainWindow(QMainWindow):
     def _handle_event(self, event: AnyEvent) -> None:
         match event:
             case WatchlistChanged(watchlist=watchlist):
-                self._watchlist.set(watchlist)
+                self._watchlist.set_current(watchlist)
 
             case _:
                 print(event)
