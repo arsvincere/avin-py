@@ -10,10 +10,30 @@ from __future__ import annotations
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
+from avin.app.widget.account.widget import AccountWidget
 from avin.app.widget.watchlist.widget import WatchlistWidget
 from avin.context import Context
+from avin.domain.event.account import (
+    AccountChanged,
+    AccountSynced,
+    BalancesSynced,
+    OrdersSynced,
+    PositionsSynced,
+)
 from avin.domain.event.any import AnyEvent
 from avin.domain.event.instrument import WatchlistChanged
+from avin.domain.event.order import (
+    OrderAmended,
+    OrderCanceled,
+    OrderFilled,
+    OrderPosted,
+    OrderRejected,
+)
+from avin.domain.event.position import (
+    PositionClosed,
+    PositionOpened,
+    PositionUpdated,
+)
 from avin.tool.terminal.actor import Terminal
 from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtGui import QCloseEvent
@@ -40,18 +60,19 @@ class TerminalMainWindow(QMainWindow):
         self._setup_dock_options()
         self._setup_central_widget()
         self._setup_watchlist_dock()
+        self._setup_account_dock()
         self._connect_signals()
 
         self._sync_initial_state()
         self._terminal.start(self._wakeup.emit)
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        print("Goodbuy Alex!")
         self._terminal.stop()
         super().close_event(event)
 
     def _setup_window(self) -> None:
         self.set_window_title("AVIN Terminal")
+        self.resize(1280, 720)
 
     def _setup_dock_options(self) -> None:
         options = (
@@ -61,7 +82,6 @@ class TerminalMainWindow(QMainWindow):
         )
         self.set_dock_options(options)
 
-        # левая и правая панель во всю высоту, центральные между
         self.set_corner(
             Qt.Corner.TopLeftCorner,
             Qt.DockWidgetArea.LeftDockWidgetArea,
@@ -92,16 +112,24 @@ class TerminalMainWindow(QMainWindow):
         dock.set_widget(self._watchlist)
         self.add_dock_widget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
 
+    def _setup_account_dock(self) -> None:
+        self._account = AccountWidget(self._terminal, parent=self)
+
+        dock = QDockWidget("Account", parent=self)
+        dock.set_object_name("AccountDock")
+        dock.set_widget(self._account)
+        self.add_dock_widget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
+
     def _connect_signals(self) -> None:
+        self._wakeup.connect(self._on_wakeup)
         app = QCoreApplication.instance()
         if app is not None:
             app.aboutToQuit.connect(self._terminal.stop)
 
-        self._wakeup.connect(self._on_wakeup)
-
     def _sync_initial_state(self) -> None:
         self._watchlist.set_watchlists(self._terminal.watchlists)
         self._watchlist.set_current(self._terminal.active_watchlist)
+        self._account.set_account(self._terminal.active_account)
 
     def _on_wakeup(self) -> None:
         for event in self._terminal.drain_events():
@@ -111,6 +139,33 @@ class TerminalMainWindow(QMainWindow):
         match event:
             case WatchlistChanged(watchlist=watchlist):
                 self._watchlist.set_current(watchlist)
+
+            case (
+                AccountChanged(account=account)
+                | AccountSynced(account=account)
+            ):
+                self._account.set_account(account)
+
+            case BalancesSynced(balances=balances):
+                self._account.set_balances(balances)
+
+            case OrdersSynced(orders=orders):
+                self._account.set_orders(orders)
+
+            case PositionsSynced(positions=positions):
+                self._account.set_positions(positions)
+
+            case (
+                OrderPosted()
+                | OrderAmended()
+                | OrderFilled()
+                | OrderCanceled()
+                | OrderRejected()
+            ):
+                self._account.set_orders(self._terminal.orders)
+
+            case PositionOpened() | PositionUpdated() | PositionClosed():
+                self._account.set_positions(self._terminal.positions)
 
             case _:
                 print(event)

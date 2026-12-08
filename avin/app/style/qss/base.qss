@@ -45,6 +45,19 @@ QTabBar::tab:selected {
     border-top: 2px solid ${accent};
 }
 
+/* Tab Widget & Account Corner */
+QTabWidget::pane {
+    border: 1px solid ${border_subtle};
+    background-color: ${bg_panel};
+}
+
+QLabel#AccountCornerBalance {
+    color: ${text_primary};
+    font-family: ${font_mono};
+    font-weight: bold;
+    padding: 0 10px;
+}
+
 /* Tree & Tables ************************************************************/
 QTableView,
 QTreeWidget,
