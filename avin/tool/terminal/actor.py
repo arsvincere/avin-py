@@ -338,7 +338,6 @@ class Terminal:
                 | CancelAllOrders()
             ):
                 self._spawn(self._exec_engine.execute(cmd))
-                self._spawn(self._exec_engine.execute(cmd))
 
             case cmd:
                 raise NotImplementedError(cmd)
