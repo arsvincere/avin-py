@@ -61,6 +61,24 @@ class TerminalMainWindow(QMainWindow):
         )
         self.set_dock_options(options)
 
+        # левая и правая панель во всю высоту, центральные между
+        self.set_corner(
+            Qt.Corner.TopLeftCorner,
+            Qt.DockWidgetArea.LeftDockWidgetArea,
+        )
+        self.set_corner(
+            Qt.Corner.BottomLeftCorner,
+            Qt.DockWidgetArea.LeftDockWidgetArea,
+        )
+        self.set_corner(
+            Qt.Corner.TopRightCorner,
+            Qt.DockWidgetArea.RightDockWidgetArea,
+        )
+        self.set_corner(
+            Qt.Corner.BottomRightCorner,
+            Qt.DockWidgetArea.RightDockWidgetArea,
+        )
+
     def _setup_central_widget(self) -> None:
         label = QLabel("Hello, AVIN!", parent=self)
         label.set_alignment(Qt.AlignmentFlag.AlignCenter)
