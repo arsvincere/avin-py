@@ -22,21 +22,18 @@ from avin.domain.account.account import Account
 from avin.domain.account.position import Position
 from avin.domain.asset.asset import AnyAsset
 from avin.domain.chart.chart import Chart
-from avin.domain.command.account import AccountCommand
-from avin.domain.command.chart import ChartCommand, SelectTimeFrame
+from avin.domain.command.any import AnyCommand
+from avin.domain.command.chart import SelectTimeFrame
 from avin.domain.command.indicator import (
     AddIndicator,
     ClearIndicators,
-    IndicatorCommand,
     RemoveIndicator,
 )
 from avin.domain.command.instrument import (
-    InstrumentCommand,
     SelectAsset,
     SelectWatchlist,
 )
 from avin.domain.command.market import (
-    MarketCommand,
     SubscribeBars,
     UnsubscribeBars,
 )
@@ -45,17 +42,14 @@ from avin.domain.command.order import (
     CancelAllOrders,
     CancelOrder,
     CancelOrders,
-    OrderCommand,
     PostOrder,
 )
-from avin.domain.command.position import PositionCommand
-from avin.domain.command.session import SelectVenue, SessionCommand
-from avin.domain.event.account import AccountChanged, AccountEvent
-from avin.domain.event.chart import ChartChanged, ChartEvent
-from avin.domain.event.indicator import IndicatorEvent
+from avin.domain.command.session import SelectVenue
+from avin.domain.event.account import AccountChanged
+from avin.domain.event.any import AnyEvent
+from avin.domain.event.chart import ChartChanged
 from avin.domain.event.instrument import (
     AssetChanged,
-    InstrumentEvent,
     WatchlistChanged,
 )
 from avin.domain.event.market import BarEvent, MarketEvent
@@ -67,8 +61,7 @@ from avin.domain.event.order import (
     OrderPosted,
     OrderRejected,
 )
-from avin.domain.event.position import PositionEvent
-from avin.domain.event.session import SessionEvent, VenueChanged
+from avin.domain.event.session import VenueChanged
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.watchlist import Watchlist
 from avin.domain.market.venue import Venue
@@ -82,35 +75,13 @@ from avin.gateway.protocol import ExecutionGateway, MarketDataGateway
 
 log = logging.getLogger(__name__)
 
-type TerminalCommand = (
-    AccountCommand
-    | ChartCommand
-    | IndicatorCommand
-    | InstrumentCommand
-    | MarketCommand
-    | OrderCommand
-    | PositionCommand
-    | SessionCommand
-)
-
-type TerminalEvent = (
-    AccountEvent
-    | ChartEvent
-    | IndicatorEvent
-    | InstrumentEvent
-    | MarketEvent
-    | OrderEvent
-    | PositionEvent
-    | SessionEvent
-)
-
 type GatewayEvent = MarketEvent | OrderEvent
 
 
 class Terminal:
-    def __init__(self, ctx: Context, notify_cb: Callable[[], None]) -> None:
+    def __init__(self, ctx: Context) -> None:
         self._ctx = ctx
-        self._notify_cb = notify_cb
+        self._notify_cb: Callable[[], None] | None = None
 
         cfg = ctx.wsp.cfg.terminal
         self._active_venue: Venue = cfg.venue
@@ -130,10 +101,8 @@ class Terminal:
         self._active_chart: Chart = Chart(first_iid, self._active_tf)
         self._active_asset.set_chart(self._active_chart)
 
-        self._out_queue: queue.SimpleQueue[TerminalEvent] = (
-            queue.SimpleQueue()
-        )
-        self._cmd_queue: asyncio.Queue[TerminalCommand] | None = None
+        self._out_queue: queue.SimpleQueue[AnyEvent] = queue.SimpleQueue()
+        self._cmd_queue: asyncio.Queue[AnyCommand] | None = None
         self._gw_queue: asyncio.Queue[GatewayEvent] | None = None
 
         self._loop: asyncio.AbstractEventLoop | None = None
@@ -179,10 +148,11 @@ class Terminal:
     def orders(self) -> tuple[AnyOrder, ...]:
         return tuple(self._exec_engine.account.orders.values())
 
-    def start(self) -> None:
+    def start(self, notify_cb: Callable[[], None]) -> None:
         if self._thread is not None and self._thread.is_alive():
             return
 
+        self._notify_cb = notify_cb
         self._ready.clear()
         self._thread = threading.Thread(
             target=self._thread_entry,
@@ -200,14 +170,15 @@ class Terminal:
         self._thread.join(timeout=5.0)
         self._thread = None
         self._loop = None
+        self._notify_cb = None
 
-    def send(self, cmd: TerminalCommand) -> None:
+    def send(self, cmd: AnyCommand) -> None:
         if self._loop is None or self._cmd_queue is None:
             raise RuntimeError("Terminal is not running")
 
         self._loop.call_soon_threadsafe(self._cmd_queue.put_nowait, cmd)
 
-    def drain_events(self) -> Iterator[TerminalEvent]:
+    def drain_events(self) -> Iterator[AnyEvent]:
         while not self._out_queue.empty():
             yield self._out_queue.get_nowait()
 
@@ -313,7 +284,7 @@ class Terminal:
 
             self._flush()
 
-    def _handle_command(self, cmd: TerminalCommand) -> None:
+    def _handle_command(self, cmd: AnyCommand) -> None:
         match cmd:
             case SelectVenue(venue=venue):
                 self._on_select_venue(venue)
@@ -450,11 +421,11 @@ class Terminal:
         cmd = SubscribeBars(asset.iid, tf)
         await self._md_engine.subscribe((cmd,))
 
-    def _emit(self, event: TerminalEvent) -> None:
+    def _emit(self, event: AnyEvent) -> None:
         self._out_queue.put_nowait(event)
 
     def _flush(self) -> None:
-        if not self._out_queue.empty():
+        if not self._out_queue.empty() and self._notify_cb is not None:
             self._notify_cb()
 
     def _spawn(self, coro: Coroutine[Any, Any, None]) -> None:
