@@ -10,12 +10,26 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from collections.abc import Callable
 from enum import IntEnum, auto
-from typing import Any
+from typing import Any, Protocol
+
+from avin.domain.id import Id
+
+
+class Request(Protocol):
+    @property
+    def request_id(self) -> Id: ...
+
+
+class Response(Protocol):
+    @property
+    def request_id(self) -> Id: ...
 
 
 class _Kind(IntEnum):
     COMMAND = auto()
     EVENT = auto()
+    REQUEST = auto()
+    RESPONSE = auto()
 
 
 class Bus:
@@ -24,6 +38,8 @@ class Bus:
         self._event_subs: defaultdict[
             type[Any], list[Callable[[Any], None]]
         ] = defaultdict(list)
+        self._req_handlers: dict[type[Any], Callable[[Any], None]] = {}
+        self._pending_requests: dict[Id, Callable[[Any], None]] = {}
         self._queue: deque[tuple[_Kind, Any]] = deque()
         self._dispatching = False
 
@@ -75,15 +91,52 @@ class Bus:
         if not subs:
             del self._event_subs[event_type]
 
+    def register_request[T: Request](
+        self,
+        req_type: type[T],
+        handler: Callable[[T], None],
+    ) -> None:
+        if req_type in self._req_handlers:
+            raise ValueError(
+                f"Request handler already registered for {req_type.__name__}"
+            )
+
+        self._req_handlers[req_type] = handler
+
+    def unregister_request[T: Request](self, req_type: type[T]) -> None:
+        if req_type not in self._req_handlers:
+            raise LookupError(
+                f"No request handler registered for {req_type.__name__}"
+            )
+
+        del self._req_handlers[req_type]
+
     def send(self, cmd: object) -> None:
         self._enqueue(_Kind.COMMAND, cmd)
 
     def publish(self, event: object) -> None:
         self._enqueue(_Kind.EVENT, event)
 
+    def request[TResp: Response](
+        self,
+        req: Request,
+        callback: Callable[[TResp], None],
+    ) -> None:
+        req_id = req.request_id
+        if req_id in self._pending_requests:
+            raise ValueError(f"Request with id '{req_id}' is already pending")
+
+        self._pending_requests[req_id] = callback
+        self._enqueue(_Kind.REQUEST, req)
+
+    def response(self, resp: Response) -> None:
+        self._enqueue(_Kind.RESPONSE, resp)
+
     def clear(self) -> None:
         self._cmd_handlers.clear()
         self._event_subs.clear()
+        self._req_handlers.clear()
+        self._pending_requests.clear()
         self._queue.clear()
         self._dispatching = False
 
@@ -119,3 +172,23 @@ class Bus:
                     return
                 for handler in tuple(subs):
                     handler(item)
+
+            case _Kind.REQUEST:
+                req: Request = item  # type: ignore[assignment]
+                handler = self._req_handlers.get(item_type)
+                if handler is None:
+                    self._pending_requests.pop(req.request_id, None)
+                    raise LookupError(
+                        "No request handler registered for "
+                        f"{item_type.__name__}"
+                    )
+                handler(req)
+
+            case _Kind.RESPONSE:
+                resp: Response = item  # type: ignore[assignment]
+                callback = self._pending_requests.pop(resp.request_id, None)
+                if callback is None:
+                    raise LookupError(
+                        f"No pending request found for id '{resp.request_id}'"
+                    )
+                callback(resp)
