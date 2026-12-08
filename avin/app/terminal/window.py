@@ -61,6 +61,7 @@ class TerminalMainWindow(QMainWindow):
         self._setup_central_widget()
         self._setup_watchlist_dock()
         self._setup_account_dock()
+        self._setup_right_dock()
         self._connect_signals()
 
         self._sync_initial_state()
@@ -119,6 +120,16 @@ class TerminalMainWindow(QMainWindow):
         dock.set_object_name("AccountDock")
         dock.set_widget(self._account)
         self.add_dock_widget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
+
+    def _setup_right_dock(self) -> None:
+        label = QLabel("Right Panel", parent=self)
+        label.set_alignment(Qt.AlignmentFlag.AlignCenter)
+        label.set_fixed_width(200)
+
+        dock = QDockWidget("Order Book", parent=self)
+        dock.set_object_name("RightDock")
+        dock.set_widget(label)
+        self.add_dock_widget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
 
     def _connect_signals(self) -> None:
         self._wakeup.connect(self._on_wakeup)

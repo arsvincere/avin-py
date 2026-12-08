@@ -48,7 +48,6 @@ class WatchlistTree(QTreeWidget):
     def _setup_ui(self) -> None:
         self.set_header_labels(["Ticker"])
         self.set_root_is_decorated(False)
-        self.set_alternating_row_colors(True)
         self.set_sorting_enabled(True)
         self.set_selection_mode(
             QAbstractItemView.SelectionMode.SingleSelection

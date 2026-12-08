@@ -47,7 +47,6 @@ class OrderTree(QTreeWidget):
             ["Ticker", "Kind", "Side", "Status", "Price", "Qty", "Filled"]
         )
         self.set_root_is_decorated(False)
-        self.set_alternating_row_colors(True)
         self.set_sorting_enabled(True)
         self.set_selection_mode(
             QAbstractItemView.SelectionMode.SingleSelection
