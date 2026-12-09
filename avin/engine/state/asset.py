@@ -19,13 +19,13 @@ from avin.domain.time.timeframe import TimeFrame
 class AssetState:
     def __init__(
         self,
-        max_size: int | None,
         *,
+        max_assets: int | None,
         on_evict: Callable[[InstrumentId, AnyAsset], None] | None = None,
         can_evict: Callable[[InstrumentId, AnyAsset], bool] | None = None,
     ) -> None:
         self._cache: LruCache[InstrumentId, AnyAsset] = LruCache(
-            max_size,
+            max_size=max_assets,
             on_evict=on_evict,
             can_evict=can_evict,
         )

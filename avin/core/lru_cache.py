@@ -14,8 +14,8 @@ from collections.abc import Callable, Iterator
 class LruCache[K, V]:
     def __init__(
         self,
-        max_size: int | None,
         *,
+        max_size: int | None,
         on_evict: Callable[[K, V], None] | None = None,
         can_evict: Callable[[K, V], bool] | None = None,
     ) -> None:

@@ -40,7 +40,10 @@ class MarketDataEngine:
     ) -> None:
         self._ctx = ctx
         self._gateway = gateway
-        self._assets = LruCache(max_assets, on_evict=self._on_asset_evicted)
+        self._assets = LruCache(
+            max_size=max_assets,
+            on_evict=self._on_asset_evicted,
+        )
         self._subscriptions: set[tuple[InstrumentId, TimeFrame]] = set()
         self._bg_tasks: set[asyncio.Task[Any]] = set()
 
