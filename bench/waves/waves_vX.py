@@ -111,7 +111,7 @@ def verify_with_reference(chart: Chart, inc_waves: Waves) -> None:
                 it.kind,
             ), f"{r} trend[{i}] mismatch: {it} != {rt}"
 
-    print("VERIFICATION PASSED: 100% match with reference waves_v0.py!")
+    print("VERIFICATION: 100% match with reference waves_v0.py!")
 
 
 def print_result(row: dict[str, object], waves: Waves) -> None:
