@@ -14,8 +14,8 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
 from avin.app.widget.account.order_item import OrderItem
 from avin.domain.command.order import CancelOrder
-from avin.domain.order.order import AnyOrder
 from avin.domain.command.sink import CommandSink
+from avin.domain.order.order import AnyOrder
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
@@ -77,7 +77,7 @@ class OrderTree(QTreeWidget):
         menu = QMenu(self)
         cancel_action = QAction("Cancel Order", menu)
         cancel_action.triggered.connect(
-            lambda _checked=False, target=item.order: self._sink.send(
+            lambda _checked=False, target=item.order: self._sink.send_command(
                 CancelOrder(target)
             )
         )

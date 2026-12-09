@@ -72,8 +72,8 @@ class PositionTree(QTreeWidget):
         menu = QMenu(self)
         close_action = QAction("Close Position", menu)
         close_action.triggered.connect(
-            lambda _checked=False, target=item.position: self._sink.send(
-                ClosePosition(target.iid)
+            lambda _checked=False, target=item.position: (
+                self._sink.send_command(ClosePosition(target.iid))
             )
         )
         menu.add_action(close_action)

@@ -12,8 +12,8 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
 from avin.app.widget.watchlist.item import WatchlistItem
 from avin.domain.command.instrument import SelectAsset
-from avin.domain.instrument.watchlist import Watchlist
 from avin.domain.command.sink import CommandSink
+from avin.domain.instrument.watchlist import Watchlist
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -74,4 +74,4 @@ class WatchlistTree(QTreeWidget):
             return
 
         assert isinstance(current, WatchlistItem)
-        self._sink.send(SelectAsset(current.iid))
+        self._sink.send_command(SelectAsset(current.iid))

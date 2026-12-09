@@ -71,4 +71,4 @@ class WatchlistToolBar(QToolBar):
         if name == self._current_name:
             return
 
-        self._sink.send(SelectWatchlist(name))
+        self._sink.send_command(SelectWatchlist(name))
