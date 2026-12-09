@@ -32,14 +32,24 @@ class _Kind(IntEnum):
     RESPONSE = auto()
 
 
+type _CmdHandlers = dict[type[Any], Callable[[Any], None]]
+type _EventSubs = defaultdict[type[Any], list[Callable[[Any], None]]]
+type _ReqHandlers = dict[type[Any], Callable[[Any], None]]
+type _PendingReq = dict[Id, Callable[[Any], None]]
+
+
 class Bus:
     def __init__(self) -> None:
-        self._cmd_handlers: dict[type[Any], Callable[[Any], None]] = {}
-        self._event_subs: defaultdict[
-            type[Any], list[Callable[[Any], None]]
-        ] = defaultdict(list)
-        self._req_handlers: dict[type[Any], Callable[[Any], None]] = {}
-        self._pending_requests: dict[Id, Callable[[Any], None]] = {}
+        # Обработчики команд
+        self._cmd_handlers: _CmdHandlers = {}
+
+        # Подписки на эвенты
+        self._event_subs: _EventSubs = defaultdict(list)
+
+        # Обработчики запросов, и ожидающие запросы
+        self._req_handlers: _ReqHandlers = {}
+        self._pending_requests: _PendingReq = {}
+
         self._queue: deque[tuple[_Kind, Any]] = deque()
         self._dispatching = False
 
@@ -117,10 +127,10 @@ class Bus:
     def publish(self, event: object) -> None:
         self._enqueue(_Kind.EVENT, event)
 
-    def request[TResp: Response](
+    def request[T: Response](
         self,
         req: Request,
-        callback: Callable[[TResp], None],
+        callback: Callable[[T], None],
     ) -> None:
         req_id = req.request_id
         if req_id in self._pending_requests:
@@ -154,7 +164,7 @@ class Bus:
             self._queue.clear()
             self._dispatching = False
 
-    def _dispatch(self, kind: _Kind, item: object) -> None:
+    def _dispatch(self, kind: _Kind, item: Any) -> None:
         item_type = type(item)
         match kind:
             case _Kind.COMMAND:
@@ -174,21 +184,19 @@ class Bus:
                     handler(item)
 
             case _Kind.REQUEST:
-                req: Request = item  # type: ignore[assignment]
                 handler = self._req_handlers.get(item_type)
                 if handler is None:
-                    self._pending_requests.pop(req.request_id, None)
+                    self._pending_requests.pop(item.request_id, None)
                     raise LookupError(
                         "No request handler registered for "
                         f"{item_type.__name__}"
                     )
-                handler(req)
+                handler(item)
 
             case _Kind.RESPONSE:
-                resp: Response = item  # type: ignore[assignment]
-                callback = self._pending_requests.pop(resp.request_id, None)
+                callback = self._pending_requests.pop(item.request_id, None)
                 if callback is None:
                     raise LookupError(
-                        f"No pending request found for id '{resp.request_id}'"
+                        f"No pending request found for id '{item.request_id}'"
                     )
-                callback(resp)
+                callback(item)
