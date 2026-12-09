@@ -8,8 +8,8 @@
 from __future__ import annotations
 
 import pytest
+from avin.core.math import FLOAT_TOLERANCE
 from avin.domain.market.price import Price
-from avin.math import FLOAT_TOLERANCE
 
 
 def test_creation_and_str() -> None:

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import msgspec
 
+from avin.core.math import FLOAT_TOLERANCE, is_zero
 from avin.domain.id import Id
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.market.amount import Amount
@@ -19,7 +20,6 @@ from avin.domain.market.side import Side
 from avin.domain.order.fill import Fill
 from avin.domain.time.time import SECOND, Time
 from avin.domain.time.time_range import TimeRange
-from avin.math import FLOAT_TOLERANCE, is_zero
 
 
 class Trade(msgspec.Struct, frozen=True):

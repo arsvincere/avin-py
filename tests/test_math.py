@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import pytest
-from avin.math import FLOAT_TOLERANCE, avg, is_zero, round_sig, wavg
+from avin.core.math import FLOAT_TOLERANCE, avg, is_zero, round_sig, wavg
 
 
 @pytest.mark.parametrize(

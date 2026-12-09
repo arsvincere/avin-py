@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import pytest
-from avin.fmt import (
+from avin.core.fmt import (
     format_compact,
     format_file_size,
     format_float,

@@ -11,7 +11,7 @@ import math
 from decimal import Decimal
 
 import msgspec
-from avin.math import is_zero
+from avin.core.math import is_zero
 
 
 class Quantity(msgspec.Struct, frozen=True, order=True):

@@ -11,8 +11,8 @@ import math
 
 import msgspec
 import pytest
+from avin.core.math import FLOAT_TOLERANCE
 from avin.domain.market.amount import Amount
-from avin.math import FLOAT_TOLERANCE
 
 
 class TestAmount:

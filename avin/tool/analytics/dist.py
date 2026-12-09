@@ -12,7 +12,7 @@ from bisect import bisect_right
 import msgspec
 import polars as pl
 
-from avin.fmt import format_compact, format_table
+from avin.core.fmt import format_compact, format_table
 
 
 class Dist(msgspec.Struct, frozen=True):

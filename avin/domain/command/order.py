@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import msgspec
 
+from avin.core.math import FLOAT_TOLERANCE
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.market.price import Price
 from avin.domain.market.quantity import Quantity
@@ -17,7 +18,6 @@ from avin.domain.order.order import AnyOrder
 from avin.domain.order.order_status import OrderStatus
 from avin.domain.order.stop import StopOrder
 from avin.domain.order.stop_limit import StopLimitOrder
-from avin.math import FLOAT_TOLERANCE
 
 type AmendableOrder = LimitOrder | StopOrder | StopLimitOrder
 

@@ -9,13 +9,13 @@ from __future__ import annotations
 
 import msgspec
 
+from avin.core.math import FLOAT_TOLERANCE, is_zero
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.market.amount import Amount
 from avin.domain.market.direction import Direction
 from avin.domain.market.price import Price
 from avin.domain.market.quantity import Quantity
 from avin.domain.order.fill import Fill
-from avin.math import FLOAT_TOLERANCE, is_zero
 
 
 class Position(msgspec.Struct, frozen=True):

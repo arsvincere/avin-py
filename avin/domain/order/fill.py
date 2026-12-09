@@ -9,13 +9,13 @@ from __future__ import annotations
 
 import msgspec
 
+from avin.core.math import FLOAT_TOLERANCE
 from avin.domain.id import Id
 from avin.domain.market.amount import Amount
 from avin.domain.market.price import Price
 from avin.domain.market.quantity import Quantity
 from avin.domain.market.side import Side
 from avin.domain.time.time import Time
-from avin.math import FLOAT_TOLERANCE
 
 
 class Fill(msgspec.Struct, frozen=True):

@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from avin.core.fmt import Align, format_file_size, format_int, format_table
 from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.provider import Provider
-from avin.fmt import Align, format_file_size, format_int, format_table
 from avin.storage.instruments_key import InstrumentsKey
 
 
