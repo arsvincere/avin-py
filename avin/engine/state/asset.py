@@ -1,0 +1,60 @@
+# ────────────────────────────────────────────────────────────────────────────
+#  AVIN
+#  Understand the market before trading it.
+#
+#  https://avin.info
+# ────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from avin.domain.asset.asset import AnyAsset
+from avin.domain.chart.chart import Chart
+from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.time.timeframe import TimeFrame
+from avin.engine.lru_cache import LruCache
+
+
+class AssetState:
+    def __init__(
+        self,
+        max_size: int | None,
+        on_evict: Callable[[InstrumentId, AnyAsset], None] | None,
+    ) -> None:
+        self._cache: LruCache[InstrumentId, AnyAsset] = LruCache(
+            max_size=max_size,
+            on_evict=on_evict,
+        )
+
+    def __contains__(self, iid: InstrumentId) -> bool:
+        return iid in self._cache
+
+    def __len__(self) -> int:
+        return len(self._cache)
+
+    def get(self, iid: InstrumentId) -> AnyAsset | None:
+        return self._cache.get(iid)
+
+    def require(self, iid: InstrumentId) -> AnyAsset:
+        asset = self._cache.get(iid)
+        if asset is None:
+            raise LookupError(f"Asset '{iid}' not found in state")
+
+        return asset
+
+    def put(self, asset: AnyAsset) -> None:
+        self._cache.put(asset.iid, asset)
+
+    def list(self) -> tuple[AnyAsset, ...]:
+        return self._cache.values()
+
+    def chart(self, iid: InstrumentId, tf: TimeFrame) -> Chart | None:
+        asset = self._cache.get(iid)
+        if asset is None or not asset.has_chart(tf):
+            return None
+
+        return asset.chart(tf)
+
+    def clear(self) -> None:
+        self._cache.clear()
