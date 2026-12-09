@@ -20,11 +20,14 @@ class AssetState:
     def __init__(
         self,
         max_size: int | None,
-        on_evict: Callable[[InstrumentId, AnyAsset], None] | None,
+        *,
+        on_evict: Callable[[InstrumentId, AnyAsset], None] | None = None,
+        can_evict: Callable[[InstrumentId, AnyAsset], bool] | None = None,
     ) -> None:
         self._cache: LruCache[InstrumentId, AnyAsset] = LruCache(
-            max_size=max_size,
+            max_size,
             on_evict=on_evict,
+            can_evict=can_evict,
         )
 
     def __contains__(self, iid: InstrumentId) -> bool:
