@@ -12,7 +12,6 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
 from avin.app.widget.account.widget import AccountWidget
 from avin.app.widget.watchlist.widget import WatchlistWidget
-from avin.context import Context
 from avin.domain.event.account import (
     AccountChanged,
     AccountSynced,
@@ -34,6 +33,7 @@ from avin.domain.event.position import (
     PositionOpened,
     PositionUpdated,
 )
+from avin.runtime.context import Context
 from avin.tool.terminal.actor import Terminal
 from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtGui import QCloseEvent

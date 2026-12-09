@@ -8,13 +8,13 @@
 from __future__ import annotations
 
 from avin.api.instrument import Instrument
-from avin.context import Context
 from avin.domain.asset.base_asset import BaseAsset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.asset.spot import Spot
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.instrument_id import InstrumentId
+from avin.runtime.context import Context
 
 
 class Asset:

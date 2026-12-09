@@ -11,7 +11,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from avin.context import Context
+from avin.runtime.context import Context
 from avin.service.facade import Service
 from avin.workspace.root import Workspace
 

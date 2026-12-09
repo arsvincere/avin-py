@@ -12,7 +12,6 @@ import logging
 from collections.abc import Coroutine, Sequence
 from typing import Any
 
-from avin.context import Context
 from avin.core.lru_cache import LruCache
 from avin.domain.asset.asset import AnyAsset
 from avin.domain.asset.perpetual import Perpetual
@@ -27,6 +26,7 @@ from avin.domain.time.time import Time
 from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 from avin.gateway.protocol import MarketDataGateway
+from avin.runtime.context import Context
 
 log = logging.getLogger(__name__)
 

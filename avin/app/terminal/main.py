@@ -15,7 +15,7 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 from avin.app.style.manager import StyleManager
 from avin.app.style.theme import DARK_THEME
 from avin.app.terminal.window import TerminalMainWindow
-from avin.context import Context
+from avin.runtime.context import Context
 from avin.workspace.log import setup_logging
 from PySide6.QtWidgets import QApplication
 
