@@ -15,7 +15,7 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 from avin.app.widget.account.order_item import OrderItem
 from avin.domain.command.order import CancelOrder
 from avin.domain.order.order import AnyOrder
-from avin.tool.protocol import CommandSink
+from avin.domain.command.sink import CommandSink
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (

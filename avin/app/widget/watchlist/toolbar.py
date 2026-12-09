@@ -13,7 +13,7 @@ import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
 from avin.domain.command.instrument import SelectWatchlist
-from avin.tool.protocol import CommandSink
+from avin.domain.command.sink import CommandSink
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QMenu, QToolBar, QToolButton, QWidget
 

@@ -15,7 +15,7 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 from avin.app.widget.account.position_item import PositionItem
 from avin.domain.account.position import Position
 from avin.domain.command.position import ClosePosition
-from avin.tool.protocol import CommandSink
+from avin.domain.command.sink import CommandSink
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (

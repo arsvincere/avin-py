@@ -15,7 +15,7 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 from avin.app.widget.watchlist.toolbar import WatchlistToolBar
 from avin.app.widget.watchlist.tree import WatchlistTree
 from avin.domain.instrument.watchlist import Watchlist
-from avin.tool.protocol import CommandSink
+from avin.domain.command.sink import CommandSink
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 

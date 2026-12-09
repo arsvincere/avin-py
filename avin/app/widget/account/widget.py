@@ -20,7 +20,7 @@ from avin.domain.account.position import Position
 from avin.domain.market.currency import Currency
 from avin.domain.market.money import Money
 from avin.domain.order.order import AnyOrder
-from avin.tool.protocol import CommandSink
+from avin.domain.command.sink import CommandSink
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QTabWidget, QWidget
 
