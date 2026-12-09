@@ -41,10 +41,10 @@ type _PendingReq = dict[Id, Callable[[Any], None]]
 class Bus:
     def __init__(self) -> None:
         # Обработчики команд
-        self._cmd_handlers: _CmdHandlers = {}
+        self._handlers: _CmdHandlers = {}
 
         # Подписки на эвенты
-        self._event_subs: _EventSubs = defaultdict(list)
+        self._subcribers: _EventSubs = defaultdict(list)
 
         # Обработчики запросов, и ожидающие запросы
         self._req_handlers: _ReqHandlers = {}
@@ -53,53 +53,53 @@ class Bus:
         self._queue: deque[tuple[_Kind, Any]] = deque()
         self._dispatching = False
 
-    def register_command[T](
+    def register[T](
         self,
-        cmd_type: type[T],
+        msg_type: type[T],
         handler: Callable[[T], None],
     ) -> None:
-        if cmd_type in self._cmd_handlers:
+        if msg_type in self._handlers:
             raise ValueError(
-                f"Command handler already registered for {cmd_type.__name__}"
+                f"Handler already registered for {msg_type.__name__}"
             )
 
-        self._cmd_handlers[cmd_type] = handler
+        self._handlers[msg_type] = handler
 
-    def unregister_command[T](self, cmd_type: type[T]) -> None:
-        if cmd_type not in self._cmd_handlers:
+    def unregister[T](self, msg_type: type[T]) -> None:
+        if msg_type not in self._handlers:
             raise LookupError(
-                f"No command handler registered for {cmd_type.__name__}"
+                f"No handler registered for {msg_type.__name__}"
             )
 
-        del self._cmd_handlers[cmd_type]
+        del self._handlers[msg_type]
 
     def subscribe[T](
         self,
-        event_type: type[T],
+        msg_type: type[T],
         handler: Callable[[T], None],
     ) -> None:
-        subs = self._event_subs[event_type]
+        subs = self._subcribers[msg_type]
         if handler in subs:
             raise ValueError(
-                f"Handler already subscribed to {event_type.__name__}"
+                f"Handler already subscribed to {msg_type.__name__}"
             )
 
         subs.append(handler)
 
     def unsubscribe[T](
         self,
-        event_type: type[T],
+        msg_type: type[T],
         handler: Callable[[T], None],
     ) -> None:
-        subs = self._event_subs.get(event_type)
+        subs = self._subcribers.get(msg_type)
         if subs is None or handler not in subs:
             raise LookupError(
-                f"Handler is not subscribed to {event_type.__name__}"
+                f"Handler is not subscribed to {msg_type.__name__}"
             )
 
         subs.remove(handler)
         if not subs:
-            del self._event_subs[event_type]
+            del self._subcribers[msg_type]
 
     def register_request[T: Request](
         self,
@@ -143,8 +143,8 @@ class Bus:
         self._enqueue(_Kind.RESPONSE, resp)
 
     def clear(self) -> None:
-        self._cmd_handlers.clear()
-        self._event_subs.clear()
+        self._handlers.clear()
+        self._subcribers.clear()
         self._req_handlers.clear()
         self._pending_requests.clear()
         self._queue.clear()
@@ -168,7 +168,7 @@ class Bus:
         item_type = type(item)
         match kind:
             case _Kind.COMMAND:
-                handler = self._cmd_handlers.get(item_type)
+                handler = self._handlers.get(item_type)
                 if handler is None:
                     raise LookupError(
                         "No command handler registered for "
@@ -177,7 +177,7 @@ class Bus:
                 handler(item)
 
             case _Kind.EVENT:
-                subs = self._event_subs.get(item_type)
+                subs = self._subcribers.get(item_type)
                 if not subs:
                     return
                 for handler in tuple(subs):
