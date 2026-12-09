@@ -13,6 +13,7 @@ from collections.abc import Coroutine, Sequence
 from typing import Any
 
 from avin.context import Context
+from avin.core.lru_cache import LruCache
 from avin.domain.asset.asset import AnyAsset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.asset.spot import Spot
@@ -25,7 +26,6 @@ from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.time.time import Time
 from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
-from avin.engine.lru_cache import LruCache
 from avin.gateway.protocol import MarketDataGateway
 
 log = logging.getLogger(__name__)
@@ -40,7 +40,7 @@ class MarketDataEngine:
     ) -> None:
         self._ctx = ctx
         self._gateway = gateway
-        self._assets = LruCache(max_assets, self._on_asset_evicted)
+        self._assets = LruCache(max_assets, on_evict=self._on_asset_evicted)
         self._subscriptions: set[tuple[InstrumentId, TimeFrame]] = set()
         self._bg_tasks: set[asyncio.Task[Any]] = set()
 
