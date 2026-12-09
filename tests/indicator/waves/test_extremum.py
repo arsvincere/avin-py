@@ -25,11 +25,11 @@ def test_extr_properties_and_with_rank() -> None:
     assert str(e_max) == "Extremum 2026-01-10 12:00 R0 Max 105.5"
 
     assert (
+        e_max.is_r0,
         e_max.is_r1,
         e_max.is_r2,
         e_max.is_r3,
         e_max.is_r4,
-        e_max.is_r5,
     ) == (
         True,
         False,
@@ -37,12 +37,12 @@ def test_extr_properties_and_with_rank() -> None:
         False,
         False,
     )
-    assert e_max.with_rank(Rank.R1).is_r2 is True
-    assert e_max.with_rank(Rank.R2).is_r3 is True
-    assert e_max.with_rank(Rank.R3).is_r4 is True
+    assert e_max.with_rank(Rank.R1).is_r1 is True
+    assert e_max.with_rank(Rank.R2).is_r2 is True
+    assert e_max.with_rank(Rank.R3).is_r3 is True
 
     e_r4 = e_max.with_rank(Rank.R4)
-    assert e_r4.is_r5 is True
+    assert e_r4.is_r4 is True
     assert e_r4 == Extr(
         t=t, rank=Rank.R4, kind=ExtremumKind.MAX, price=105.5, idx=7
     )

@@ -40,23 +40,23 @@ class Extr(msgspec.Struct, frozen=True):
         return self.kind is ExtremumKind.MAX
 
     @property
-    def is_r1(self) -> bool:
+    def is_r0(self) -> bool:
         return self.rank is Rank.R0
 
     @property
-    def is_r2(self) -> bool:
+    def is_r1(self) -> bool:
         return self.rank is Rank.R1
 
     @property
-    def is_r3(self) -> bool:
+    def is_r2(self) -> bool:
         return self.rank is Rank.R2
 
     @property
-    def is_r4(self) -> bool:
+    def is_r3(self) -> bool:
         return self.rank is Rank.R3
 
     @property
-    def is_r5(self) -> bool:
+    def is_r4(self) -> bool:
         return self.rank is Rank.R4
 
     def with_rank(self, rank: Rank) -> Extr:
