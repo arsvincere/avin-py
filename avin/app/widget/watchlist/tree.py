@@ -14,6 +14,7 @@ from avin.app.widget.watchlist.item import WatchlistItem
 from avin.domain.command.instrument import SelectAsset
 from avin.domain.instrument.watchlist import Watchlist
 from avin.tool.protocol import CommandSink
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
@@ -49,6 +50,7 @@ class WatchlistTree(QTreeWidget):
         self.set_header_labels(["Ticker"])
         self.set_root_is_decorated(False)
         self.set_sorting_enabled(True)
+        self.sort_by_column(0, Qt.SortOrder.AscendingOrder)
         self.set_selection_mode(
             QAbstractItemView.SelectionMode.SingleSelection
         )
