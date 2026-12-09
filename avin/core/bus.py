@@ -44,7 +44,7 @@ class Bus:
         self._handlers: _CmdHandlers = {}
 
         # Подписки на эвенты
-        self._subcribers: _EventSubs = defaultdict(list)
+        self._subscribers: _EventSubs = defaultdict(list)
 
         # Обработчики запросов, и ожидающие запросы
         self._req_handlers: _ReqHandlers = {}
@@ -78,7 +78,7 @@ class Bus:
         msg_type: type[T],
         handler: Callable[[T], None],
     ) -> None:
-        subs = self._subcribers[msg_type]
+        subs = self._subscribers[msg_type]
         if handler in subs:
             raise ValueError(
                 f"Handler already subscribed to {msg_type.__name__}"
@@ -91,7 +91,7 @@ class Bus:
         msg_type: type[T],
         handler: Callable[[T], None],
     ) -> None:
-        subs = self._subcribers.get(msg_type)
+        subs = self._subscribers.get(msg_type)
         if subs is None or handler not in subs:
             raise LookupError(
                 f"Handler is not subscribed to {msg_type.__name__}"
@@ -99,7 +99,7 @@ class Bus:
 
         subs.remove(handler)
         if not subs:
-            del self._subcribers[msg_type]
+            del self._subscribers[msg_type]
 
     def register_request[T: Request](
         self,
@@ -144,7 +144,7 @@ class Bus:
 
     def clear(self) -> None:
         self._handlers.clear()
-        self._subcribers.clear()
+        self._subscribers.clear()
         self._req_handlers.clear()
         self._pending_requests.clear()
         self._queue.clear()
@@ -177,7 +177,7 @@ class Bus:
                 handler(item)
 
             case _Kind.EVENT:
-                subs = self._subcribers.get(item_type)
+                subs = self._subscribers.get(item_type)
                 if not subs:
                     return
                 for handler in tuple(subs):

@@ -90,3 +90,16 @@ class AccountBalanceItem(msgspec.Struct, frozen=True):
 class OrderActionResult(msgspec.Struct, frozen=True):
     orderId: str  # биржевой ID ордера
     orderLinkId: str  # наш доменный ID ордера
+
+
+class PositionItem(msgspec.Struct, frozen=True):
+    symbol: str  # тикер инструмента ("BTCUSDT")
+    side: str  # направление ("Buy", "Sell" или "" при нулевой позиции)
+    size: str  # объём позиции в базовой валюте
+    avgPrice: str  # средняя цена входа
+    category: str = ""  # категория рынка ("linear", "inverse")
+
+
+class WsPositionMsg(msgspec.Struct, frozen=True):
+    topic: str  # имя топика ("position")
+    data: list[PositionItem]  # список обновлений по позициям

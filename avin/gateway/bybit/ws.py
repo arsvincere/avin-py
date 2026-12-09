@@ -7,8 +7,7 @@
 
 from __future__ import annotations
 
-import asyncio
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from avin.gateway.bybit.channel import BybitChannel
@@ -27,15 +26,13 @@ class BybitWs:
         self,
         api_key: str | None,
         api_secret: str | None,
+        on_public: Callable[[str, dict[str, Any]], None],
+        on_private: Callable[[str, dict[str, Any]], None],
     ) -> None:
         self._api_key = api_key
         self._api_secret = api_secret
-        self._public_queue: asyncio.Queue[tuple[str, dict[str, Any]]] = (
-            asyncio.Queue()
-        )
-        self._private_queue: asyncio.Queue[tuple[str, dict[str, Any]]] = (
-            asyncio.Queue()
-        )
+        self._on_public = on_public
+        self._on_private = on_private
         self._public_channels: dict[str, BybitChannel] = {}
         self._private_channel: BybitChannel | None = None
 
@@ -82,7 +79,7 @@ class BybitWs:
                 name="private",
                 tag="private",
                 url=_WS_PRIVATE_URL,
-                queue=self._private_queue,
+                on_message=self._on_private,
                 api_key=self._api_key,
                 api_secret=self._api_secret,
             )
@@ -95,20 +92,6 @@ class BybitWs:
             return
 
         await self._private_channel.unsubscribe(topics)
-
-    async def public_messages(
-        self,
-    ) -> AsyncIterator[tuple[str, dict[str, Any]]]:
-        while True:
-            tag, msg = await self._public_queue.get()
-            yield tag, msg
-
-    async def private_messages(
-        self,
-    ) -> AsyncIterator[tuple[str, dict[str, Any]]]:
-        while True:
-            tag, msg = await self._private_queue.get()
-            yield tag, msg
 
     def _get_or_start_public(self, category: str) -> BybitChannel:
         channel = self._public_channels.get(category)
@@ -126,7 +109,7 @@ class BybitWs:
             name=f"public-{category}",
             tag=category,
             url=url,
-            queue=self._public_queue,
+            on_message=self._on_public,
             api_key=None,
             api_secret=None,
         )

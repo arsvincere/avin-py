@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import enum
 import weakref
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterator, Sequence
@@ -30,6 +31,12 @@ type _IndicatorHooks = tuple[
     _WeakBarCallback | None,
     _WeakBackfillCallback | None,
 ]
+
+
+class BarAddResult(enum.IntEnum):
+    IGNORED = 0
+    NEW = 1
+    UPDATED = 2
 
 
 class Chart:
@@ -111,6 +118,70 @@ class Chart:
     def indicators(self) -> list[ChartIndicator]:
         return list(self._indicators.keys())
 
+    def select(self, from_t: Time, till_t: Time) -> list[Bar]:
+        if from_t > till_t:
+            raise ValueError("Chart select from_t > till_t")
+
+        left = bisect_left(self._bars, from_t, key=lambda b: b.t)
+        right = bisect_right(self._bars, till_t, key=lambda b: b.t)
+
+        return self._bars[left:right]
+
+    def select_range(self, time_range: TimeRange) -> list[Bar]:
+        left = bisect_left(self._bars, time_range.begin, key=lambda b: b.t)
+        right = bisect_left(self._bars, time_range.end, key=lambda b: b.t)
+
+        return self._bars[left:right]
+
+    def add(self, bar: Bar) -> BarAddResult:
+        # 1. График пустой — добавляем первый бар.
+        if not self._bars:
+            self._bars.append(bar)
+            self._notify_new(bar)
+            return BarAddResult.NEW
+
+        last_bar = self._bars[-1]
+
+        # 2. Самый частый случай — обновление текущего последнего бара.
+        if bar.t == last_bar.t:
+            self._bars[-1] = bar
+            self._notify_upd(bar)
+            return BarAddResult.UPDATED
+
+        # 3. Новый правый бар — добавляем в конец.
+        if bar.t > last_bar.t:
+            self._bars.append(bar)
+            self._notify_new(bar)
+            return BarAddResult.NEW
+
+        # 4. Редкий случай — бар из прошлого: ищем позицию через bisect.
+        index = bisect_left(self._bars, bar.t, key=lambda b: b.t)
+        if self._bars[index].t == bar.t:
+            if self._bars[index] == bar:
+                return BarAddResult.IGNORED
+            self._bars[index] = bar
+            self._notify_upd(bar)
+            return BarAddResult.UPDATED
+
+        # 5. Бара с таким timestamp нет — вставляем в историю.
+        self._bars.insert(index, bar)
+        self._notify_upd(bar)
+        return BarAddResult.UPDATED
+
+    def backfill(self, bars: Sequence[Bar]) -> None:
+        if not bars:
+            return
+
+        if self._bars:
+            first_t = self._bars[0].t
+            if bars[-1].t >= first_t:
+                raise ValueError(
+                    f"Backfill bars must precede first chart bar ({first_t})"
+                )
+
+        self._bars = [*bars, *self._bars]
+        self._notify_backfill(bars)
+
     def add_indicator(
         self,
         indicator: ChartIndicator,
@@ -141,69 +212,6 @@ class Chart:
     def clear_indicators(self) -> None:
         self._indicators.clear()
         self._rebuild_hooks()
-
-    def select(self, from_t: Time, till_t: Time) -> list[Bar]:
-        if from_t > till_t:
-            raise ValueError("Chart select from_t > till_t")
-
-        left = bisect_left(self._bars, from_t, key=lambda b: b.t)
-        right = bisect_right(self._bars, till_t, key=lambda b: b.t)
-
-        return self._bars[left:right]
-
-    def select_range(self, time_range: TimeRange) -> list[Bar]:
-        left = bisect_left(self._bars, time_range.begin, key=lambda b: b.t)
-        right = bisect_left(self._bars, time_range.end, key=lambda b: b.t)
-
-        return self._bars[left:right]
-
-    def add(self, bar: Bar) -> None:
-        # 1. График пустой — добавляем первый бар.
-        if not self._bars:
-            self._bars.append(bar)
-            self._notify_new(bar)
-            return
-
-        last_bar = self._bars[-1]
-
-        # 2. Самый частый случай — обновление текущего последнего бара.
-        if bar.t == last_bar.t:
-            self._bars[-1] = bar
-            self._notify_upd(bar)
-            return
-
-        # 3. Новый правый бар — добавляем в конец.
-        if bar.t > last_bar.t:
-            self._bars.append(bar)
-            self._notify_new(bar)
-            return
-
-        # 4. Редкий случай — бар из прошлого: ищем позицию через bisect.
-        index = bisect_left(self._bars, bar.t, key=lambda b: b.t)
-        if self._bars[index].t == bar.t:
-            if self._bars[index] == bar:
-                return
-            self._bars[index] = bar
-            self._notify_upd(bar)
-            return
-
-        # 5. Бара с таким timestamp нет — вставляем в историю.
-        self._bars.insert(index, bar)
-        self._notify_upd(bar)
-
-    def backfill(self, bars: Sequence[Bar]) -> None:
-        if not bars:
-            return
-
-        if self._bars:
-            first_t = self._bars[0].t
-            if bars[-1].t >= first_t:
-                raise ValueError(
-                    f"Backfill bars must precede first chart bar ({first_t})"
-                )
-
-        self._bars = [*bars, *self._bars]
-        self._notify_backfill(bars)
 
     def _notify_new(self, bar: Bar) -> None:
         for weak_new in self._new_hooks:

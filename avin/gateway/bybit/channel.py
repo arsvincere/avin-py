@@ -13,7 +13,7 @@ import hashlib
 import hmac
 import logging
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import msgspec
@@ -37,14 +37,14 @@ class BybitChannel:
         name: str,
         tag: str,
         url: str,
-        queue: asyncio.Queue[tuple[str, dict[str, Any]]],
+        on_message: Callable[[str, dict[str, Any]], None],
         api_key: str | None,
         api_secret: str | None,
     ) -> None:
         self._name = name
         self._tag = tag
         self._url = url
-        self._queue = queue
+        self._on_message = on_message
         self._api_key = api_key
         self._api_secret = api_secret
 
@@ -76,13 +76,13 @@ class BybitChannel:
             self._task = None
 
     async def subscribe(self, topics: Sequence[str]) -> None:
-        await self._ready.wait()
         new_topics = [t for t in topics if t not in self._topics]
         if not new_topics:
             return
 
         self._topics.update(new_topics)
-        await self._send_op("subscribe", new_topics)
+        if self._ws is not None and self._ready.is_set():
+            await self._send_op("subscribe", new_topics)
 
     async def unsubscribe(self, topics: Sequence[str]) -> None:
         existing = [t for t in topics if t in self._topics]
@@ -181,4 +181,4 @@ class BybitChannel:
             return
 
         if "topic" in msg and "data" in msg:
-            self._queue.put_nowait((self._tag, msg))
+            self._on_message(self._tag, msg)

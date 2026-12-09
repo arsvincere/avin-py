@@ -8,7 +8,8 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Iterator
+from bisect import bisect_left
+from collections.abc import Iterable, Iterator, Sequence
 
 from avin.domain.chart.bar import Bar
 from avin.domain.instrument.instrument_info import InstrumentInfo
@@ -96,6 +97,31 @@ class BarPack:
     @property
     def is_empty(self) -> bool:
         return not self._bars
+
+    @classmethod
+    def from_bars(
+        cls,
+        instrument: InstrumentInfo,
+        tf: TimeFrame,
+        bars: Sequence[Bar],
+    ) -> list[BarPack]:
+        if not bars:
+            return []
+
+        full_range = TimeRange(bars[0].t, tf.end_frame(bars[-1].t))
+        packs: list[BarPack] = []
+
+        for year in full_range.to_years():
+            left = bisect_left(bars, year.begin, key=lambda b: b.t)
+            right = bisect_left(bars, year.end, key=lambda b: b.t)
+            year_bars = bars[left:right]
+            if not year_bars:
+                continue
+
+            tr = TimeRange(year_bars[0].t, tf.end_frame(year_bars[-1].t))
+            packs.append(cls(instrument, tf, tr, year_bars))
+
+        return packs
 
 
 def _check_ohlcv(bar: Bar) -> None:

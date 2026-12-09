@@ -7,10 +7,14 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
+from collections.abc import Sequence
+
 import polars as pl
 
 from avin.domain.asset.loader import Loader
 from avin.domain.chart.bar import Bar
+from avin.domain.data.bar_pack import BarPack
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
@@ -19,10 +23,11 @@ from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 from avin.domain.time.year import Year
 from avin.service.data.converter import DataConverter
-from avin.service.data.df import bars_from_df
+from avin.service.data.df import bars_from_df, bars_to_df
 from avin.service.data.downloader import DataDownloader
 from avin.service.data.loader import DataLoader
 from avin.service.data.result import (
+    DataAppendResult,
     DataConvertResult,
     DataDeleteResult,
     DataDownloadResult,
@@ -181,3 +186,35 @@ class DataService:
         df = self.load_df_range(info, MarketData.from_tf(tf), time_range)
 
         return bars_from_df(df)
+
+    def append_bars(
+        self,
+        info: InstrumentInfo,
+        tf: TimeFrame,
+        bars: Sequence[Bar],
+    ) -> DataAppendResult:
+        if not bars:
+            return DataAppendResult(())
+
+        md = MarketData.from_tf(tf)
+        md_key = DataKey(info.provider, info.iid, md)
+        last_t = self._storage.last_time(md_key)
+        if last_t is None:
+            return DataAppendResult(())
+
+        idx = bisect_right(bars, last_t, key=lambda b: b.t)
+        fresh = bars[idx:]
+        if not fresh:
+            return DataAppendResult(())
+
+        packs = BarPack.from_bars(info, tf, fresh)
+        for pack in packs:
+            year_key = DataKey(info.provider, info.iid, md, pack.year)
+            df = bars_to_df(pack)
+            if self._storage.is_exist(year_key):
+                old_df = self._storage.load_file(year_key)
+                df = pl.concat([old_df, df])
+
+            self._storage.save_file(year_key, df)
+
+        return DataAppendResult(tuple(packs))

@@ -18,6 +18,7 @@ from avin.data.bybit.mapper import (
     to_bybit_tf,
     to_bybit_time,
 )
+from avin.domain.account.position import Position
 from avin.domain.chart.bar import Bar
 from avin.domain.command.market import SubscribeBars, UnsubscribeBars
 from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
@@ -30,6 +31,11 @@ from avin.domain.event.order import (
     OrderPosted,
     OrderRejected,
 )
+from avin.domain.event.position import (
+    PositionClosed,
+    PositionEvent,
+    PositionUpdated,
+)
 from avin.domain.id import Id
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
@@ -37,6 +43,7 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.ticker import Ticker
 from avin.domain.market.amount import Amount
 from avin.domain.market.currency import Currency
+from avin.domain.market.direction import Direction
 from avin.domain.market.money import Money
 from avin.domain.market.price import Price
 from avin.domain.market.quantity import Quantity
@@ -54,10 +61,12 @@ from avin.gateway.bybit.schema import (
     AccountBalanceItem,
     ExecutionItem,
     OrderItem,
+    PositionItem,
     WsExecutionMsg,
     WsKlineItem,
     WsKlineMsg,
     WsOrderMsg,
+    WsPositionMsg,
 )
 
 
@@ -234,6 +243,36 @@ class Mapper:
                 orders.append(order)
 
         return orders
+
+    @staticmethod
+    def from_bybit_positions(
+        category: str,
+        raw_positions: list[dict[str, Any]],
+    ) -> list[Position]:
+        items = msgspec.convert(raw_positions, type=list[PositionItem])
+        cat = _from_bybit_category(category)
+        positions: list[Position] = []
+
+        for item in items:
+            pos = _to_domain_position(cat, item)
+            if pos is not None:
+                positions.append(pos)
+
+        return positions
+
+    @staticmethod
+    def from_bybit_ws_position(
+        raw_msg: dict[str, Any],
+    ) -> list[PositionEvent]:
+        msg = msgspec.convert(raw_msg, type=WsPositionMsg)
+        events: list[PositionEvent] = []
+
+        for item in msg.data:
+            event = _to_position_event(item)
+            if event is not None:
+                events.append(event)
+
+        return events
 
 
 def _to_bybit_side(side: Side) -> str:
@@ -482,6 +521,44 @@ def _from_bybit_order_status(status: str) -> OrderStatus:
     raise ValueError(f"Unknown Bybit orderStatus: {status}")
 
 
+def _to_domain_position(
+    cat: Category,
+    item: PositionItem,
+) -> Position | None:
+    size = float(item.size)
+    if size <= 0.0 or not item.side:
+        return None
+
+    iid = InstrumentId(Exchange.BYBIT, cat, Ticker(item.symbol))
+    direction = Direction.LONG if item.side == "Buy" else Direction.SHORT
+
+    return Position(
+        iid=iid,
+        dir=direction,
+        qty=Quantity(size),
+        avg_price=Price(float(item.avgPrice)),
+    )
+
+
+def _to_position_event(item: PositionItem) -> PositionEvent | None:
+    cat = _from_bybit_category(item.category)
+    iid = InstrumentId(Exchange.BYBIT, cat, Ticker(item.symbol))
+    size = float(item.size)
+
+    if size <= 0.0 or not item.side:
+        return PositionClosed(iid=iid)
+
+    direction = Direction.LONG if item.side == "Buy" else Direction.SHORT
+    pos = Position(
+        iid=iid,
+        dir=direction,
+        qty=Quantity(size),
+        avg_price=Price(float(item.avgPrice)),
+    )
+
+    return PositionUpdated(position=pos)
+
+
 _BYBIT_TIF: dict[TimeInForce, str] = {
     TimeInForce.GTC: "GTC",
     TimeInForce.IOC: "IOC",
@@ -520,7 +597,3 @@ _NORMAL_CANCEL_REASONS = (
     "EC_PerCancelRequest",
     "CancelByUser",
 )
-
-_KLINE_MSG_DECODER = msgspec.json.Decoder(WsKlineMsg)
-_ORDER_MSG_DECODER = msgspec.json.Decoder(WsOrderMsg)
-_EXEC_MSG_DECODER = msgspec.json.Decoder(WsExecutionMsg)

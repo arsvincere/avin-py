@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 from avin.api.instrument import Instrument
-from avin.domain.asset.base_asset import BaseAsset
+from avin.domain.asset.asset import AnyAsset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.asset.spot import Spot
 from avin.domain.data.provider import Provider
@@ -22,8 +22,10 @@ class Asset:
         cls,
         iid: str | InstrumentId,
         provider: Provider | None = None,
-    ) -> BaseAsset:
-        ctx = Context.default()
+        ctx: Context | None = None,
+    ) -> AnyAsset:
+        if ctx is None:
+            ctx = Context.default()
         info = Instrument.get(iid, provider)
         loader = ctx.service.data.loader(info, ctx.wsp.cfg.default.bars_count)
 

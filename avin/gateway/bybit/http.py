@@ -99,6 +99,22 @@ class BybitHttp:
 
         return result["list"]
 
+    async def fetch_positions(
+        self,
+        category: str,
+        symbol: str | None = None,
+        settle_coin: str | None = None,
+    ) -> list[dict[str, Any]]:
+        params: dict[str, str] = {"category": category}
+        if symbol is not None:
+            params["symbol"] = symbol
+        if settle_coin is not None:
+            params["settleCoin"] = settle_coin
+
+        result = await self._get_private("/v5/position/list", params)
+
+        return result["list"]
+
     async def _get_public(
         self,
         endpoint: str,

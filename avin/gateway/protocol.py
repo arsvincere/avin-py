@@ -7,15 +7,14 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import Sequence
 from typing import Protocol
 
+from avin.domain.account.position import Position
 from avin.domain.chart.bar import Bar
 from avin.domain.command.market import SubscribeBars, UnsubscribeBars
 from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
 from avin.domain.data.provider import Provider
-from avin.domain.event.market import MarketEvent
-from avin.domain.event.order import OrderEvent
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.market.money import Money
 from avin.domain.market.venue import Venue
@@ -30,10 +29,6 @@ class MarketDataGateway(Protocol):
 
     @property
     def provider(self) -> Provider: ...
-
-    async def connect(self) -> None: ...
-
-    async def disconnect(self) -> None: ...
 
     async def fetch_bars(
         self,
@@ -52,16 +47,10 @@ class MarketDataGateway(Protocol):
         subscriptions: Sequence[UnsubscribeBars],
     ) -> None: ...
 
-    def market_events(self) -> AsyncIterator[MarketEvent]: ...
-
 
 class ExecutionGateway(Protocol):
     @property
     def venue(self) -> Venue: ...
-
-    async def connect(self) -> None: ...
-
-    async def disconnect(self) -> None: ...
 
     async def post_order(self, cmd: PostOrder) -> None: ...
 
@@ -73,4 +62,10 @@ class ExecutionGateway(Protocol):
 
     async def fetch_open_orders(self) -> list[AnyOrder]: ...
 
-    def execution_events(self) -> AsyncIterator[OrderEvent]: ...
+    async def fetch_positions(self) -> list[Position]: ...
+
+
+class Gateway(MarketDataGateway, ExecutionGateway, Protocol):
+    async def connect(self) -> None: ...
+
+    async def disconnect(self) -> None: ...

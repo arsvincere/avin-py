@@ -317,3 +317,41 @@ class DataDeleteResult:
             return f"Deleted market data: {self.key}"
 
         return f"No market data found: {self.key}"
+
+
+@dataclass(frozen=True, slots=True)
+class DataAppendResult:
+    packs: tuple[BarPack, ...]
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.packs
+
+    @property
+    def total(self) -> int:
+        return sum(len(pack) for pack in self.packs)
+
+    def report(self) -> str:
+        if self.is_empty:
+            return "No new bars appended."
+
+        headers = ("Provider", "Instrument", "Data", "Year", "Bars")
+        aligns: tuple[Align, ...] = ("left", "left", "left", "left", "right")
+        rows = [
+            (
+                str(pack.instrument.provider),
+                str(pack.instrument.iid),
+                str(pack.tf),
+                str(pack.year),
+                format_int(len(pack)),
+            )
+            for pack in self.packs
+        ]
+        summary = ("Total appended:", format_int(self.total))
+
+        return format_table(
+            headers,
+            rows,
+            alignments=aligns,
+            summary=summary,
+        )

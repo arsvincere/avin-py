@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import polars as pl
 
 from avin.api.instrument import Instrument
@@ -33,8 +35,11 @@ class Data:
         md: MarketData,
         time_range: RangeArg | None = None,
         provider: Provider | None = None,
+        ctx: Context | None = None,
     ) -> pl.DataFrame:
-        ctx = Context.default()
+        if ctx is None:
+            ctx = Context.default()
+
         info = Instrument.get(iid, provider)
         tr = _resolve_range(time_range)
 
@@ -47,8 +52,11 @@ class Data:
         md: MarketData,
         rows_count: int,
         provider: Provider | None = None,
+        ctx: Context | None = None,
     ) -> pl.DataFrame:
-        ctx = Context.default()
+        if ctx is None:
+            ctx = Context.default()
+
         info = Instrument.get(iid, provider)
 
         return ctx.service.data.load_df_last(info, md, rows_count)
@@ -60,8 +68,11 @@ class Data:
         tf: TimeFrame,
         time_range: RangeArg | None = None,
         provider: Provider | None = None,
+        ctx: Context | None = None,
     ) -> list[Bar]:
-        ctx = Context.default()
+        if ctx is None:
+            ctx = Context.default()
+
         info = Instrument.get(iid, provider)
         tr = _resolve_range(time_range)
 
@@ -74,11 +85,29 @@ class Data:
         tf: TimeFrame,
         count: int,
         provider: Provider | None = None,
+        ctx: Context | None = None,
     ) -> list[Bar]:
-        ctx = Context.default()
+        if ctx is None:
+            ctx = Context.default()
+
         info = Instrument.get(iid, provider)
 
         return ctx.service.data.load_bars_last(info, tf, count)
+
+    @classmethod
+    def append_bars(
+        cls,
+        iid: str | InstrumentId,
+        tf: TimeFrame,
+        bars: Sequence[Bar],
+        provider: Provider | None = None,
+        ctx: Context | None = None,
+    ) -> None:
+        if ctx is None:
+            ctx = Context.default()
+
+        info = Instrument.get(iid, provider)
+        ctx.service.data.append_bars(info, tf, bars)
 
 
 def _resolve_range(arg: RangeArg | None) -> TimeRange:

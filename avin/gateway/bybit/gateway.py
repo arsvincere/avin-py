@@ -9,14 +9,15 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import Sequence
+from typing import Any
 
+from avin.domain.account.position import Position
 from avin.domain.chart.bar import Bar
 from avin.domain.command.market import SubscribeBars, UnsubscribeBars
 from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
 from avin.domain.data.provider import Provider
-from avin.domain.event.market import MarketEvent
-from avin.domain.event.order import OrderEvent
+from avin.domain.event.sink import EventSink
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.market.money import Money
@@ -32,7 +33,7 @@ from avin.gateway.bybit.ws import BybitWs
 log = logging.getLogger(__name__)
 
 _KLINE_LIMIT = 1000
-_PRIVATE_TOPICS = ("order", "execution")
+_PRIVATE_TOPICS = ("order", "execution", "position")
 
 
 class BybitGateway:
@@ -40,11 +41,18 @@ class BybitGateway:
         self,
         api_key: str | None,
         api_secret: str | None,
+        sink: EventSink,
     ) -> None:
         self._api_key = api_key
         self._api_secret = api_secret
+        self._sink = sink
         self._http = BybitHttp(api_key, api_secret)
-        self._ws = BybitWs(api_key, api_secret)
+        self._ws = BybitWs(
+            api_key=api_key,
+            api_secret=api_secret,
+            on_public=self._on_public_msg,
+            on_private=self._on_private_msg,
+        )
         self._private_subscribed = False
 
     @property
@@ -57,6 +65,8 @@ class BybitGateway:
 
     async def connect(self) -> None:
         await self._http.open()
+        if self._api_key and self._api_secret:
+            await self._ensure_private_stream()
 
     async def disconnect(self) -> None:
         self._private_subscribed = False
@@ -115,15 +125,6 @@ class BybitGateway:
         for category, topics in grouped.items():
             await self._ws.unsubscribe_public(category, topics)
 
-    async def market_events(self) -> AsyncIterator[MarketEvent]:
-        async for category, msg in self._ws.public_messages():
-            topic = str(msg.get("topic", ""))
-            if not topic.startswith("kline."):
-                continue
-
-            for event in Mapper.from_bybit_ws_kline(category, msg):
-                yield event
-
     async def post_order(self, cmd: PostOrder) -> None:
         await self._ensure_private_stream()
         payload = Mapper.to_bybit_post_payload(cmd)
@@ -172,17 +173,34 @@ class BybitGateway:
 
         return orders
 
-    async def execution_events(self) -> AsyncIterator[OrderEvent]:
-        await self._ensure_private_stream()
+    async def fetch_positions(self) -> list[Position]:
+        bybit_cat = Mapper.to_bybit_category(Category.PERPETUAL)
+        raw = await self._http.fetch_positions(
+            category=bybit_cat,
+            settle_coin="USDT",
+        )
 
-        async for _, msg in self._ws.private_messages():
-            topic = str(msg.get("topic", ""))
-            if topic == "order":
-                for event in Mapper.from_bybit_ws_order(msg):
-                    yield event
-            elif topic == "execution":
-                for event in Mapper.from_bybit_ws_execution(msg):
-                    yield event
+        return Mapper.from_bybit_positions(bybit_cat, raw)
+
+    def _on_public_msg(self, category: str, msg: dict[str, Any]) -> None:
+        topic = str(msg.get("topic", ""))
+        if not topic.startswith("kline."):
+            return
+
+        for event in Mapper.from_bybit_ws_kline(category, msg):
+            self._sink.send_event(event)
+
+    def _on_private_msg(self, _tag: str, msg: dict[str, Any]) -> None:
+        topic = str(msg.get("topic", ""))
+        if topic == "order":
+            for event in Mapper.from_bybit_ws_order(msg):
+                self._sink.send_event(event)
+        elif topic == "execution":
+            for event in Mapper.from_bybit_ws_execution(msg):
+                self._sink.send_event(event)
+        elif topic == "position":
+            for event in Mapper.from_bybit_ws_position(msg):
+                self._sink.send_event(event)
 
     async def _ensure_private_stream(self) -> None:
         if self._private_subscribed:

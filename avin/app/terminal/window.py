@@ -139,8 +139,10 @@ class TerminalMainWindow(QMainWindow):
 
     def _sync_initial_state(self) -> None:
         self._watchlist.set_watchlists(self._terminal.watchlists)
-        self._watchlist.set_current(self._terminal.active_watchlist)
-        self._account.set_account(self._terminal.active_account)
+        if self._terminal.active_watchlist is not None:
+            self._watchlist.set_current(self._terminal.active_watchlist)
+        if self._terminal.active_account is not None:
+            self._account.set_account(self._terminal.active_account)
 
     def _on_wakeup(self) -> None:
         for event in self._terminal.drain_events():
