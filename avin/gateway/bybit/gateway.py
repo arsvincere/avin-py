@@ -88,6 +88,13 @@ class BybitGateway:
         if start_ms > end_ms:
             return []
 
+        # TODO: а если больше 1000 баров запросили????
+        # В BybitGateway.fetch_bars стоит _KLINE_LIMIT = 1000. Для стартовых
+        # 500–1000 баров графика этого хватает, но если backfill запросит
+        # сразу 3000 минутных свечей с биржи (когда их нет в локальном
+        # Parquet), Bybit отдаст только последние 1000 из запрошенного окна.
+        # Если backfill в UI делает запросы пачками по <= 1000 баров — всё
+        # отлично, просто стоит помнить об этом лимите.
         raw_bars = await self._http.fetch_raw_bars(
             category=category,
             symbol=symbol,

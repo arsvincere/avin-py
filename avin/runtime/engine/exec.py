@@ -243,11 +243,15 @@ class ExecEngine:
         await self._gw.cancel_order(cmd)
 
     async def _exec_cancel_for_iid(self, iid: InstrumentId) -> None:
+        # TODO: надо пачкой сразу отменять а не по одному
+        # asyncio gather
         for order in self._state.account.orders_for(iid):
             if order.is_open:
                 await self._gw.cancel_order(CancelOrder(order))
 
     async def _exec_cancel_all(self) -> None:
+        # TODO: надо пачкой сразу отменять а не по одному
+        # asyncio gather
         for order in self._state.account.orders():
             if order.is_open:
                 await self._gw.cancel_order(CancelOrder(order))

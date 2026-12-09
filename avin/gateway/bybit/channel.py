@@ -134,6 +134,18 @@ class BybitChannel:
                 await asyncio.sleep(_RECONNECT_DELAY)
 
     async def _authenticate(self, ws: ClientConnection) -> None:
+        # TODO:
+        # Здесь auth отправляется в сокет, и сразу же без ожидания ответа
+        # ({"op": "auth", "success": true}) следом летит subscribe на
+        # приватные топики (order, execution, position). На Bybit v5, если
+        # пакет subscribe прилетит на сервер на пару миллисекунд раньше, чем
+        # завершится проверка подписи auth, биржа ответит ошибкой 10001: Auth
+        # failed или Not authenticated на подписку, и приватный стрим
+        # останется глухим до следующего реконнекта.
+        # • Как лечится: После отправки auth прочитать первый фрейм через
+        # await ws.recv() до запуска основного цикла async for raw in ws,
+        # убедиться, что op == "auth" и success is True, и только после этого
+        # отправлять subscribe и ставить self._ready.set().
         if not self._api_key or not self._api_secret:
             raise BybitWsError(
                 "API key and secret are required for private channel",
