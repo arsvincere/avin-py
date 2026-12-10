@@ -21,8 +21,10 @@ class Instrument:
         cls,
         iid: str | InstrumentId,
         provider: Provider | None = None,
+        ctx: Context | None = None,
     ) -> InstrumentInfo:
-        ctx = Context.default()
+        if ctx is None:
+            ctx = Context.default()
 
         if isinstance(iid, str):
             iid = InstrumentId.parse(iid)
@@ -46,8 +48,10 @@ class Instrument:
         provider: Provider | None = None,
         exchange: Exchange | None = None,
         category: Category | None = None,
+        ctx: Context | None = None,
     ) -> list[InstrumentInfo]:
-        ctx = Context.default()
+        if ctx is None:
+            ctx = Context.default()
 
         return ctx.service.instruments.search(
             query=query,
