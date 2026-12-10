@@ -80,7 +80,7 @@ class DataEngine:
         if existing is not None:
             return existing
 
-        asset = Asset(iid, self._gw.provider)
+        asset = Asset(iid, self._gw.provider, self._ctx)
         self._state.asset.put(asset)
 
         return asset
@@ -159,6 +159,7 @@ class DataEngine:
                 tf,
                 time_range,
                 self._gw.provider,
+                self._ctx,
             )
         except LookupError:
             bars = await self._gw.fetch_bars(iid, tf, time_range)
