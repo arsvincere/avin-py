@@ -35,7 +35,7 @@ class WatchlistStorage:
     def save(self, wl: Watchlist) -> None:
         path = self._path(wl.name)
         items = [str(iid) for iid in wl.iids]
-        raw = msgspec.json.format(msgspec.json.encode(items), indent=4)
+        raw = msgspec.json.format(msgspec.json.encode(items), indent=2)
         helper.atomic_write_bytes(raw, path)
 
         log.debug(f"Saved {path}")

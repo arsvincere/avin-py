@@ -26,6 +26,7 @@ from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.instruments import InstrumentsStorage
 from avin.storage.instruments_key import InstrumentsKey
+from avin.storage.terminal import TerminalStorage
 from avin.storage.watchlist import WatchlistStorage
 from click.testing import CliRunner
 
@@ -64,6 +65,7 @@ def env(
     data_storage = DataStorage(tmp_path / "market_data")
     analytics_storage = AnalyticsStorage(tmp_path / "analytics")
     watchlist_storage = WatchlistStorage(tmp_path / "watchlist")
+    terminal_storage = TerminalStorage(tmp_path / "terminal")
     configured = [Provider.BYBIT]
 
     ws = _FakeWorkspace(_FakeDataCfg(providers=configured))
@@ -72,6 +74,7 @@ def env(
         data_storage=data_storage,
         analytics_storage=analytics_storage,
         watchlist_storage=watchlist_storage,
+        terminal_storage=terminal_storage,
     )
     return CliRunner(), inst_storage, configured, (ws, service)
 

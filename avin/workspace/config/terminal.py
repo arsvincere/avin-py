@@ -14,6 +14,7 @@ from avin.domain.time.timeframe import TimeFrame
 from avin.workspace.parser import Parser
 
 
+# TODO: выпилить, выродился в TerminalSession
 class TerminalConfig(msgspec.Struct, frozen=True):
     venue: Venue
     account: str

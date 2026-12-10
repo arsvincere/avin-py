@@ -60,6 +60,10 @@ class AvinToml:
         return self._dirs["analytics"]
 
     @property
+    def terminal(self) -> Path:
+        return self._dirs["terminal"]
+
+    @property
     def search(self) -> Path:
         return self._dirs["search"]
 
@@ -97,10 +101,11 @@ class AvinToml:
 _REQUIRED_DIRS = (
     "cfg",
     "log",
-    "market_data",
-    "instruments",
-    "watchlist",
     "analytics",
+    "instruments",
+    "market_data",
     "search",
+    "terminal",
     "test",
+    "watchlist",
 )

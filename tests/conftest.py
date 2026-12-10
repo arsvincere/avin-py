@@ -33,6 +33,7 @@ def tmp_workspace(
         'watchlist = "watchlist"\n'
         'analytics = "analytics"\n'
         'search = "search"\n'
+        'terminal = "terminal"\n'
         'test = "test"\n',
         encoding="utf-8",
     )

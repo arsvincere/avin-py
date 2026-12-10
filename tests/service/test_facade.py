@@ -14,10 +14,12 @@ from avin.service.analytics.service import AnalyticsService
 from avin.service.data.service import DataService
 from avin.service.facade import Service
 from avin.service.instruments.service import InstrumentsService
+from avin.service.terminal.service import TerminalService
 from avin.service.watchlist.service import WatchlistService
 from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.instruments import InstrumentsStorage
+from avin.storage.terminal import TerminalStorage
 from avin.storage.watchlist import WatchlistStorage
 from avin.workspace.root import Workspace
 
@@ -55,12 +57,14 @@ def test_service_with_explicit_storages(tmp_path: Path) -> None:
     data_storage = DataStorage(tmp_path / "market_data")
     analytics_storage = AnalyticsStorage(tmp_path / "analytics")
     watchlist_storage = WatchlistStorage(tmp_path / "watchlist")
+    terminal_storage = TerminalStorage(tmp_path / "terminal")
 
     service = Service(
         instruments_storage=inst_storage,
         data_storage=data_storage,
         analytics_storage=analytics_storage,
         watchlist_storage=watchlist_storage,
+        terminal_storage=terminal_storage,
     )
 
     assert isinstance(service.instruments, InstrumentsService)
@@ -71,6 +75,8 @@ def test_service_with_explicit_storages(tmp_path: Path) -> None:
     assert service.analytics._storage is analytics_storage
     assert isinstance(service.watchlist, WatchlistService)
     assert service.watchlist._storage is watchlist_storage
+    assert isinstance(service.terminal, TerminalService)
+    assert service.terminal._storage is terminal_storage
 
 
 def test_service_invalid_init_raises(tmp_path: Path) -> None:
@@ -101,6 +107,7 @@ def _make_workspace(
         'analytics = "analytics"\n'
         'watchlist = "watchlist"\n'
         'search = "search"\n'
+        'terminal = "terminal"\n'
         'test = "test"\n',
         encoding="utf-8",
     )

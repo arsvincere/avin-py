@@ -24,6 +24,7 @@ watchlist = "watchlist"
 analytics = "analytics"
 search = "search"
 test = "test"
+terminal = "terminal"
 """
 
 _CONFIG_TOML = """

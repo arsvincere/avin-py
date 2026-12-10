@@ -16,7 +16,7 @@ from avin.workspace.parser import Parser
 
 class DefaultConfig(msgspec.Struct, frozen=True):
     venue: Venue
-    watchlist: str
+    watchlist: str  # TODO: сделать жестко domain.Watchlist
     timeframe: TimeFrame
     bars_count: int
     tick_days: int

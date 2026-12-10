@@ -10,11 +10,13 @@ from __future__ import annotations
 from avin.service.analytics.service import AnalyticsService
 from avin.service.data.service import DataService
 from avin.service.instruments.service import InstrumentsService
+from avin.service.terminal.service import TerminalService
 from avin.service.watchlist.service import WatchlistService
 from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.facade import Storage
 from avin.storage.instruments import InstrumentsStorage
+from avin.storage.terminal import TerminalStorage
 from avin.storage.watchlist import WatchlistStorage
 from avin.workspace.root import Workspace
 
@@ -28,12 +30,14 @@ class Service:
         data_storage: DataStorage | None = None,
         analytics_storage: AnalyticsStorage | None = None,
         watchlist_storage: WatchlistStorage | None = None,
+        terminal_storage: TerminalStorage | None = None,
     ) -> None:
         if wsp is None and (
             instruments_storage is None
             or data_storage is None
             or analytics_storage is None
             or watchlist_storage is None
+            or terminal_storage is None
         ):
             raise ValueError("Either 'wsp' or all storages must be provided")
 
@@ -43,11 +47,13 @@ class Service:
         self._data_storage = data_storage
         self._analytics_storage = analytics_storage
         self._watchlist_storage = watchlist_storage
+        self._terminal_storage = terminal_storage
 
         self._instruments: InstrumentsService | None = None
         self._data: DataService | None = None
         self._analytics: AnalyticsService | None = None
         self._watchlist: WatchlistService | None = None
+        self._terminal: TerminalService | None = None
 
     @property
     def instruments(self) -> InstrumentsService:
@@ -92,3 +98,14 @@ class Service:
             self._watchlist = WatchlistService(storage)
 
         return self._watchlist
+
+    @property
+    def terminal(self) -> TerminalService:
+        if self._terminal is None:
+            storage = self._terminal_storage
+            if storage is None:
+                assert self._ws is not None
+                storage = Storage.terminal(self._ws.dirs.terminal)
+            self._terminal = TerminalService(storage)
+
+        return self._terminal

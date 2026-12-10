@@ -40,7 +40,7 @@ from avin.domain.time.year import Year
 from avin.sdk.asset import Asset
 from avin.sdk.data import Data
 from avin.sdk.instrument import Instrument
-from avin.sdk.watchlist import Watchlist
+from avin.sdk.watchlist import WatchlistManager
 from avin.system.analytics.bar.stat import BarFeat
 from avin.system.analytics.facade import Analytics
 
@@ -80,6 +80,6 @@ __all__ = [
     "TimeInForce",
     "TimeRange",
     "TradableAsset",
-    "Watchlist",
+    "WatchlistManager",
     "Year",
 ]

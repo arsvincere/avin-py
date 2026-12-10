@@ -10,51 +10,63 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.instrument.watchlist import Watchlist as _Watchlist
+from avin.domain.instrument.watchlist import Watchlist as Watchlist
+from avin.domain.market.venue import Venue
 from avin.sdk.context import Context
 
 
-class Watchlist(_Watchlist):
-    def __init__(
-        self,
+class WatchlistManager(Watchlist):
+    @staticmethod
+    def default(venue: Venue) -> Watchlist:
+        match venue:
+            case Venue.BYBIT:
+                btc = InstrumentId.parse("bybit.perpetual.btcusdt")
+                eth = InstrumentId.parse("bybit.perpetual.ethusdt")
+                sol = InstrumentId.parse("bybit.perpetual.solusdt")
+                xpr = InstrumentId.parse("bybit.perpetual.xprusdt")
+                return Watchlist("default", [btc, eth, sol, xpr])
+            case other:
+                raise NotImplementedError(f"Unknown venue: {other}")
+
+    @staticmethod
+    def new(
         name: str,
         iids: Iterable[str | InstrumentId] | None = None,
-    ) -> None:
+    ) -> Watchlist:
         parsed = [_to_iid(iid) for iid in iids] if iids is not None else []
-        super().__init__(name, parsed)
 
-    @classmethod
-    def names(cls, ctx: Context | None = None) -> list[str]:
+        return Watchlist(name, parsed)
+
+    @staticmethod
+    def names(ctx: Context | None = None) -> list[str]:
         if ctx is None:
             ctx = Context.default()
 
         return ctx.service.watchlist.names()
 
-    @classmethod
-    def is_exist(cls, name: str, ctx: Context | None = None) -> bool:
+    @staticmethod
+    def is_exist(name: str, ctx: Context | None = None) -> bool:
         if ctx is None:
             ctx = Context.default()
 
         return ctx.service.watchlist.is_exist(name)
 
-    @classmethod
-    def load(cls, name: str, ctx: Context | None = None) -> Watchlist:
-        if ctx is None:
-            ctx = Context.default()
-
-        wl = ctx.service.watchlist.load(name)
-
-        return cls(name=wl.name, iids=wl.iids)
-
-    @classmethod
-    def save(cls, wl: _Watchlist, ctx: Context | None = None) -> None:
+    @staticmethod
+    def save(wl: Watchlist, ctx: Context | None = None) -> None:
         if ctx is None:
             ctx = Context.default()
 
         ctx.service.watchlist.save(wl)
 
-    @classmethod
-    def delete(cls, name: str, ctx: Context | None = None) -> None:
+    @staticmethod
+    def load(name: str, ctx: Context | None = None) -> Watchlist:
+        if ctx is None:
+            ctx = Context.default()
+
+        return ctx.service.watchlist.load(name)
+
+    @staticmethod
+    def delete(name: str, ctx: Context | None = None) -> None:
         if ctx is None:
             ctx = Context.default()
 

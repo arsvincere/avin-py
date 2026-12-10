@@ -12,6 +12,7 @@ from pathlib import Path
 from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
 from avin.storage.instruments import InstrumentsStorage
+from avin.storage.terminal import TerminalStorage
 from avin.storage.watchlist import WatchlistStorage
 
 
@@ -31,3 +32,7 @@ class Storage:
     @staticmethod
     def watchlist(root: Path) -> WatchlistStorage:
         return WatchlistStorage(root)
+
+    @staticmethod
+    def terminal(root: Path) -> TerminalStorage:
+        return TerminalStorage(root)

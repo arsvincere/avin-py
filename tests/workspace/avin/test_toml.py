@@ -23,6 +23,7 @@ watchlist = "watchlist"
 analytics = "analytics"
 search = "search"
 test = "test"
+terminal = "terminal"
 """
 
 
@@ -62,6 +63,7 @@ class TestAvinToml:
         analytics = "analytics"
         search = "search"
         test = "test"
+        terminal = "terminal"
         """
         toml_file = tmp_path / "AVIN.toml"
         toml_file.write_text(content, encoding="utf-8")

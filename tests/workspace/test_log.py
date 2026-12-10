@@ -26,6 +26,7 @@ def _create_workspace(root: Path, log_level: str = "debug") -> Workspace:
         'instruments = "data/instruments"\n'
         'watchlist = "watchlist"\n'
         'analytics = "analytics"\n'
+        'terminal = "terminal"\n'
         'search = "search"\n'
         'test = "test"\n',
         encoding="utf-8",
