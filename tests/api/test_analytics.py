@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 from avin.sdk.context import Context
-from avin.tool.analytics.bar.profiler import BarProfiler
-from avin.tool.analytics.facade import Analytics
+from avin.system.analytics.bar.profiler import BarProfiler
+from avin.system.analytics.facade import Analytics
 
 
 def test_analytics_bar_returns_cached_profiler(

@@ -11,7 +11,7 @@ import polars as pl
 import pytest
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time.timeframe import TimeFrame
-from avin.tool.analytics.bar.stat import BarFeat, BarStat
+from avin.system.analytics.bar.stat import BarFeat, BarStat
 
 
 def _sample_bars_df() -> pl.DataFrame:

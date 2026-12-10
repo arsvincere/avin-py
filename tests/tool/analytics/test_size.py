@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import polars as pl
 import pytest
-from avin.tool.analytics.dist import Dist
-from avin.tool.analytics.size import Size, SizeBins
-from avin.tool.analytics.sz import Sz
+from avin.system.analytics.dist import Dist
+from avin.system.analytics.size import Size, SizeBins
+from avin.system.analytics.sz import Sz
 
 
 def test_size_properties_and_from_cdf() -> None:

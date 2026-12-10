@@ -68,10 +68,10 @@ from avin.domain.time.time import Time
 from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 from avin.service.facade import Service
-from avin.tool.analytics.bar.stat import BarFeat, BarStat, BarSummary
-from avin.tool.analytics.dist import Dist
-from avin.tool.analytics.size import Size, SizeBins
-from avin.tool.analytics.sz import Sz, SzBins
+from avin.system.analytics.bar.stat import BarFeat, BarStat, BarSummary
+from avin.system.analytics.dist import Dist
+from avin.system.analytics.size import Size, SizeBins
+from avin.system.analytics.sz import Sz, SzBins
 
 log = logging.getLogger(__name__)
 
