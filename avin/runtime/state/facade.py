@@ -53,4 +53,4 @@ class State:
         pos = self._account.position(iid)
         orders = self._account.orders_for(iid)
 
-        return pos is not None and not orders
+        return pos is None and not orders
