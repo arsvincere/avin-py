@@ -23,8 +23,8 @@ class WatchlistManager(Watchlist):
                 btc = InstrumentId.parse("bybit.perpetual.btcusdt")
                 eth = InstrumentId.parse("bybit.perpetual.ethusdt")
                 sol = InstrumentId.parse("bybit.perpetual.solusdt")
-                xpr = InstrumentId.parse("bybit.perpetual.xprusdt")
-                return Watchlist("default", [btc, eth, sol, xpr])
+                xrp = InstrumentId.parse("bybit.perpetual.xrpusdt")
+                return Watchlist("default", [btc, eth, sol, xrp])
             case other:
                 raise NotImplementedError(f"Unknown venue: {other}")
 
