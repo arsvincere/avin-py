@@ -11,7 +11,7 @@ from collections.abc import Iterable
 
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.watchlist import Watchlist as _Watchlist
-from avin.runtime.context import Context
+from avin.sdk.context import Context
 
 
 class Watchlist(_Watchlist):

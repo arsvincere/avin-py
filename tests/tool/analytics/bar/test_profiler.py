@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import polars as pl
 import pytest
-from avin.sdk.asset import Asset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.chart.bar import Bar
 from avin.domain.data.market_data import MarketData
@@ -17,7 +16,8 @@ from avin.domain.data.provider import Provider
 from avin.domain.time.time import Time
 from avin.domain.time.timeframe import TimeFrame
 from avin.domain.time.year import Year
-from avin.runtime.context import Context
+from avin.sdk.asset import Asset
+from avin.sdk.context import Context
 from avin.service.data.df import Schema
 from avin.storage.data import DataStorage
 from avin.storage.data_key import DataKey

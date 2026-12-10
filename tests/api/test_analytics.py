@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import pytest
-from avin.runtime.context import Context
+from avin.sdk.context import Context
 from avin.tool.analytics.bar.profiler import BarProfiler
 from avin.tool.analytics.facade import Analytics
 

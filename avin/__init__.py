@@ -7,10 +7,6 @@
 
 from __future__ import annotations
 
-from avin.sdk.asset import Asset
-from avin.sdk.data import Data
-from avin.sdk.instrument import Instrument
-from avin.sdk.watchlist import Watchlist
 from avin.domain.asset.base_asset import BaseAsset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.asset.spot import Spot
@@ -41,6 +37,10 @@ from avin.domain.time.time import Time
 from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 from avin.domain.time.year import Year
+from avin.sdk.asset import Asset
+from avin.sdk.data import Data
+from avin.sdk.instrument import Instrument
+from avin.sdk.watchlist import Watchlist
 from avin.tool.analytics.bar.stat import BarFeat
 from avin.tool.analytics.facade import Analytics
 

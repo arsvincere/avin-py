@@ -73,10 +73,10 @@ from avin.domain.time.timeframe import TimeFrame
 from avin.gateway.config import BybitConfig, GatewayConfig
 from avin.gateway.factory import GatewayFactory
 from avin.gateway.protocol import Gateway
-from avin.runtime.context import Context
 from avin.runtime.engine.data import DataEngine
 from avin.runtime.engine.exec import ExecEngine
 from avin.runtime.state.facade import State
+from avin.sdk.context import Context
 
 log = logging.getLogger(__name__)
 

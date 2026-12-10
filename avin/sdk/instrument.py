@@ -12,7 +12,7 @@ from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
-from avin.runtime.context import Context
+from avin.sdk.context import Context
 
 
 class Instrument:
