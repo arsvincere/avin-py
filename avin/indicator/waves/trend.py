@@ -79,6 +79,9 @@ class Trend(msgspec.Struct, frozen=True):
 
     @property
     def amp_n(self) -> float:
+        if self.begin.price == 0.0:
+            return 0.0
+
         return self.amp / self.begin.price
 
     @property
