@@ -19,21 +19,13 @@ import uvloop
 
 from avin.core.bus import Bus
 from avin.domain.account.account import Account
-from avin.domain.account.position import Position
 from avin.domain.asset.asset import AnyAsset
-from avin.domain.chart.chart import Chart
 from avin.domain.command.any import AnyCommand
-from avin.domain.command.chart import SelectTimeFrame
 from avin.domain.command.indicator import (
     AddIndicator,
     ClearIndicators,
     RemoveIndicator,
 )
-from avin.domain.command.instrument import (
-    SelectAsset,
-    SelectWatchlist,
-)
-from avin.domain.command.market import SubscribeBars
 from avin.domain.command.session import SelectVenue
 from avin.domain.event.account import (
     AccountChanged,
@@ -66,10 +58,7 @@ from avin.domain.event.position import (
 )
 from avin.domain.event.session import VenueChanged
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.instrument.watchlist import Watchlist
 from avin.domain.market.venue import Venue
-from avin.domain.order.order import AnyOrder
-from avin.domain.time.timeframe import TimeFrame
 from avin.gateway.config import BybitConfig, GatewayConfig
 from avin.gateway.factory import GatewayFactory
 from avin.gateway.protocol import Gateway
@@ -77,6 +66,9 @@ from avin.runtime.engine.data import DataEngine
 from avin.runtime.engine.exec import ExecEngine
 from avin.runtime.state.facade import State
 from avin.sdk.context import Context
+from avin.sdk.terminal.session import TerminalSessionManager
+from avin.system.terminal.session import TerminalSession
+from avin.workspace.terminal.session import TerminalSessionData
 
 log = logging.getLogger(__name__)
 
@@ -105,30 +97,30 @@ _DIRECT_EVENTS: tuple[type[Any], ...] = (
 
 
 class Terminal:
-    def __init__(self, ctx: Context) -> None:
+    def __init__(
+        self,
+        ctx: Context,
+        data: TerminalSessionData | None = None,
+    ) -> None:
         self._ctx = ctx
         self._notify_cb: Callable[[], None] | None = None
 
-        cfg = ctx.wsp.cfg.terminal
-        self._active_venue: Venue = cfg.venue
-        self._active_tf: TimeFrame = cfg.timeframe
-        self._bars_count: int = cfg.bars_count
-
-        self._active_watchlist: Watchlist | None = self._try_load_watchlist(
-            cfg.watchlist
-        )
-        self._active_iid: InstrumentId | None = (
-            self._active_watchlist[0]
-            if self._active_watchlist is not None
-            and not self._active_watchlist.is_empty
-            else None
-        )
+        if data is None:
+            data = TerminalSessionManager.default()
 
         self._bus = Bus()
-        self._gw: Gateway = self._build_gateway(self._active_venue)
+        self._gw: Gateway | None = (
+            self._build_gateway(data.venue)
+            if data.venue is not None
+            else None
+        )
         self._state = State(
             max_assets=_MAX_CACHED_ASSETS,
-            account=Account.new(cfg.account, "dbg_tmp_id"),
+            account=(
+                Account.new(data.account, "dbg_tmp_id")
+                if data.account is not None
+                else None
+            ),
             on_asset_evict=self._on_asset_evict,
         )
         self._data_engine = DataEngine(
@@ -144,10 +136,16 @@ class Terminal:
             spawn=self._spawn,
             gateway=self._gw,
         )
+        self._session = TerminalSession.build(
+            data=data,
+            ctx=self._ctx,
+            bus=self._bus,
+            state=self._state,
+            data_engine=self._data_engine,
+            spawn=self._spawn,
+            flush=self._flush,
+        )
         self._register_bus()
-
-        if self._active_iid is not None:
-            self._data_engine.get_asset(self._active_iid)
 
         self._out_queue: queue.SimpleQueue[AnyEvent] = queue.SimpleQueue()
         self._cmd_queue: asyncio.Queue[AnyCommand] | None = None
@@ -169,46 +167,12 @@ class Terminal:
         return self._state
 
     @property
+    def session(self) -> TerminalSession:
+        return self._session
+
+    @property
     def watchlists(self) -> tuple[str, ...]:
         return tuple(self._ctx.service.watchlist.names())
-
-    @property
-    def active_venue(self) -> Venue:
-        return self._active_venue
-
-    @property
-    def active_watchlist(self) -> Watchlist | None:
-        return self._active_watchlist
-
-    @property
-    def active_asset(self) -> AnyAsset | None:
-        if self._active_iid is None:
-            return None
-
-        return self._state.asset.get(self._active_iid)
-
-    @property
-    def active_timeframe(self) -> TimeFrame:
-        return self._active_tf
-
-    @property
-    def active_chart(self) -> Chart | None:
-        if self._active_iid is None:
-            return None
-
-        return self._state.asset.chart(self._active_iid, self._active_tf)
-
-    @property
-    def active_account(self) -> Account | None:
-        return self._state.account.current
-
-    @property
-    def positions(self) -> tuple[Position, ...]:
-        return self._state.account.positions()
-
-    @property
-    def orders(self) -> tuple[AnyOrder, ...]:
-        return self._state.account.orders()
 
     def start(self, notify_cb: Callable[[], None]) -> None:
         if self._thread is not None and self._thread.is_alive():
@@ -259,9 +223,6 @@ class Terminal:
 
     def _register_bus(self) -> None:
         self._bus.register(SelectVenue, self._on_select_venue)
-        self._bus.register(SelectWatchlist, self._on_select_watchlist)
-        self._bus.register(SelectAsset, self._on_select_asset)
-        self._bus.register(SelectTimeFrame, self._on_select_timeframe)
 
         self._bus.register(AddIndicator, self._on_indicator_cmd)
         self._bus.register(RemoveIndicator, self._on_indicator_cmd)
@@ -299,15 +260,15 @@ class Terminal:
     def _request_stop(self) -> None:
         self._running = False
         if self._cmd_queue is not None:
-            self._cmd_queue.put_nowait(SelectVenue(self._active_venue))
+            self._cmd_queue.put_nowait(SelectVenue(Venue.BYBIT))
 
     async def _start_session(self) -> None:
-        await self._gw.connect()
-        self._spawn(self._exec_engine.sync())
-        if self._active_iid is not None:
-            self._spawn(
-                self._activate_chart(self._active_iid, self._active_tf)
-            )
+        if self._gw is not None:
+            await self._gw.connect()
+            if self._state.account.current is not None:
+                self._spawn(self._exec_engine.sync())
+
+        self._session.activate_current()
 
     async def _stop_session(self) -> None:
         for task in list(self._bg_tasks):
@@ -317,7 +278,8 @@ class Terminal:
                 await task
         self._bg_tasks.clear()
 
-        await self._gw.disconnect()
+        if self._gw is not None:
+            await self._gw.disconnect()
 
     async def _main_loop(self) -> None:
         assert self._cmd_queue is not None
@@ -361,68 +323,17 @@ class Terminal:
             self._flush()
 
     def _on_select_venue(self, cmd: SelectVenue) -> None:
-        if cmd.venue is self._active_venue:
+        if cmd.venue is self._session.venue:
             return
 
-        self._active_venue = cmd.venue
         self._bus.publish(VenueChanged(cmd.venue))
         self._spawn(self._switch_venue(cmd.venue))
-
-    def _on_select_watchlist(self, cmd: SelectWatchlist) -> None:
-        if (
-            self._active_watchlist is not None
-            and cmd.name == self._active_watchlist.name
-        ):
-            return
-
-        wl = self._ctx.service.watchlist.load(cmd.name)
-        self._active_watchlist = wl
-        self._bus.publish(WatchlistChanged(wl))
-
-        if wl.is_empty:
-            self._active_iid = None
-            return
-
-        first_iid = wl[0]
-        if first_iid != self._active_iid:
-            self._on_select_asset(SelectAsset(first_iid))
-
-    def _on_select_asset(self, cmd: SelectAsset) -> None:
-        if cmd.iid == self._active_iid:
-            return
-
-        self._active_iid = cmd.iid
-        asset = self._data_engine.get_asset(cmd.iid)
-        self._bus.publish(AssetChanged(asset))
-
-        existing = self._state.asset.chart(cmd.iid, self._active_tf)
-        if existing is not None:
-            self._bus.publish(ChartChanged(existing))
-            return
-
-        self._spawn(self._activate_chart(cmd.iid, self._active_tf))
-
-    def _on_select_timeframe(self, cmd: SelectTimeFrame) -> None:
-        if cmd.tf is self._active_tf:
-            return
-
-        self._active_tf = cmd.tf
-        if self._active_iid is None:
-            return
-
-        existing = self._state.asset.chart(self._active_iid, cmd.tf)
-        if existing is not None:
-            self._bus.publish(ChartChanged(existing))
-            return
-
-        self._spawn(self._activate_chart(self._active_iid, cmd.tf))
 
     def _on_indicator_cmd(self, _cmd: AnyCommand) -> None:
         raise NotImplementedError()
 
     def _on_chart_event(self, event: ChartEvent) -> None:
-        chart = event.chart
-        if chart.iid == self._active_iid and chart.tf is self._active_tf:
+        if self._session.is_active_chart_event(event):
             self._emit(event)
 
     async def _switch_venue(self, venue: Venue) -> None:
@@ -436,18 +347,7 @@ class Terminal:
         self._data_engine.set_gateway(self._gw)
         self._exec_engine.set_gateway(self._gw)
 
-        if self._active_iid is not None:
-            self._data_engine.get_asset(self._active_iid)
-
         await self._start_session()
-
-    async def _activate_chart(self, iid: InstrumentId, tf: TimeFrame) -> None:
-        chart = await self._data_engine.load_chart(iid, tf, self._bars_count)
-        if iid == self._active_iid and tf is self._active_tf:
-            self._bus.publish(ChartChanged(chart))
-            self._flush()
-
-        await self._data_engine.subscribe((SubscribeBars(iid, tf),))
 
     def _emit(self, event: AnyEvent) -> None:
         self._out_queue.put_nowait(event)
@@ -469,12 +369,6 @@ class Terminal:
         except Exception as exc:
             log.exception(f"Terminal background task failed: {exc}")
             self._flush()
-
-    def _try_load_watchlist(self, name: str) -> Watchlist | None:
-        if not name or not self._ctx.service.watchlist.is_exist(name):
-            return None
-
-        return self._ctx.service.watchlist.load(name)
 
     def _build_gateway(self, venue: Venue) -> Gateway:
         cfg = self._gateway_config(venue)

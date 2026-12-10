@@ -15,9 +15,17 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 from avin.app.widget.account.balance_tree import BalanceTree
 from avin.app.widget.account.order_tree import OrderTree
 from avin.app.widget.account.position_tree import PositionTree
+from avin.core.bus import Bus
 from avin.domain.account.account import Account
 from avin.domain.account.position import Position
 from avin.domain.command.sink import CommandSink
+from avin.domain.event.account import (
+    AccountChanged,
+    AccountSynced,
+    BalancesSynced,
+    OrdersSynced,
+    PositionsSynced,
+)
 from avin.domain.market.currency import Currency
 from avin.domain.market.money import Money
 from avin.domain.order.order import AnyOrder
@@ -32,12 +40,17 @@ _BAL_TAB = 2
 class AccountWidget(QTabWidget):
     def __init__(
         self,
+        bus: Bus,
         sink: CommandSink,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
+
+        self._bus = bus
         self._sink = sink
+
         self._setup_ui()
+        self._subscribe()
 
     def set_account(self, account: Account) -> None:
         self.set_balances(tuple(account.balances.values()))
@@ -75,6 +88,28 @@ class AccountWidget(QTabWidget):
             self._balance_label,
             Qt.Corner.TopRightCorner,
         )
+
+    def _subscribe(self) -> None:
+        self._bus.subscribe(AccountChanged, self._on_account_changed)
+        self._bus.subscribe(AccountSynced, self._on_account_synced)
+        self._bus.subscribe(BalancesSynced, self._on_balances_synced)
+        self._bus.subscribe(OrdersSynced, self._on_orders_synced)
+        self._bus.subscribe(PositionsSynced, self._on_positions_synced)
+
+    def _on_account_changed(self, event: AccountChanged) -> None:
+        self.set_account(event.account)
+
+    def _on_account_synced(self, event: AccountSynced) -> None:
+        self.set_account(event.account)
+
+    def _on_balances_synced(self, event: BalancesSynced) -> None:
+        self.set_balances(event.balances)
+
+    def _on_orders_synced(self, event: OrdersSynced) -> None:
+        self.set_orders(event.orders)
+
+    def _on_positions_synced(self, event: PositionsSynced) -> None:
+        self.set_positions(event.positions)
 
 
 def _format_corner_balance(balances: Sequence[Money]) -> str:

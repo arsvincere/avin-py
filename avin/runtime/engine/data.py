@@ -49,7 +49,7 @@ class DataEngine:
         bus: Bus,
         state: State,
         spawn: Spawner,
-        gateway: MarketDataGateway,
+        gateway: MarketDataGateway | None,
     ) -> None:
         self._ctx = ctx
         self._bus = bus
@@ -63,7 +63,7 @@ class DataEngine:
 
         self._register_handlers()
 
-    def set_gateway(self, gateway: MarketDataGateway) -> None:
+    def set_gateway(self, gateway: MarketDataGateway | None) -> None:
         self._gw = gateway
 
     def reset(self) -> None:
@@ -80,7 +80,9 @@ class DataEngine:
         if existing is not None:
             return existing
 
-        asset = Asset(iid, self._gw.provider, self._ctx)
+        # TODO: продумать поведение при self._gw is None
+        provider = self._gw.provider if self._gw is not None else None
+        asset = Asset(iid, provider, self._ctx)
         self._state.asset.put(asset)
 
         return asset
@@ -117,6 +119,10 @@ class DataEngine:
             self._inflight.pop(key, None)
 
     async def subscribe(self, cmds: Sequence[SubscribeBars]) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         pending = [
             cmd for cmd in cmds if cmd.key() not in self._subscriptions
         ]
@@ -133,7 +139,9 @@ class DataEngine:
             return
 
         try:
-            await self._gw.unsubscribe_bars(active)
+            if self._gw is not None:
+                # TODO: продумать поведение при self._gw is None
+                await self._gw.unsubscribe_bars(active)
         finally:
             for cmd in active:
                 self._subscriptions.discard(cmd.key())
@@ -144,6 +152,10 @@ class DataEngine:
         tf: TimeFrame,
         bars_count: int,
     ) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         chart = self._state.asset.chart(iid, tf)
         if chart is None:
             return
@@ -195,6 +207,10 @@ class DataEngine:
         self._spawn(self.backfill(cmd.iid, cmd.tf, cmd.bars_count))
 
     def _on_bar_event(self, event: BarEvent) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         iid = event.iid
         tf = event.tf
         key = (iid, tf)
@@ -231,6 +247,10 @@ class DataEngine:
         tf: TimeFrame,
         bars_count: int,
     ) -> Chart:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            raise RuntimeError("Gateway is not connected")
+
         asset = self.get_asset(iid)
         now = Time.now()
         provider = self._gw.provider

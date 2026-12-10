@@ -72,7 +72,7 @@ class ExecEngine:
         bus: Bus,
         state: State,
         spawn: Spawner,
-        gateway: ExecutionGateway,
+        gateway: ExecutionGateway | None,
     ) -> None:
         self._bus = bus
         self._state = state
@@ -82,13 +82,17 @@ class ExecEngine:
 
         self._register_handlers()
 
-    def set_gateway(self, gateway: ExecutionGateway) -> None:
+    def set_gateway(self, gateway: ExecutionGateway | None) -> None:
         self._gw = gateway
 
     def reset(self) -> None:
         self._new_orders.clear()
 
     async def sync(self) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         account = self._state.account.require()
 
         balances, orders, positions = await asyncio.gather(
@@ -112,6 +116,10 @@ class ExecEngine:
         self._bus.publish(AccountSynced(account))
 
     async def sync_balances(self) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         account = self._state.account.require()
 
         balances = await self._gw.fetch_balances()
@@ -122,6 +130,10 @@ class ExecEngine:
         self._bus.publish(BalancesSynced(balances))
 
     async def sync_orders(self) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         account = self._state.account.require()
 
         orders = await self._gw.fetch_open_orders()
@@ -132,6 +144,10 @@ class ExecEngine:
         self._bus.publish(OrdersSynced(orders))
 
     async def sync_positions(self) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         account = self._state.account.require()
 
         positions = await self._gw.fetch_positions()
@@ -225,6 +241,10 @@ class ExecEngine:
             self._spawn(self._exec_post(PostOrder(order)))
 
     async def _exec_post(self, cmd: PostOrder) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         order = cmd.order
         self._new_orders[order.id] = order
 
@@ -237,12 +257,24 @@ class ExecEngine:
             raise
 
     async def _exec_amend(self, cmd: AmendOrder) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         await self._gw.amend_order(cmd)
 
     async def _exec_cancel(self, cmd: CancelOrder) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         await self._gw.cancel_order(cmd)
 
     async def _exec_cancel_for_iid(self, iid: InstrumentId) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         # TODO: надо пачкой сразу отменять а не по одному
         # asyncio gather
         for order in self._state.account.orders_for(iid):
@@ -250,6 +282,10 @@ class ExecEngine:
                 await self._gw.cancel_order(CancelOrder(order))
 
     async def _exec_cancel_all(self) -> None:
+        if self._gw is None:
+            # TODO: продумать поведение при self._gw is None
+            return
+
         # TODO: надо пачкой сразу отменять а не по одному
         # asyncio gather
         for order in self._state.account.orders():
