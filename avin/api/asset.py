@@ -44,8 +44,11 @@ class Asset:
         cls,
         iid: str | InstrumentId,
         provider: Provider | None = None,
+        ctx: Context | None = None,
     ) -> Spot:
-        ctx = Context.default()
+        if ctx is None:
+            ctx = Context.default()
+
         info = Instrument.get(iid, provider)
         loader = ctx.service.data.loader(info, ctx.wsp.cfg.default.bars_count)
 
@@ -56,8 +59,11 @@ class Asset:
         cls,
         iid: str | InstrumentId,
         provider: Provider | None = None,
+        ctx: Context | None = None,
     ) -> Perpetual:
-        ctx = Context.default()
+        if ctx is None:
+            ctx = Context.default()
+
         info = Instrument.get(iid, provider)
         loader = ctx.service.data.loader(info, ctx.wsp.cfg.default.bars_count)
 
