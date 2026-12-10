@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import pytest
-from avin.api.asset import Asset
+from avin.sdk.asset import Asset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.asset.spot import Spot
 from avin.domain.data.market_data import MarketData

@@ -7,10 +7,10 @@
 
 from __future__ import annotations
 
-from avin.api.asset import Asset
-from avin.api.data import Data
-from avin.api.instrument import Instrument
-from avin.api.watchlist import Watchlist
+from avin.sdk.asset import Asset
+from avin.sdk.data import Data
+from avin.sdk.instrument import Instrument
+from avin.sdk.watchlist import Watchlist
 from avin.domain.asset.base_asset import BaseAsset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.asset.spot import Spot

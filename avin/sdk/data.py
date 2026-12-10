@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 import polars as pl
 
-from avin.api.instrument import Instrument
+from avin.sdk.instrument import Instrument
 from avin.domain.chart.bar import Bar
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider

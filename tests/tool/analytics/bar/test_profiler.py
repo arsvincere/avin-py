@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import polars as pl
 import pytest
-from avin.api.asset import Asset
+from avin.sdk.asset import Asset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.chart.bar import Bar
 from avin.domain.data.market_data import MarketData

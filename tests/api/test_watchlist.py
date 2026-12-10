@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import pytest
-from avin.api.watchlist import Watchlist
+from avin.sdk.watchlist import Watchlist
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.runtime.context import Context
 

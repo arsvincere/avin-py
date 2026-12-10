@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import pytest
-from avin.api.instrument import Instrument
+from avin.sdk.instrument import Instrument
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
