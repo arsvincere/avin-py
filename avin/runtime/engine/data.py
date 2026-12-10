@@ -37,6 +37,10 @@ log = logging.getLogger(__name__)
 
 type Spawner = Callable[[Coroutine[Any, Any, None]], None]
 
+# TODO: не ронять бары, сначала подписка, потом запрос хвоста, потом склейка
+# так как график умный - можно загрузить историю, потом подписать, а потом
+# подтянуть хвост - и через chart.add добавить
+
 
 class DataEngine:
     def __init__(
