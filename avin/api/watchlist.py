@@ -24,25 +24,41 @@ class Watchlist(_Watchlist):
         super().__init__(name, parsed)
 
     @classmethod
-    def names(cls) -> list[str]:
-        return Context.default().service.watchlist.names()
+    def names(cls, ctx: Context | None = None) -> list[str]:
+        if ctx is None:
+            ctx = Context.default()
+
+        return ctx.service.watchlist.names()
 
     @classmethod
-    def is_exist(cls, name: str) -> bool:
-        return Context.default().service.watchlist.is_exist(name)
+    def is_exist(cls, name: str, ctx: Context | None = None) -> bool:
+        if ctx is None:
+            ctx = Context.default()
+
+        return ctx.service.watchlist.is_exist(name)
 
     @classmethod
-    def load(cls, name: str) -> Watchlist:
-        wl = Context.default().service.watchlist.load(name)
+    def load(cls, name: str, ctx: Context | None = None) -> Watchlist:
+        if ctx is None:
+            ctx = Context.default()
+
+        wl = ctx.service.watchlist.load(name)
+
         return cls(name=wl.name, iids=wl.iids)
 
     @classmethod
-    def save(cls, wl: _Watchlist) -> None:
-        Context.default().service.watchlist.save(wl)
+    def save(cls, wl: _Watchlist, ctx: Context | None = None) -> None:
+        if ctx is None:
+            ctx = Context.default()
+
+        ctx.service.watchlist.save(wl)
 
     @classmethod
-    def delete(cls, name: str) -> None:
-        Context.default().service.watchlist.delete(name)
+    def delete(cls, name: str, ctx: Context | None = None) -> None:
+        if ctx is None:
+            ctx = Context.default()
+
+        ctx.service.watchlist.delete(name)
 
 
 def _to_iid(item: str | InstrumentId) -> InstrumentId:
