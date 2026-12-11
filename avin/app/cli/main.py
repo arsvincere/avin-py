@@ -18,24 +18,20 @@ from avin.runtime.context import Context
 from avin.workspace.log import setup_logging
 from avin.workspace.root import Workspace
 
-_NO_WORKSPACE_COMMANDS = frozenset({"init", "new"})
 
-
-@click.group(invoke_without_command=True)
+@click.group()
 @click.pass_context
 def cli(click_ctx: click.Context) -> None:
     """AVIN command line interface."""
 
-    if click_ctx.invoked_subcommand in _NO_WORKSPACE_COMMANDS:
+    if click_ctx.invoked_subcommand in ("init", "new"):
         return
 
-    ws = Workspace.get()
-    setup_logging(ws)
-    ctx = Context(ws)
-    click_ctx.obj = ctx
+    wsp = Workspace.open()
+    ctx = Context(wsp)
+    setup_logging(wsp)
 
-    if click_ctx.invoked_subcommand is None:
-        click.echo("AVIN GUI launcher is not implemented yet.")
+    click_ctx.obj = ctx
 
 
 cli.add_command(instruments)

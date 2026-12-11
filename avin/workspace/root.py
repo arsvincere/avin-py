@@ -56,7 +56,7 @@ class Workspace:
         return self._secret
 
     @classmethod
-    def get(cls) -> Workspace:
+    def open(cls) -> Workspace:
         if cls._instance is None:
             cls._instance = cls(_LOCK)
 

@@ -62,7 +62,7 @@ def save_result(row: dict[str, object]) -> None:
 
 
 def main() -> None:
-    ws = Workspace.get()
+    ws = Workspace.open()
     service = Service(ws)
     key = DataKey(PROVIDER, IID, MD, YEAR)
 

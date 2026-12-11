@@ -35,7 +35,7 @@ class Context:
     @classmethod
     def default(cls) -> Context:
         if cls._default is None:
-            ws = Workspace.get()
+            ws = Workspace.open()
             cls._default = cls(ws)
 
         return cls._default

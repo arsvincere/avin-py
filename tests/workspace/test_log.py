@@ -58,7 +58,7 @@ def _create_workspace(root: Path, log_level: str = "debug") -> Workspace:
     (cfg_dir / "data.toml").write_text("", encoding="utf-8")
     (cfg_dir / "secret.toml").write_text("", encoding="utf-8")
 
-    return Workspace.get()
+    return Workspace.open()
 
 
 @pytest.fixture(autouse=True)

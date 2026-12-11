@@ -62,7 +62,7 @@ def tmp_workspace(
     (cfg_dir / "secret.toml").write_text("", encoding="utf-8")
 
     monkeypatch.setenv("AVIN_WORKSPACE", str(tmp_path))
-    wsp = Workspace.get()
+    wsp = Workspace.open()
     try:
         yield wsp
     finally:

@@ -20,7 +20,7 @@ def test_cli_initializes_workspace_and_logging(
     fake_ws = object()
     fake_ctx = object()
 
-    monkeypatch.setattr(main_mod.Workspace, "get", lambda: fake_ws)
+    monkeypatch.setattr(main_mod.Workspace, "open", lambda: fake_ws)
     monkeypatch.setattr(main_mod, "setup_logging", calls.append)
     monkeypatch.setattr(main_mod, "Context", lambda ws: fake_ctx)
 
@@ -41,28 +41,14 @@ def test_cli_initializes_workspace_and_logging(
     assert calls == [fake_ws]
 
 
-def test_cli_without_subcommand_shows_launcher_placeholder(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    fake_ws = object()
-    monkeypatch.setattr(main_mod.Workspace, "get", lambda: fake_ws)
-    monkeypatch.setattr(main_mod, "setup_logging", lambda ws: None)
-    monkeypatch.setattr(main_mod, "Context", lambda ws: object())
-
-    runner = CliRunner()
-    res = runner.invoke(main_mod.cli, [])
-    assert res.exit_code == 0
-    assert "not implemented" in res.output
-
-
 @pytest.mark.parametrize("cmd_name", ["init", "new"])
 def test_cli_skips_workspace_for_init_and_new(
     monkeypatch: pytest.MonkeyPatch, cmd_name: str
 ) -> None:
     def _fail_ws() -> None:
-        raise AssertionError("Workspace.get() should not be called")
+        raise AssertionError("Workspace.open() should not be called")
 
-    monkeypatch.setattr(main_mod.Workspace, "get", _fail_ws)
+    monkeypatch.setattr(main_mod.Workspace, "open", _fail_ws)
 
     @main_mod.cli.command(cmd_name)
     def _dummy_no_ws() -> None:

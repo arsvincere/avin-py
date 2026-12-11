@@ -136,6 +136,6 @@ def _make_workspace(
     (cfg_dir / "secret.toml").write_text("", encoding="utf-8")
 
     monkeypatch.setenv("AVIN_WORKSPACE", str(tmp_path))
-    wsp = Workspace.get()
+    wsp = Workspace.open()
     Workspace._reset()
     return wsp

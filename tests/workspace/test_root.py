@@ -89,8 +89,8 @@ class TestWorkspace:
         monkeypatch.chdir(tmp_path)
         monkeypatch.delenv("AVIN_WORKSPACE", raising=False)
 
-        ws1 = Workspace.get()
-        ws2 = Workspace.get()
+        ws1 = Workspace.open()
+        ws2 = Workspace.open()
 
         assert ws1 is ws2
         assert str(ws1) == f"Workspace({tmp_path.resolve()})"
@@ -111,7 +111,7 @@ class TestWorkspace:
         monkeypatch.chdir(empty_cwd)
         monkeypatch.setenv("AVIN_WORKSPACE", str(ws_dir))
 
-        ws = Workspace.get()
+        ws = Workspace.open()
         assert ws.dirs.root == ws_dir.resolve()
 
     def test_load_from_env_var_file_path(
@@ -126,7 +126,7 @@ class TestWorkspace:
         monkeypatch.chdir(empty_cwd)
         monkeypatch.setenv("AVIN_WORKSPACE", str(avin_file))
 
-        ws = Workspace.get()
+        ws = Workspace.open()
         assert ws.dirs.path == avin_file.resolve()
 
     def test_cwd_has_priority_over_env_var(
@@ -142,7 +142,7 @@ class TestWorkspace:
         monkeypatch.chdir(cwd_ws)
         monkeypatch.setenv("AVIN_WORKSPACE", str(env_ws))
 
-        ws = Workspace.get()
+        ws = Workspace.open()
         assert ws.dirs.root == cwd_ws.resolve()
 
     def test_not_found_anywhere_raises_file_not_found(
@@ -152,7 +152,7 @@ class TestWorkspace:
         monkeypatch.delenv("AVIN_WORKSPACE", raising=False)
 
         with pytest.raises(FileNotFoundError, match="not found in current"):
-            Workspace.get()
+            Workspace.open()
 
     def test_invalid_env_var_path_raises_file_not_found(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -161,7 +161,7 @@ class TestWorkspace:
         monkeypatch.setenv("AVIN_WORKSPACE", str(tmp_path / "missing_ws"))
 
         with pytest.raises(FileNotFoundError, match="AVIN_WORKSPACE"):
-            Workspace.get()
+            Workspace.open()
 
     def test_direct_instantiation_raises_runtime_error(self) -> None:
         with pytest.raises(RuntimeError, match="Use Workspace.get\\(\\)"):

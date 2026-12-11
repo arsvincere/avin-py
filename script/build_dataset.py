@@ -51,7 +51,7 @@ RANGES: dict[MarketData, TimeRange] = {
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    ws = Workspace.get()
+    ws = Workspace.open()
     storage = DataStorage(ws.dirs.market_data)
 
     for md, time_range in RANGES.items():
