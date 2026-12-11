@@ -1,26 +1,17 @@
-# Ideas
-data -> gateway, и сделать асинхронный интерфейс, и отдельный протокол DataProvider
-    и тогда весь маппинг будет в одном месте и не будет этой кривой границы между
-    гейтом и дата провайдером.
-
 # AVIN Architecture
 
 ```text
 avin        - public package interface (only re-exports)
 
-app         - modular GUI applications and shared widgets
-cli         - main CLI entry point
+app         - main CLI entry point, modular GUI applications, shared widgets
 
-system      - autonomous headless subsystems: terminal, trader, tester, scanner etc
-
-sdk         - high-level library building blocks with defaults and DI context
-runtime     - stateful execution core: session state, data & execution engines
+tool        - autonomous headless trading tools: terminal, trader, tester, scanner
+runtime     - stateful execution layout: kernel, state, engines
 service     - stateless internal operations and storage orchestration
 
-gateway     - broker and crypto exchange adapters
-data        - historical market data providers
+gateway     - historical market data, broker and crypto exchange adapters
 storage     - persistence backends, storage layout and data access
-workspace   - workspace, configuration, secrets and logging
+workspace   - workspace dirs, configuration, secrets and logging
 
 indicator   - custom technical & quantitative indicators
 domain      - pure market and trading models, commands and events
@@ -34,17 +25,15 @@ core        - foundational primitives: message bus, data structures, math, forma
 ```text
 avin
 ↓
-app / cli
+app
 ↓
-system
+tool
 ↓
 runtime
 ↓
-sdk
-↓
 service
 ↓
-workspace / storage / data / gateway
+workspace / storage / gateway
 ↓
 indicator
 ↓
@@ -58,16 +47,13 @@ core
 ```text
 avin        -> any
 
-app         -> core domain indicator sdk system
-cli         -> core domain sdk system
+app         -> core domain indicator tool
 
-system      -> core domain indicator gateway runtime sdk
-runtime     -> core domain indicator gateway sdk
-sdk         -> core domain indicator service
-service     -> core domain indicator workspace storage data
+tool        -> core domain indicator runtime
+runtime     -> core domain indicator service
+service     -> core domain indicator workspace storage gateway
 
 gateway     -> core domain
-data        -> core domain
 storage     -> core domain
 workspace   -> core domain
 
@@ -80,10 +66,10 @@ core        ->
 
 ```text
 InstrumentId                - identity (Exchange + Category + Ticker)
-    ↓
-InstrumentInfo              - reference data
-    ↓
+↓
+InstrumentInfo              - venue and reference data
+↓
 Share Perpetual Spot ...    - concrete types, mutable runtime container for loaded data
-    ↓
+↓
 AnyAsset                    - union for all tradable instrument kind
 ```
