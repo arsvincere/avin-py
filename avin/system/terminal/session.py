@@ -17,6 +17,7 @@ from avin.domain.chart.chart import Chart
 from avin.domain.command.chart import SelectTimeFrame
 from avin.domain.command.instrument import SelectAsset, SelectWatchlist
 from avin.domain.command.market import SubscribeBars
+from avin.domain.event.account import AccountChanged
 from avin.domain.event.chart import ChartChanged, ChartEvent
 from avin.domain.event.instrument import AssetChanged, WatchlistChanged
 from avin.domain.event.session import VenueChanged
@@ -177,10 +178,18 @@ class TerminalSession:
         self._tick_days = days
 
     def activate_current(self) -> None:
+        if self._watchlist is not None:
+            self._bus.publish(WatchlistChanged(self._watchlist))
+
+        acc = self._state.account.current
+        if acc is not None:
+            self._bus.publish(AccountChanged(acc))
+
         if self._iid is None:
             return
 
-        self._data_engine.get_asset(self._iid)
+        asset = self._data_engine.get_asset(self._iid)
+        self._bus.publish(AssetChanged(asset))
         self._spawn(self._activate_chart(self._iid, self._tf))
 
     def is_active_chart_event(self, event: ChartEvent) -> bool:

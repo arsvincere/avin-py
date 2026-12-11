@@ -24,6 +24,7 @@ class Terminal:
         ctx: Context,
         data: TerminalSessionData | None = None,
     ) -> None:
+        self._ctx = ctx
         self._actor = TerminalActor(ctx=ctx, data=data)
 
     @property
@@ -41,10 +42,6 @@ class Terminal:
     @property
     def state(self) -> State:
         return self._actor.state
-
-    @property
-    def watchlists(self) -> tuple[str, ...]:
-        return self._actor.watchlists
 
     def start(self, notify_cb: Callable[[], None]) -> None:
         self._actor.start(notify_cb)

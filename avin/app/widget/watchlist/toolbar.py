@@ -12,8 +12,8 @@ from collections.abc import Sequence
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
+from avin.app.context import UiContext
 from avin.domain.command.instrument import SelectWatchlist
-from avin.domain.command.protocol import CommandSink
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QMenu, QToolBar, QToolButton, QWidget
 
@@ -21,13 +21,14 @@ from PySide6.QtWidgets import QMenu, QToolBar, QToolButton, QWidget
 class WatchlistToolBar(QToolBar):
     def __init__(
         self,
-        sink: CommandSink,
+        ui: UiContext,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
-        self._sink = sink
+        self._ui = ui
         self._current_name: str = ""
         self._setup_ui()
+        self.set_watchlists(self._ui.ctx.service.watchlist.names())
 
     def set_watchlists(self, names: Sequence[str]) -> None:
         self._menu.clear()
@@ -71,4 +72,4 @@ class WatchlistToolBar(QToolBar):
         if name == self._current_name:
             return
 
-        self._sink.send_command(SelectWatchlist(name))
+        self._ui.sink.send_command(SelectWatchlist(name))

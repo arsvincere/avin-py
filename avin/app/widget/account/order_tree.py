@@ -12,9 +12,9 @@ from collections.abc import Sequence
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
+from avin.app.context import UiContext
 from avin.app.widget.account.order_item import OrderItem
 from avin.domain.command.order import CancelOrder
-from avin.domain.command.protocol import CommandSink
 from avin.domain.order.order import AnyOrder
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QAction
@@ -30,11 +30,11 @@ from PySide6.QtWidgets import (
 class OrderTree(QTreeWidget):
     def __init__(
         self,
-        sink: CommandSink,
+        ui: UiContext,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
-        self._sink = sink
+        self._ui = ui
         self._setup_ui()
 
     def set(self, orders: Sequence[AnyOrder]) -> None:
@@ -77,8 +77,8 @@ class OrderTree(QTreeWidget):
         menu = QMenu(self)
         cancel_action = QAction("Cancel Order", menu)
         cancel_action.triggered.connect(
-            lambda _checked=False, target=item.order: self._sink.send_command(
-                CancelOrder(target)
+            lambda _checked=False, target=item.order: (
+                self._ui.sink.send_command(CancelOrder(target))
             )
         )
         menu.add_action(cancel_action)

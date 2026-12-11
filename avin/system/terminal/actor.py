@@ -129,10 +129,6 @@ class TerminalActor:
     def outbox(self) -> TerminalOutbox:
         return self._outbox
 
-    @property
-    def watchlists(self) -> tuple[str, ...]:
-        return tuple(self._ctx.service.watchlist.names())
-
     def start(self, notify_cb: Callable[[], None]) -> None:
         if self._thread is not None and self._thread.is_alive():
             return
@@ -209,6 +205,7 @@ class TerminalActor:
                 self._spawn(self._exec_engine.sync())
 
         self._session.activate_current()
+        self._flush()
 
     async def _stop_session(self) -> None:
         for task in list(self._bg_tasks):

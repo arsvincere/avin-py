@@ -12,13 +12,12 @@ from collections.abc import Sequence
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
+from avin.app.context import UiContext
 from avin.app.widget.account.balance_tree import BalanceTree
 from avin.app.widget.account.order_tree import OrderTree
 from avin.app.widget.account.position_tree import PositionTree
-from avin.core.bus import Bus
 from avin.domain.account.account import Account
 from avin.domain.account.position import Position
-from avin.domain.command.protocol import CommandSink
 from avin.domain.event.account import (
     AccountChanged,
     AccountSynced,
@@ -40,14 +39,12 @@ _BAL_TAB = 2
 class AccountWidget(QTabWidget):
     def __init__(
         self,
-        bus: Bus,
-        sink: CommandSink,
+        ui: UiContext,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
 
-        self._bus = bus
-        self._sink = sink
+        self._ui = ui
 
         self._setup_ui()
         self._subscribe()
@@ -74,8 +71,8 @@ class AccountWidget(QTabWidget):
         self.set_tab_text(_ORD_TAB, title)
 
     def _setup_ui(self) -> None:
-        self._position_tree = PositionTree(self._sink, parent=self)
-        self._order_tree = OrderTree(self._sink, parent=self)
+        self._position_tree = PositionTree(self._ui, parent=self)
+        self._order_tree = OrderTree(self._ui, parent=self)
         self._balance_tree = BalanceTree(parent=self)
 
         self.add_tab(self._position_tree, "Position")
@@ -90,11 +87,11 @@ class AccountWidget(QTabWidget):
         )
 
     def _subscribe(self) -> None:
-        self._bus.subscribe(AccountChanged, self._on_account_changed)
-        self._bus.subscribe(AccountSynced, self._on_account_synced)
-        self._bus.subscribe(BalancesSynced, self._on_balances_synced)
-        self._bus.subscribe(OrdersSynced, self._on_orders_synced)
-        self._bus.subscribe(PositionsSynced, self._on_positions_synced)
+        self._ui.bus.subscribe(AccountChanged, self._on_account_changed)
+        self._ui.bus.subscribe(AccountSynced, self._on_account_synced)
+        self._ui.bus.subscribe(BalancesSynced, self._on_balances_synced)
+        self._ui.bus.subscribe(OrdersSynced, self._on_orders_synced)
+        self._ui.bus.subscribe(PositionsSynced, self._on_positions_synced)
 
     def _on_account_changed(self, event: AccountChanged) -> None:
         self.set_account(event.account)

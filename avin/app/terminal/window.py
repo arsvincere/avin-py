@@ -12,22 +12,10 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
 import logging
 
+from avin.app.context import UiContext
 from avin.app.widget.account.widget import AccountWidget
 from avin.app.widget.watchlist.widget import WatchlistWidget
 from avin.core.bus import Bus
-from avin.domain.event.any import AnyEvent
-from avin.domain.event.order import (
-    OrderAmended,
-    OrderCanceled,
-    OrderFilled,
-    OrderPosted,
-    OrderRejected,
-)
-from avin.domain.event.position import (
-    PositionClosed,
-    PositionOpened,
-    PositionUpdated,
-)
 from avin.sdk.context import Context
 from avin.system.terminal.facade import Terminal
 from PySide6.QtCore import QCoreApplication, Qt, Signal
@@ -51,8 +39,13 @@ class TerminalMainWindow(QMainWindow):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
+
         self._terminal = Terminal(ctx)
-        self._bus = Bus()
+        self._ui = UiContext(
+            ctx=ctx,
+            bus=Bus(),
+            sink=self._terminal.inbox,
+        )
 
         self._setup_window()
         self._setup_dock_options()
@@ -62,7 +55,6 @@ class TerminalMainWindow(QMainWindow):
         self._setup_right_dock()
         self._connect_signals()
 
-        self._sync_initial_state()
         self._terminal.start(self._wakeup.emit)
 
     def closeEvent(self, event: QCloseEvent) -> None:
@@ -104,27 +96,17 @@ class TerminalMainWindow(QMainWindow):
         self.set_central_widget(label)
 
     def _setup_watchlist_dock(self) -> None:
-        self._watchlist = WatchlistWidget(
-            bus=self._bus,
-            sink=self._terminal.inbox,
-            parent=self,
-        )
-
+        widget = WatchlistWidget(self._ui, parent=self)
         dock = QDockWidget("Watchlist", parent=self)
         dock.set_object_name("WatchlistDock")
-        dock.set_widget(self._watchlist)
+        dock.set_widget(widget)
         self.add_dock_widget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
 
     def _setup_account_dock(self) -> None:
-        self._account = AccountWidget(
-            bus=self._bus,
-            sink=self._terminal.inbox,
-            parent=self,
-        )
-
+        widget = AccountWidget(self._ui, parent=self)
         dock = QDockWidget("Account", parent=self)
         dock.set_object_name("AccountDock")
-        dock.set_widget(self._account)
+        dock.set_widget(widget)
         self.add_dock_widget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
 
     def _setup_right_dock(self) -> None:
@@ -144,32 +126,7 @@ class TerminalMainWindow(QMainWindow):
 
         self._wakeup.connect(self._on_wakeup)
 
-    def _sync_initial_state(self) -> None:
-        self._watchlist.set_watchlists(self._terminal.watchlists)
-        if self._terminal.session.watchlist is not None:
-            self._watchlist.set_current(self._terminal.session.watchlist)
-        if self._terminal.session.account is not None:
-            self._account.set_account(self._terminal.session.account)
-
     def _on_wakeup(self) -> None:
         for event in self._terminal.outbox.drain_events():
             log.info(event)
-            self._bus.publish(event)
-
-    def _handle_event(self, event: AnyEvent) -> None:
-        match event:
-            case (
-                OrderPosted()
-                | OrderAmended()
-                | OrderFilled()
-                | OrderCanceled()
-                | OrderRejected()
-            ):
-                self._account.set_orders(self._terminal.session.orders)
-
-            case PositionOpened() | PositionUpdated() | PositionClosed():
-                self._account.set_positions(self._terminal.session.positions)
-
-            case _:
-                print(event)
-                pass
+            self._ui.bus.publish(event)

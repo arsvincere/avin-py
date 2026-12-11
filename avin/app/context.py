@@ -1,0 +1,19 @@
+# ────────────────────────────────────────────────────────────────────────────
+#  AVIN
+#  Understand the market before trading it.
+#
+#  https://avin.info
+# ────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+import msgspec
+from avin.core.bus import Bus
+from avin.domain.command.protocol import CommandSink
+from avin.sdk.context import Context
+
+
+class UiContext(msgspec.Struct):
+    ctx: Context
+    bus: Bus
+    sink: CommandSink

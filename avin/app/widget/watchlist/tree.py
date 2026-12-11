@@ -10,9 +10,9 @@ from __future__ import annotations
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
+from avin.app.context import UiContext
 from avin.app.widget.watchlist.item import WatchlistItem
 from avin.domain.command.instrument import SelectAsset
-from avin.domain.command.protocol import CommandSink
 from avin.domain.instrument.watchlist import Watchlist
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -27,11 +27,11 @@ from PySide6.QtWidgets import (
 class WatchlistTree(QTreeWidget):
     def __init__(
         self,
-        sink: CommandSink,
+        ui: UiContext,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
-        self._sink = sink
+        self._ui = ui
         self._watchlist: Watchlist | None = None
         self._setup_ui()
         self._connect_signals()
@@ -74,4 +74,4 @@ class WatchlistTree(QTreeWidget):
             return
 
         assert isinstance(current, WatchlistItem)
-        self._sink.send_command(SelectAsset(current.iid))
+        self._ui.sink.send_command(SelectAsset(current.iid))
