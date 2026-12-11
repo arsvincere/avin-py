@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from avin.domain.event.sink import EventSink
+from avin.domain.event.protocol import EventSink
 from avin.gateway.bybit.gateway import BybitGateway
 from avin.gateway.config import BybitConfig, GatewayConfig, TBankConfig
 from avin.gateway.protocol import Gateway

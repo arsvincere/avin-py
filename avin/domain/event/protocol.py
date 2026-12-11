@@ -7,10 +7,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from typing import Protocol
 
-from avin.domain.command.any import AnyCommand
+from avin.domain.event.any import AnyEvent
 
 
-class CommandSink(Protocol):
-    def send_command(self, cmd: AnyCommand) -> None: ...
+class EventSink(Protocol):
+    def send_event(self, event: AnyEvent) -> None: ...
+
+
+class EventSource(Protocol):
+    def drain_events(self) -> Iterator[AnyEvent]: ...

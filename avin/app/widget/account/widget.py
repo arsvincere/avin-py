@@ -18,7 +18,7 @@ from avin.app.widget.account.position_tree import PositionTree
 from avin.core.bus import Bus
 from avin.domain.account.account import Account
 from avin.domain.account.position import Position
-from avin.domain.command.sink import CommandSink
+from avin.domain.command.protocol import CommandSink
 from avin.domain.event.account import (
     AccountChanged,
     AccountSynced,

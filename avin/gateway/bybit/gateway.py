@@ -17,7 +17,7 @@ from avin.domain.chart.bar import Bar
 from avin.domain.command.market import SubscribeBars, UnsubscribeBars
 from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
 from avin.domain.data.provider import Provider
-from avin.domain.event.sink import EventSink
+from avin.domain.event.protocol import EventSink
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.market.money import Money
