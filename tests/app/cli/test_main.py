@@ -18,16 +18,16 @@ def test_cli_initializes_workspace_and_logging(
 ) -> None:
     calls: list[object] = []
     fake_ws = object()
-    fake_service = object()
+    fake_ctx = object()
 
     monkeypatch.setattr(main_mod.Workspace, "get", lambda: fake_ws)
     monkeypatch.setattr(main_mod, "setup_logging", calls.append)
-    monkeypatch.setattr(main_mod, "Service", lambda ws: fake_service)
+    monkeypatch.setattr(main_mod, "Context", lambda ws: fake_ctx)
 
     @main_mod.cli.command("dummy-ws")
     @click.pass_obj
     def _dummy_ws(obj: object) -> None:
-        assert obj == (fake_ws, fake_service)
+        assert obj is fake_ctx
         click.echo("ok")
 
     try:
@@ -39,6 +39,42 @@ def test_cli_initializes_workspace_and_logging(
     assert res.exit_code == 0
     assert res.output == "ok\n"
     assert calls == [fake_ws]
+
+
+def test_cli_without_subcommand_shows_launcher_placeholder(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_ws = object()
+    monkeypatch.setattr(main_mod.Workspace, "get", lambda: fake_ws)
+    monkeypatch.setattr(main_mod, "setup_logging", lambda ws: None)
+    monkeypatch.setattr(main_mod, "Context", lambda ws: object())
+
+    runner = CliRunner()
+    res = runner.invoke(main_mod.cli, [])
+    assert res.exit_code == 0
+    assert "not implemented" in res.output
+
+
+def test_cli_terminal_command_runs_terminal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_ws = object()
+    fake_ctx = object()
+    seen: list[object] = []
+
+    def _fake_run(ctx: object) -> int:
+        seen.append(ctx)
+        return 0
+
+    monkeypatch.setattr(main_mod.Workspace, "get", lambda: fake_ws)
+    monkeypatch.setattr(main_mod, "setup_logging", lambda ws: None)
+    monkeypatch.setattr(main_mod, "Context", lambda ws: fake_ctx)
+    monkeypatch.setattr(main_mod, "run_terminal", _fake_run)
+
+    runner = CliRunner()
+    res = runner.invoke(main_mod.cli, ["terminal"])
+    assert res.exit_code == 0
+    assert seen == [fake_ctx]
 
 
 @pytest.mark.parametrize("cmd_name", ["init", "new"])

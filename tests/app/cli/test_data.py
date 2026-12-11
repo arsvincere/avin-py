@@ -42,7 +42,11 @@ def mock_data_service(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     service.prune.return_value.report.return_value = "PRUNE REPORT"
 
     facade_mock = MagicMock(data=service)
-    monkeypatch.setattr(main_mod, "Service", lambda ws: facade_mock)
+    monkeypatch.setattr(
+        main_mod,
+        "Context",
+        lambda ws: MagicMock(wsp=ws, service=facade_mock),
+    )
     return service
 
 

@@ -12,30 +12,41 @@ import sys
 import click
 from avin.app.cli.data import data
 from avin.app.cli.instruments import instruments
-from avin.service.facade import Service
+from avin.app.terminal.main import run as run_terminal
+from avin.sdk.context import Context
 from avin.workspace.log import setup_logging
 from avin.workspace.root import Workspace
 
 _NO_WORKSPACE_COMMANDS = frozenset({"init", "new"})
 
 
-@click.group()
+@click.group(invoke_without_command=True)
 @click.pass_context
-def cli(ctx: click.Context) -> None:
+def cli(click_ctx: click.Context) -> None:
     """AVIN command line interface."""
 
-    if ctx.invoked_subcommand in _NO_WORKSPACE_COMMANDS:
+    if click_ctx.invoked_subcommand in _NO_WORKSPACE_COMMANDS:
         return
 
     ws = Workspace.get()
-    service = Service(ws)
     setup_logging(ws)
+    ctx = Context(ws)
+    click_ctx.obj = ctx
 
-    ctx.obj = (ws, service)
+    if click_ctx.invoked_subcommand is None:
+        click.echo("AVIN GUI launcher is not implemented yet.")
 
 
 cli.add_command(instruments)
 cli.add_command(data)
+
+
+@cli.command("terminal")
+@click.pass_obj
+def terminal(ctx: Context) -> None:
+    """Launch AVIN trading terminal."""
+
+    sys.exit(run_terminal(ctx))
 
 
 def main() -> None:

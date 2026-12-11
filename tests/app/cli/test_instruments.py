@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 
 import pytest
 from avin.app.cli.instruments import instruments
@@ -21,6 +22,7 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.market.price import Price
 from avin.domain.market.quantity import Quantity
+from avin.sdk.context import Context
 from avin.service.facade import Service
 from avin.storage.analytics_storage import AnalyticsStorage
 from avin.storage.data import DataStorage
@@ -28,6 +30,7 @@ from avin.storage.instruments import InstrumentsStorage
 from avin.storage.instruments_key import InstrumentsKey
 from avin.storage.terminal import TerminalStorage
 from avin.storage.watchlist import WatchlistStorage
+from avin.workspace.root import Workspace
 from click.testing import CliRunner
 
 
@@ -60,7 +63,7 @@ def _instrument(
 @pytest.fixture
 def env(
     tmp_path: Path,
-) -> tuple[CliRunner, InstrumentsStorage, list[Provider], object]:
+) -> tuple[CliRunner, InstrumentsStorage, list[Provider], Context]:
     inst_storage = InstrumentsStorage(tmp_path / "instruments")
     data_storage = DataStorage(tmp_path / "market_data")
     analytics_storage = AnalyticsStorage(tmp_path / "analytics")
@@ -68,7 +71,7 @@ def env(
     terminal_storage = TerminalStorage(tmp_path / "terminal")
     configured = [Provider.BYBIT]
 
-    ws = _FakeWorkspace(_FakeDataCfg(providers=configured))
+    ws = cast(Workspace, _FakeWorkspace(_FakeDataCfg(providers=configured)))
     service = Service(
         instruments_storage=inst_storage,
         data_storage=data_storage,
@@ -76,14 +79,15 @@ def env(
         watchlist_storage=watchlist_storage,
         terminal_storage=terminal_storage,
     )
-    return CliRunner(), inst_storage, configured, (ws, service)
+    ctx = Context(ws, service)
+    return CliRunner(), inst_storage, configured, ctx
 
 
 def test_cache_single_provider_and_empty_config(
-    env: tuple[CliRunner, InstrumentsStorage, list[Provider], object],
+    env: tuple[CliRunner, InstrumentsStorage, list[Provider], Context],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    runner, storage, configured, obj = env
+    runner, storage, configured, ctx = env
     pack = InstrumentPack(
         Provider.BYBIT,
         Exchange.BYBIT,
@@ -96,7 +100,7 @@ def test_cache_single_provider_and_empty_config(
         classmethod(lambda cls: [pack]),
     )
 
-    res = runner.invoke(instruments, ["cache", "-p", "bybit"], obj=obj)
+    res = runner.invoke(instruments, ["cache", "-p", "bybit"], obj=ctx)
     assert res.exit_code == 0
     assert "Caching instruments for Bybit..." in res.output
     assert "Total cached:" in res.output
@@ -105,16 +109,16 @@ def test_cache_single_provider_and_empty_config(
     )
 
     configured.clear()
-    res_empty = runner.invoke(instruments, ["cache"], obj=obj)
+    res_empty = runner.invoke(instruments, ["cache"], obj=ctx)
     assert res_empty.exit_code == 0
     assert "No providers configured in data.toml." in res_empty.output
 
 
 def test_cache_batch_continues_on_error_and_exits_one(
-    env: tuple[CliRunner, InstrumentsStorage, list[Provider], object],
+    env: tuple[CliRunner, InstrumentsStorage, list[Provider], Context],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    runner, _, configured, obj = env
+    runner, _, configured, ctx = env
     configured[:] = [Provider.TBANK, Provider.BYBIT]
     pack = InstrumentPack(
         Provider.BYBIT,
@@ -128,7 +132,7 @@ def test_cache_batch_continues_on_error_and_exits_one(
         classmethod(lambda cls: [pack]),
     )
 
-    res = runner.invoke(instruments, ["cache"], obj=obj)
+    res = runner.invoke(instruments, ["cache"], obj=ctx)
     assert res.exit_code == 1
     assert "T-Bank provider is not implemented yet" in res.output
     assert "Caching instruments for Bybit..." in res.output
@@ -136,10 +140,10 @@ def test_cache_batch_continues_on_error_and_exits_one(
 
 
 def test_info_and_prune(
-    env: tuple[CliRunner, InstrumentsStorage, list[Provider], object],
+    env: tuple[CliRunner, InstrumentsStorage, list[Provider], Context],
 ) -> None:
-    runner, storage, configured, obj = env
-    res_empty = runner.invoke(instruments, ["info"], obj=obj)
+    runner, storage, configured, ctx = env
+    res_empty = runner.invoke(instruments, ["info"], obj=ctx)
     assert res_empty.exit_code == 0
     assert "No cached instruments found." in res_empty.output
 
@@ -151,13 +155,13 @@ def test_info_and_prune(
         [_instrument(Provider.TBANK, "MOEX.SHARE.SBER", "Sber")],
     )
 
-    res_info = runner.invoke(instruments, ["info"], obj=obj)
+    res_info = runner.invoke(instruments, ["info"], obj=ctx)
     assert res_info.exit_code == 0
     assert "Bybit" in res_info.output
     assert "T-Bank" in res_info.output
 
     configured[:] = [Provider.BYBIT]
-    res_prune = runner.invoke(instruments, ["prune"], obj=obj)
+    res_prune = runner.invoke(instruments, ["prune"], obj=ctx)
     assert res_prune.exit_code == 0
     assert "Pruned cached instruments for: T-Bank." in res_prune.output
     assert not storage.is_exist(tbank_key)
@@ -165,20 +169,20 @@ def test_info_and_prune(
 
 
 def test_delete_confirmation_and_force(
-    env: tuple[CliRunner, InstrumentsStorage, list[Provider], object],
+    env: tuple[CliRunner, InstrumentsStorage, list[Provider], Context],
 ) -> None:
-    runner, storage, _, obj = env
+    runner, storage, _, ctx = env
     key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     storage.save(key, [_instrument(iid="BYBIT.SPOT.BTCUSDT")])
 
     res_abort = runner.invoke(
-        instruments, ["delete", "-p", "bybit"], input="n\n", obj=obj
+        instruments, ["delete", "-p", "bybit"], input="n\n", obj=ctx
     )
     assert res_abort.exit_code == 1
     assert storage.is_exist(key)
 
     res_ok = runner.invoke(
-        instruments, ["delete", "-p", "bybit", "-Y"], obj=obj
+        instruments, ["delete", "-p", "bybit", "-Y"], obj=ctx
     )
     assert res_ok.exit_code == 0
     assert "Deleted cached instruments for Bybit." in res_ok.output
@@ -186,9 +190,9 @@ def test_delete_confirmation_and_force(
 
 
 def test_list_and_search(
-    env: tuple[CliRunner, InstrumentsStorage, list[Provider], object],
+    env: tuple[CliRunner, InstrumentsStorage, list[Provider], Context],
 ) -> None:
-    runner, storage, _, obj = env
+    runner, storage, _, ctx = env
     bybit_key = InstrumentsKey(Provider.BYBIT, Exchange.BYBIT, Category.SPOT)
     tbank_key = InstrumentsKey(Provider.TBANK, Exchange.MOEX, Category.SHARE)
     storage.save(
@@ -204,16 +208,16 @@ def test_list_and_search(
     )
 
     res_list = runner.invoke(
-        instruments, ["list", "-p", "bybit", "-l", "1"], obj=obj
+        instruments, ["list", "-p", "bybit", "-l", "1"], obj=ctx
     )
     assert res_list.exit_code == 0
     lines = res_list.output.strip().splitlines()
     assert lines == ["BYBIT.SPOT.BTCUSDT", "... (1 of 2)"]
 
-    res_search = runner.invoke(instruments, ["search", "sber"], obj=obj)
+    res_search = runner.invoke(instruments, ["search", "sber"], obj=ctx)
     assert res_search.exit_code == 0
     assert res_search.output.strip() == "T-Bank: MOEX.SHARE.SBER"
 
-    res_none = runner.invoke(instruments, ["search", "unknown"], obj=obj)
+    res_none = runner.invoke(instruments, ["search", "unknown"], obj=ctx)
     assert res_none.exit_code == 0
     assert "No instruments matching 'unknown'." in res_none.output

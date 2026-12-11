@@ -16,14 +16,10 @@ from avin.app.style.manager import StyleManager
 from avin.app.style.theme import DARK_THEME
 from avin.app.terminal.window import TerminalMainWindow
 from avin.sdk.context import Context
-from avin.workspace.log import setup_logging
 from PySide6.QtWidgets import QApplication
 
 
-def main() -> int:
-    ctx = Context.default()
-    setup_logging(ctx.wsp)
-
+def run(ctx: Context) -> int:
     app = QApplication(sys.argv)
     app.set_application_name("AVIN Terminal")
     app.set_organization_name("AVIN")
@@ -34,7 +30,3 @@ def main() -> int:
     window.show()
 
     return app.exec()
-
-
-if __name__ == "__main__":
-    sys.exit(main())
