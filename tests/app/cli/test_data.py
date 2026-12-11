@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-import avin.cli.main as main_mod
+import avin.app.cli.main as main_mod
 import pytest
-from avin.cli.main import cli
+from avin.app.cli.main import cli
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId

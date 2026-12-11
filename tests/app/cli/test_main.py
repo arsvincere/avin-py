@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-import avin.cli.main as main_mod
+import avin.app.cli.main as main_mod
 import click
 import pytest
 from click.testing import CliRunner

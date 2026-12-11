@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-from avin.cli.instruments import instruments
+from avin.app.cli.instruments import instruments
 from avin.data.bybit.facade import BybitProvider
 from avin.domain.data.instrument_pack import InstrumentPack
 from avin.domain.data.provider import Provider

@@ -161,6 +161,7 @@ class Bus:
                 next_kind, next_item = self._queue.popleft()
                 self._dispatch(next_kind, next_item)
         finally:
+            # NOTE: эммм? а может достаточно self._dispatching = False??
             self._queue.clear()
             self._dispatching = False
 

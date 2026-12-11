@@ -31,7 +31,7 @@ class AccountState:
 
         return self._account
 
-    def set(self, account: Account) -> None:
+    def set(self, account: Account | None) -> None:
         self._account = account
 
     def clear(self) -> None:

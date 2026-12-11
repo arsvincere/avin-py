@@ -287,6 +287,9 @@ class Terminal:
 
         while self._running:
             while not self._cmd_queue.empty():
+                # TODO: что блять за вечный цикл?????
+                # какого хрена мы вообще попали в _main_loop в незапущенном
+                # состоянии??
                 if not self._running:
                     return
                 self._bus.send(self._cmd_queue.get_nowait())
@@ -341,7 +344,7 @@ class Terminal:
         self._data_engine.reset()
         self._exec_engine.reset()
         self._state.clear()
-        self._state.account.set(Account.new(str(venue), "dbg_tmp_id"))
+        self._state.account.set(None)
 
         self._gw = self._build_gateway(venue)
         self._data_engine.set_gateway(self._gw)

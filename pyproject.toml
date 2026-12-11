@@ -31,7 +31,7 @@ Homepage = "http://avin.info"
 Repository = "https://github.com/arsvincere/avin-prototype"
 
 [project.scripts]
-avin = "avin.cli.main:main"
+avin = "avin.app.cli.main:main"
 
 [dependency-groups]
 dev = [

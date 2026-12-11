@@ -10,9 +10,8 @@ from __future__ import annotations
 import sys
 
 import click
-
-from avin.cli.data import data
-from avin.cli.instruments import instruments
+from avin.app.cli.data import data
+from avin.app.cli.instruments import instruments
 from avin.service.facade import Service
 from avin.workspace.log import setup_logging
 from avin.workspace.root import Workspace

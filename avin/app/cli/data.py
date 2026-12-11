@@ -11,8 +11,7 @@ import logging
 import time
 
 import click
-
-from avin.cli.types import INSTRUMENT_ID, MARKET_DATA, PROVIDER, YEAR
+from avin.app.cli.types import INSTRUMENT_ID, MARKET_DATA, PROVIDER, YEAR
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.instrument_id import InstrumentId
