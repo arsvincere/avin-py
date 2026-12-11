@@ -46,3 +46,16 @@ class TerminalSessionData(msgspec.Struct):
             )
 
         self.name = normalized
+
+    @classmethod
+    def default(cls) -> TerminalSessionData:
+        return cls(
+            name="default",
+            venue=Venue.BYBIT,
+            account=None,
+            watchlist=None,
+            iid=None,
+            tf=TimeFrame.DAY,
+            bars_count=1000,
+            tick_days=7,
+        )

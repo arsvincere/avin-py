@@ -37,7 +37,6 @@ from avin.runtime.engine.data import DataEngine
 from avin.runtime.engine.exec import ExecEngine
 from avin.runtime.state.facade import State
 from avin.sdk.context import Context
-from avin.sdk.terminal.session import TerminalSessionManager
 from avin.system.terminal.inbox import TerminalInbox
 from avin.system.terminal.outbox import TerminalOutbox
 from avin.system.terminal.session import TerminalSession
@@ -56,11 +55,11 @@ class TerminalActor:
     ) -> None:
         self._ctx = ctx
         self._notify_cb: Callable[[], None] | None = None
+        self._bus = Bus()
 
         if data is None:
-            data = TerminalSessionManager.default()
+            data = TerminalSessionData.default()
 
-        self._bus = Bus()
         self._gw: Gateway | None = (
             self._build_gateway(data.venue)
             if data.venue is not None
@@ -97,6 +96,7 @@ class TerminalActor:
             spawn=self._spawn,
             flush=self._flush,
         )
+
         self._inbox = TerminalInbox()
         self._outbox = TerminalOutbox(self._bus, self._session)
         self._register_bus()

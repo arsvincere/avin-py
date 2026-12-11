@@ -29,7 +29,6 @@ from avin.domain.time.timeframe import TimeFrame
 from avin.runtime.engine.data import DataEngine, Spawner
 from avin.runtime.state.facade import State
 from avin.sdk.context import Context
-from avin.sdk.watchlist import WatchlistManager
 from avin.workspace.terminal.session import TerminalSessionData
 
 
@@ -76,10 +75,10 @@ class TerminalSession:
         flush: Callable[[], None],
     ) -> TerminalSession:
         wl: Watchlist | None = None
-        if data.watchlist is not None and WatchlistManager.is_exist(
-            data.watchlist, ctx
+        if data.watchlist is not None and ctx.service.watchlist.is_exist(
+            data.watchlist
         ):
-            wl = WatchlistManager.load(data.watchlist, ctx)
+            wl = ctx.service.watchlist.load(data.watchlist)
 
         iid = data.iid
         if iid is None and wl is not None and not wl.is_empty:
@@ -224,7 +223,7 @@ class TerminalSession:
         if self._watchlist is not None and cmd.name == self._watchlist.name:
             return
 
-        wl = WatchlistManager.load(cmd.name, self._ctx)
+        wl = self._ctx.service.watchlist.load(cmd.name)
         self._watchlist = wl
         self._bus.publish(WatchlistChanged(wl))
 

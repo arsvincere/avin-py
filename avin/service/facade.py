@@ -41,7 +41,7 @@ class Service:
         ):
             raise ValueError("Either 'wsp' or all storages must be provided")
 
-        self._ws = wsp
+        self._wsp = wsp
 
         self._instruments_storage = instruments_storage
         self._data_storage = data_storage
@@ -60,8 +60,8 @@ class Service:
         if self._instruments is None:
             storage = self._instruments_storage
             if storage is None:
-                assert self._ws is not None
-                storage = Storage.instrument(self._ws.dirs.instruments)
+                assert self._wsp is not None
+                storage = Storage.instrument(self._wsp.dirs.instruments)
             self._instruments = InstrumentsService(storage)
 
         return self._instruments
@@ -71,8 +71,8 @@ class Service:
         if self._data is None:
             storage = self._data_storage
             if storage is None:
-                assert self._ws is not None
-                storage = Storage.market_data(self._ws.dirs.market_data)
+                assert self._wsp is not None
+                storage = Storage.market_data(self._wsp.dirs.market_data)
             self._data = DataService(storage, self.instruments)
 
         return self._data
@@ -82,8 +82,8 @@ class Service:
         if self._analytics is None:
             storage = self._analytics_storage
             if storage is None:
-                assert self._ws is not None
-                storage = Storage.analytics(self._ws.dirs.analytics)
+                assert self._wsp is not None
+                storage = Storage.analytics(self._wsp.dirs.analytics)
             self._analytics = AnalyticsService(storage)
 
         return self._analytics
@@ -93,8 +93,8 @@ class Service:
         if self._watchlist is None:
             storage = self._watchlist_storage
             if storage is None:
-                assert self._ws is not None
-                storage = Storage.watchlist(self._ws.dirs.watchlist)
+                assert self._wsp is not None
+                storage = Storage.watchlist(self._wsp.dirs.watchlist)
             self._watchlist = WatchlistService(storage)
 
         return self._watchlist
@@ -104,8 +104,8 @@ class Service:
         if self._terminal is None:
             storage = self._terminal_storage
             if storage is None:
-                assert self._ws is not None
-                storage = Storage.terminal(self._ws.dirs.terminal)
+                assert self._wsp is not None
+                storage = Storage.terminal(self._wsp.dirs.terminal)
             self._terminal = TerminalService(storage)
 
         return self._terminal
