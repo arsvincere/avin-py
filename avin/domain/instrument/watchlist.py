@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from avin.domain.instrument.instrument_id import InstrumentId
+from avin.domain.market.venue import Venue
 
 
 class Watchlist:
@@ -66,3 +67,16 @@ class Watchlist:
 
     def clear(self) -> None:
         self._iids.clear()
+
+    @classmethod
+    def default(cls, venue: Venue) -> Watchlist:
+        match venue:
+            case Venue.BYBIT:
+                btc = InstrumentId.parse("bybit.perpetual.btcusdt")
+                eth = InstrumentId.parse("bybit.perpetual.ethusdt")
+                sol = InstrumentId.parse("bybit.perpetual.solusdt")
+                xrp = InstrumentId.parse("bybit.perpetual.xrpusdt")
+                return cls("default", [btc, eth, sol, xrp])
+
+            case other:
+                raise NotImplementedError(f"Unknown venue: {other}")
