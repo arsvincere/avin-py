@@ -9,42 +9,26 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import logging
 import threading
-from collections.abc import Callable, Coroutine
-from typing import Any
+from collections.abc import Callable
 
 import uvloop
 
 from avin.core.bus import Bus
 from avin.domain.account.account import Account
-from avin.domain.asset.asset import AnyAsset
 from avin.domain.command.any import AnyCommand
 from avin.domain.command.indicator import (
     AddIndicator,
     ClearIndicators,
     RemoveIndicator,
 )
-from avin.domain.command.session import SelectVenue
-from avin.domain.event.any import AnyEvent
-from avin.domain.event.session import VenueChanged
-from avin.domain.instrument.instrument_id import InstrumentId
-from avin.domain.market.venue import Venue
-from avin.gateway.config import BybitConfig, GatewayConfig
-from avin.gateway.factory import GatewayFactory
-from avin.gateway.protocol import Gateway
-from avin.runtime.engine.data import DataEngine
-from avin.runtime.engine.exec import ExecEngine
+from avin.runtime.kernel import Kernel
 from avin.runtime.state.facade import State
 from avin.sdk.context import Context
 from avin.system.terminal.inbox import TerminalInbox
 from avin.system.terminal.outbox import TerminalOutbox
 from avin.system.terminal.session import TerminalSession
 from avin.workspace.terminal.session import TerminalSessionData
-
-log = logging.getLogger(__name__)
-
-_MAX_CACHED_ASSETS = 2000
 
 
 class TerminalActor:
@@ -55,67 +39,46 @@ class TerminalActor:
     ) -> None:
         self._ctx = ctx
         self._notify_cb: Callable[[], None] | None = None
-        self._bus = Bus()
 
         if data is None:
             data = TerminalSessionData.default()
 
-        self._gw: Gateway | None = (
-            self._build_gateway(data.venue)
-            if data.venue is not None
+        account = (
+            Account.new(data.account, "dbg_tmp_id")
+            if data.account is not None
             else None
         )
-        self._state = State(
-            max_assets=_MAX_CACHED_ASSETS,
-            account=(
-                Account.new(data.account, "dbg_tmp_id")
-                if data.account is not None
-                else None
-            ),
-            on_asset_evict=self._on_asset_evict,
-        )
-        self._data_engine = DataEngine(
+        self._kernel = Kernel(
             ctx=self._ctx,
-            bus=self._bus,
-            state=self._state,
-            spawn=self._spawn,
-            gateway=self._gw,
-        )
-        self._exec_engine = ExecEngine(
-            bus=self._bus,
-            state=self._state,
-            spawn=self._spawn,
-            gateway=self._gw,
+            venue=data.venue,
+            account=account,
         )
         self._session = TerminalSession.build(
             data=data,
             ctx=self._ctx,
-            bus=self._bus,
-            state=self._state,
-            data_engine=self._data_engine,
-            spawn=self._spawn,
+            bus=self._kernel.bus,
+            state=self._kernel.state,
+            data_engine=self._kernel.data_engine,
+            spawn=self._kernel.spawn,
             flush=self._flush,
         )
 
         self._inbox = TerminalInbox()
-        self._outbox = TerminalOutbox(self._bus, self._session)
+        self._outbox = TerminalOutbox(self._kernel.bus, self._session)
         self._register_bus()
 
-        self._gw_queue: asyncio.Queue[AnyEvent] | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._thread: threading.Thread | None = None
-        self._thread_ident: int | None = None
         self._ready = threading.Event()
         self._running = False
-        self._bg_tasks: set[asyncio.Task[Any]] = set()
 
     @property
     def bus(self) -> Bus:
-        return self._bus
+        return self._kernel.bus
 
     @property
     def state(self) -> State:
-        return self._state
+        return self._kernel.state
 
     @property
     def session(self) -> TerminalSession:
@@ -153,168 +116,56 @@ class TerminalActor:
         self._running = False
         self._inbox.stop()
         self._outbox.stop()
+        self._loop.call_soon_threadsafe(self._kernel.stop)
 
         self._thread.join(timeout=5.0)
         self._thread = None
-        self._thread_ident = None
         self._loop = None
         self._notify_cb = None
 
-    def send_event(self, event: AnyEvent) -> None:
-        if self._loop is None or self._gw_queue is None:
-            return
-
-        if threading.get_ident() == self._thread_ident:
-            self._gw_queue.put_nowait(event)
-        else:
-            self._loop.call_soon_threadsafe(self._gw_queue.put_nowait, event)
-
     def _register_bus(self) -> None:
-        self._bus.register(SelectVenue, self._on_select_venue)
-        self._bus.register(AddIndicator, self._on_indicator_cmd)
-        self._bus.register(RemoveIndicator, self._on_indicator_cmd)
-        self._bus.register(ClearIndicators, self._on_indicator_cmd)
-
-    def _on_asset_evict(self, iid: InstrumentId, asset: AnyAsset) -> None:
-        self._data_engine.on_asset_evicted(iid, asset)
+        bus = self._kernel.bus
+        bus.register(AddIndicator, self._on_indicator_cmd)
+        bus.register(RemoveIndicator, self._on_indicator_cmd)
+        bus.register(ClearIndicators, self._on_indicator_cmd)
 
     def _thread_entry(self) -> None:
-        self._thread_ident = threading.get_ident()
         uvloop.run(self._run())
 
     async def _run(self) -> None:
         loop = asyncio.get_running_loop()
         self._loop = loop
         self._inbox.start(loop)
-        self._gw_queue = asyncio.Queue()
         self._running = True
+
+        await self._kernel.start(on_started=self._session.activate_current)
         self._ready.set()
 
+        pump_task = asyncio.create_task(self._pump_inbox())
         try:
-            await self._start_session()
-            await self._main_loop()
+            await self._kernel.run_loop(on_flush=self._flush)
         finally:
-            await self._stop_session()
+            pump_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await pump_task
+            await self._kernel.shutdown()
             self._inbox.stop()
             self._running = False
 
-    async def _start_session(self) -> None:
-        if self._gw is not None:
-            await self._gw.connect()
-            if self._state.account.current is not None:
-                self._spawn(self._exec_engine.sync())
-
-        self._session.activate_current()
-        self._flush()
-
-    async def _stop_session(self) -> None:
-        for task in list(self._bg_tasks):
-            task.cancel()
-        for task in list(self._bg_tasks):
-            with contextlib.suppress(asyncio.CancelledError):
-                await task
-        self._bg_tasks.clear()
-
-        if self._gw is not None:
-            await self._gw.disconnect()
-
-    async def _main_loop(self) -> None:
-        assert self._gw_queue is not None
-
-        while self._running:
-            for cmd in self._inbox.drain_commands():
-                self._bus.send(cmd)
-            self._flush()
-
-            if not self._running or self._inbox.is_closed:
+    async def _pump_inbox(self) -> None:
+        while self._running and not self._inbox.is_closed:
+            cmd = await self._inbox.get()
+            if cmd is None or not self._running:
+                self._kernel.stop()
                 return
 
-            if not self._gw_queue.empty():
-                self._bus.send(self._gw_queue.get_nowait())
-                self._flush()
-                continue
-
-            cmd_task = asyncio.create_task(self._inbox.get())
-            gw_task = asyncio.create_task(self._gw_queue.get())
-            done, pending = await asyncio.wait(
-                {cmd_task, gw_task},
-                return_when=asyncio.FIRST_COMPLETED,
-            )
-            for task in pending:
-                task.cancel()
-                with contextlib.suppress(asyncio.CancelledError):
-                    await task
-
-            if cmd_task in done:
-                cmd = cmd_task.result()
-                if cmd is None or not self._running:
-                    return
-
-                self._bus.send(cmd)
-                for next_cmd in self._inbox.drain_commands():
-                    self._bus.send(next_cmd)
-
-                if not self._running or self._inbox.is_closed:
-                    return
-
-            if gw_task in done:
-                self._bus.send(gw_task.result())
-
-            self._flush()
-
-    def _on_select_venue(self, cmd: SelectVenue) -> None:
-        if cmd.venue is self._session.venue:
-            return
-
-        self._bus.publish(VenueChanged(cmd.venue))
-        self._spawn(self._switch_venue(cmd.venue))
+            self._kernel.send_command(cmd)
+            for next_cmd in self._inbox.drain_commands():
+                self._kernel.send_command(next_cmd)
 
     def _on_indicator_cmd(self, _cmd: AnyCommand) -> None:
         raise NotImplementedError()
 
-    async def _switch_venue(self, venue: Venue) -> None:
-        await self._stop_session()
-        self._data_engine.reset()
-        self._exec_engine.reset()
-        self._state.clear()
-        self._state.account.set(None)
-
-        self._gw = self._build_gateway(venue)
-        self._data_engine.set_gateway(self._gw)
-        self._exec_engine.set_gateway(self._gw)
-
-        await self._start_session()
-
     def _flush(self) -> None:
         if not self._outbox.is_empty and self._notify_cb is not None:
             self._notify_cb()
-
-    def _spawn(self, coro: Coroutine[Any, Any, None]) -> None:
-        task = asyncio.create_task(self._run_safe(coro))
-        self._bg_tasks.add(task)
-        task.add_done_callback(self._bg_tasks.discard)
-
-    async def _run_safe(self, coro: Coroutine[Any, Any, None]) -> None:
-        try:
-            await coro
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            log.exception(f"Terminal background task failed: {exc}")
-            self._flush()
-
-    def _build_gateway(self, venue: Venue) -> Gateway:
-        cfg = self._gateway_config(venue)
-        return GatewayFactory.create(cfg, sink=self)
-
-    def _gateway_config(self, venue: Venue) -> GatewayConfig:
-        secret = self._ctx.wsp.secret
-        match venue:
-            case Venue.BYBIT:
-                return BybitConfig(
-                    api_key=secret.bybit_api_key,
-                    api_secret=secret.bybit_api_secret,
-                )
-
-            case _:
-                raise ValueError(f"Unsupported venue: {venue}")
