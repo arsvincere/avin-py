@@ -10,9 +10,8 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
-import queue
 import threading
-from collections.abc import Callable, Coroutine, Iterator
+from collections.abc import Callable, Coroutine
 from typing import Any
 
 import uvloop
@@ -27,35 +26,7 @@ from avin.domain.command.indicator import (
     RemoveIndicator,
 )
 from avin.domain.command.session import SelectVenue
-from avin.domain.event.account import (
-    AccountChanged,
-    AccountSynced,
-    BalancesSynced,
-    OrdersSynced,
-    PositionsSynced,
-)
 from avin.domain.event.any import AnyEvent
-from avin.domain.event.chart import (
-    ChartBackFilled,
-    ChartChanged,
-    ChartEvent,
-    ChartNewBar,
-    ChartUpdBar,
-)
-from avin.domain.event.indicator import IndicatorAdded, IndicatorRemoved
-from avin.domain.event.instrument import AssetChanged, WatchlistChanged
-from avin.domain.event.order import (
-    OrderAmended,
-    OrderCanceled,
-    OrderFilled,
-    OrderPosted,
-    OrderRejected,
-)
-from avin.domain.event.position import (
-    PositionClosed,
-    PositionOpened,
-    PositionUpdated,
-)
 from avin.domain.event.session import VenueChanged
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.market.venue import Venue
@@ -67,6 +38,8 @@ from avin.runtime.engine.exec import ExecEngine
 from avin.runtime.state.facade import State
 from avin.sdk.context import Context
 from avin.sdk.terminal.session import TerminalSessionManager
+from avin.system.terminal.inbox import TerminalInbox
+from avin.system.terminal.outbox import TerminalOutbox
 from avin.system.terminal.session import TerminalSession
 from avin.workspace.terminal.session import TerminalSessionData
 
@@ -74,29 +47,8 @@ log = logging.getLogger(__name__)
 
 _MAX_CACHED_ASSETS = 2000
 
-_DIRECT_EVENTS: tuple[type[Any], ...] = (
-    AccountChanged,
-    AccountSynced,
-    BalancesSynced,
-    OrdersSynced,
-    PositionsSynced,
-    IndicatorAdded,
-    IndicatorRemoved,
-    WatchlistChanged,
-    AssetChanged,
-    OrderPosted,
-    OrderAmended,
-    OrderFilled,
-    OrderCanceled,
-    OrderRejected,
-    PositionOpened,
-    PositionUpdated,
-    PositionClosed,
-    VenueChanged,
-)
 
-
-class Terminal:
+class TerminalActor:
     def __init__(
         self,
         ctx: Context,
@@ -145,12 +97,11 @@ class Terminal:
             spawn=self._spawn,
             flush=self._flush,
         )
+        self._inbox = TerminalInbox()
+        self._outbox = TerminalOutbox(self._bus, self._session)
         self._register_bus()
 
-        self._out_queue: queue.SimpleQueue[AnyEvent] = queue.SimpleQueue()
-        self._cmd_queue: asyncio.Queue[AnyCommand] | None = None
         self._gw_queue: asyncio.Queue[AnyEvent] | None = None
-
         self._loop: asyncio.AbstractEventLoop | None = None
         self._thread: threading.Thread | None = None
         self._thread_ident: int | None = None
@@ -171,6 +122,14 @@ class Terminal:
         return self._session
 
     @property
+    def inbox(self) -> TerminalInbox:
+        return self._inbox
+
+    @property
+    def outbox(self) -> TerminalOutbox:
+        return self._outbox
+
+    @property
     def watchlists(self) -> tuple[str, ...]:
         return tuple(self._ctx.service.watchlist.names())
 
@@ -179,6 +138,9 @@ class Terminal:
             return
 
         self._notify_cb = notify_cb
+        self._outbox.clear()
+        self._outbox.start()
+
         self._ready.clear()
         self._thread = threading.Thread(
             target=self._thread_entry,
@@ -192,21 +154,15 @@ class Terminal:
         if self._loop is None or self._thread is None:
             return
 
-        self._loop.call_soon_threadsafe(self._request_stop)
+        self._running = False
+        self._inbox.stop()
+        self._outbox.stop()
+
         self._thread.join(timeout=5.0)
         self._thread = None
         self._thread_ident = None
         self._loop = None
         self._notify_cb = None
-
-    def send_command(self, cmd: AnyCommand) -> None:
-        if self._loop is None or self._cmd_queue is None:
-            raise RuntimeError("Terminal is not running")
-
-        if threading.get_ident() == self._thread_ident:
-            self._cmd_queue.put_nowait(cmd)
-        else:
-            self._loop.call_soon_threadsafe(self._cmd_queue.put_nowait, cmd)
 
     def send_event(self, event: AnyEvent) -> None:
         if self._loop is None or self._gw_queue is None:
@@ -217,24 +173,11 @@ class Terminal:
         else:
             self._loop.call_soon_threadsafe(self._gw_queue.put_nowait, event)
 
-    def drain_events(self) -> Iterator[AnyEvent]:
-        while not self._out_queue.empty():
-            yield self._out_queue.get_nowait()
-
     def _register_bus(self) -> None:
         self._bus.register(SelectVenue, self._on_select_venue)
-
         self._bus.register(AddIndicator, self._on_indicator_cmd)
         self._bus.register(RemoveIndicator, self._on_indicator_cmd)
         self._bus.register(ClearIndicators, self._on_indicator_cmd)
-
-        for event_type in _DIRECT_EVENTS:
-            self._bus.subscribe(event_type, self._emit)
-
-        self._bus.subscribe(ChartChanged, self._on_chart_event)
-        self._bus.subscribe(ChartNewBar, self._on_chart_event)
-        self._bus.subscribe(ChartUpdBar, self._on_chart_event)
-        self._bus.subscribe(ChartBackFilled, self._on_chart_event)
 
     def _on_asset_evict(self, iid: InstrumentId, asset: AnyAsset) -> None:
         self._data_engine.on_asset_evicted(iid, asset)
@@ -244,8 +187,9 @@ class Terminal:
         uvloop.run(self._run())
 
     async def _run(self) -> None:
-        self._loop = asyncio.get_running_loop()
-        self._cmd_queue = asyncio.Queue()
+        loop = asyncio.get_running_loop()
+        self._loop = loop
+        self._inbox.start(loop)
         self._gw_queue = asyncio.Queue()
         self._running = True
         self._ready.set()
@@ -255,12 +199,8 @@ class Terminal:
             await self._main_loop()
         finally:
             await self._stop_session()
+            self._inbox.stop()
             self._running = False
-
-    def _request_stop(self) -> None:
-        self._running = False
-        if self._cmd_queue is not None:
-            self._cmd_queue.put_nowait(SelectVenue(Venue.BYBIT))
 
     async def _start_session(self) -> None:
         if self._gw is not None:
@@ -282,25 +222,22 @@ class Terminal:
             await self._gw.disconnect()
 
     async def _main_loop(self) -> None:
-        assert self._cmd_queue is not None
         assert self._gw_queue is not None
 
         while self._running:
-            while not self._cmd_queue.empty():
-                # TODO: что блять за вечный цикл?????
-                # какого хрена мы вообще попали в _main_loop в незапущенном
-                # состоянии??
-                if not self._running:
-                    return
-                self._bus.send(self._cmd_queue.get_nowait())
+            for cmd in self._inbox.drain_commands():
+                self._bus.send(cmd)
             self._flush()
+
+            if not self._running or self._inbox.is_closed:
+                return
 
             if not self._gw_queue.empty():
                 self._bus.send(self._gw_queue.get_nowait())
                 self._flush()
                 continue
 
-            cmd_task = asyncio.create_task(self._cmd_queue.get())
+            cmd_task = asyncio.create_task(self._inbox.get())
             gw_task = asyncio.create_task(self._gw_queue.get())
             done, pending = await asyncio.wait(
                 {cmd_task, gw_task},
@@ -312,13 +249,16 @@ class Terminal:
                     await task
 
             if cmd_task in done:
-                if not self._running:
+                cmd = cmd_task.result()
+                if cmd is None or not self._running:
                     return
-                self._bus.send(cmd_task.result())
-                while not self._cmd_queue.empty():
-                    if not self._running:
-                        return
-                    self._bus.send(self._cmd_queue.get_nowait())
+
+                self._bus.send(cmd)
+                for next_cmd in self._inbox.drain_commands():
+                    self._bus.send(next_cmd)
+
+                if not self._running or self._inbox.is_closed:
+                    return
 
             if gw_task in done:
                 self._bus.send(gw_task.result())
@@ -335,10 +275,6 @@ class Terminal:
     def _on_indicator_cmd(self, _cmd: AnyCommand) -> None:
         raise NotImplementedError()
 
-    def _on_chart_event(self, event: ChartEvent) -> None:
-        if self._session.is_active_chart_event(event):
-            self._emit(event)
-
     async def _switch_venue(self, venue: Venue) -> None:
         await self._stop_session()
         self._data_engine.reset()
@@ -352,11 +288,8 @@ class Terminal:
 
         await self._start_session()
 
-    def _emit(self, event: AnyEvent) -> None:
-        self._out_queue.put_nowait(event)
-
     def _flush(self) -> None:
-        if not self._out_queue.empty() and self._notify_cb is not None:
+        if not self._outbox.is_empty and self._notify_cb is not None:
             self._notify_cb()
 
     def _spawn(self, coro: Coroutine[Any, Any, None]) -> None:

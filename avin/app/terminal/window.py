@@ -29,7 +29,7 @@ from avin.domain.event.position import (
     PositionUpdated,
 )
 from avin.sdk.context import Context
-from avin.system.terminal.actor import Terminal
+from avin.system.terminal.facade import Terminal
 from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
@@ -106,7 +106,7 @@ class TerminalMainWindow(QMainWindow):
     def _setup_watchlist_dock(self) -> None:
         self._watchlist = WatchlistWidget(
             bus=self._bus,
-            sink=self._terminal,
+            sink=self._terminal.inbox,
             parent=self,
         )
 
@@ -118,7 +118,7 @@ class TerminalMainWindow(QMainWindow):
     def _setup_account_dock(self) -> None:
         self._account = AccountWidget(
             bus=self._bus,
-            sink=self._terminal,
+            sink=self._terminal.inbox,
             parent=self,
         )
 
@@ -152,7 +152,7 @@ class TerminalMainWindow(QMainWindow):
             self._account.set_account(self._terminal.session.account)
 
     def _on_wakeup(self) -> None:
-        for event in self._terminal.drain_events():
+        for event in self._terminal.outbox.drain_events():
             log.info(event)
             self._bus.publish(event)
 
