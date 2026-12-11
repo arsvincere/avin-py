@@ -22,9 +22,9 @@ from avin.domain.command.indicator import (
     ClearIndicators,
     RemoveIndicator,
 )
+from avin.runtime.context import Context
 from avin.runtime.kernel import Kernel
 from avin.runtime.state.facade import State
-from avin.sdk.context import Context
 from avin.system.terminal.inbox import TerminalInbox
 from avin.system.terminal.outbox import TerminalOutbox
 from avin.system.terminal.session import TerminalSession

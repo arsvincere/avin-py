@@ -19,7 +19,7 @@ from avin.domain.time.time import Time
 from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 from avin.domain.time.year import Year
-from avin.sdk.context import Context
+from avin.runtime.context import Context
 from avin.sdk.instrument import Instrument
 
 type RangeArg = (

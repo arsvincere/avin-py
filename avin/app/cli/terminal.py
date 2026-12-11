@@ -12,7 +12,7 @@ import sys
 import click
 
 from avin.app.terminal.run import run as run_terminal
-from avin.sdk.context import Context
+from avin.runtime.context import Context
 
 
 @click.command("terminal")

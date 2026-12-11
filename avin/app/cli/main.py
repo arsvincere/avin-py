@@ -14,7 +14,7 @@ import click
 from avin.app.cli.data import data
 from avin.app.cli.instruments import instruments
 from avin.app.cli.terminal import terminal
-from avin.sdk.context import Context
+from avin.runtime.context import Context
 from avin.workspace.log import setup_logging
 from avin.workspace.root import Workspace
 

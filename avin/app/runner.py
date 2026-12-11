@@ -17,7 +17,7 @@ from PySide6.QtWidgets import QApplication, QMainWindow
 
 from avin.app.style.manager import StyleManager
 from avin.app.style.theme import DARK_THEME
-from avin.sdk.context import Context
+from avin.runtime.context import Context
 
 
 def run_window(

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from avin.app.runner import run_window
 from avin.app.terminal.window import TerminalMainWindow
-from avin.sdk.context import Context
+from avin.runtime.context import Context
 
 
 def run(ctx: Context) -> int:

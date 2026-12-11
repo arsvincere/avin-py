@@ -11,7 +11,7 @@ import msgspec
 
 from avin.core.bus import Bus
 from avin.domain.command.protocol import CommandSink
-from avin.sdk.context import Context
+from avin.runtime.context import Context
 
 
 class UiContext(msgspec.Struct):

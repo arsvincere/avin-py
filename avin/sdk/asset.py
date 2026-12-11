@@ -13,7 +13,7 @@ from avin.domain.asset.spot import Spot
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category
 from avin.domain.instrument.instrument_id import InstrumentId
-from avin.sdk.context import Context
+from avin.runtime.context import Context
 from avin.sdk.instrument import Instrument
 
 
