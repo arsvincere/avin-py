@@ -43,7 +43,7 @@ class Data:
         info = Instrument.get(iid, provider)
         tr = _resolve_range(time_range)
 
-        return ctx.service.data.load_df_range(info, md, tr)
+        return ctx.svc.data.load_df_range(info, md, tr)
 
     @classmethod
     def load_df_last(
@@ -59,7 +59,7 @@ class Data:
 
         info = Instrument.get(iid, provider)
 
-        return ctx.service.data.load_df_last(info, md, rows_count)
+        return ctx.svc.data.load_df_last(info, md, rows_count)
 
     @classmethod
     def load_bars(
@@ -76,7 +76,7 @@ class Data:
         info = Instrument.get(iid, provider)
         tr = _resolve_range(time_range)
 
-        return ctx.service.data.load_bars_range(info, tf, tr)
+        return ctx.svc.data.load_bars_range(info, tf, tr)
 
     @classmethod
     def load_bars_last(
@@ -92,7 +92,7 @@ class Data:
 
         info = Instrument.get(iid, provider)
 
-        return ctx.service.data.load_bars_last(info, tf, count)
+        return ctx.svc.data.load_bars_last(info, tf, count)
 
     @classmethod
     def append_bars(
@@ -107,7 +107,7 @@ class Data:
             ctx = Context.default()
 
         info = Instrument.get(iid, provider)
-        ctx.service.data.append_bars(info, tf, bars)
+        ctx.svc.data.append_bars(info, tf, bars)
 
 
 def _resolve_range(arg: RangeArg | None) -> TimeRange:

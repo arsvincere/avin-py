@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from avin.app.context import UiContext
+from avin.app.ui_context import UiContext
 from avin.app.widget.watchlist.item import WatchlistItem
 from avin.domain.command.instrument import SelectAsset
 from avin.domain.instrument.watchlist import Watchlist

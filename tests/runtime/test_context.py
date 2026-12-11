@@ -17,11 +17,11 @@ def test_context_init_with_workspace_and_explicit_service(
 ) -> None:
     ctx = Context(tmp_workspace)
     assert ctx.wsp is tmp_workspace
-    assert isinstance(ctx.service, Service)
+    assert isinstance(ctx.svc, Service)
 
     explicit_service = Service(tmp_workspace)
     ctx_explicit = Context(tmp_workspace, explicit_service)
-    assert ctx_explicit.service is explicit_service
+    assert ctx_explicit.svc is explicit_service
 
 
 def test_context_default_caches_and_resets(

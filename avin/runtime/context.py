@@ -22,15 +22,15 @@ class Context:
         service: Service | None = None,
     ) -> None:
         self._wsp = wsp
-        self._service = service if service is not None else Service(wsp)
+        self._svc = service if service is not None else Service(wsp)
 
     @property
     def wsp(self) -> Workspace:
         return self._wsp
 
     @property
-    def service(self) -> Service:
-        return self._service
+    def svc(self) -> Service:
+        return self._svc
 
     @classmethod
     def default(cls) -> Context:

@@ -15,7 +15,7 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QMenu, QToolBar, QToolButton, QWidget
 
-from avin.app.context import UiContext
+from avin.app.ui_context import UiContext
 from avin.domain.command.instrument import SelectWatchlist
 
 
@@ -29,7 +29,7 @@ class WatchlistToolBar(QToolBar):
         self._ui = ui
         self._current_name: str = ""
         self._setup_ui()
-        self.set_watchlists(self._ui.ctx.service.watchlist.names())
+        self.set_watchlists(self._ui.ctx.svc.watchlist.names())
 
     def set_watchlists(self, names: Sequence[str]) -> None:
         self._menu.clear()

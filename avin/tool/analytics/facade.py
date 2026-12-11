@@ -18,6 +18,6 @@ class Analytics:
     def bar(cls) -> BarProfiler:
         if cls._bar is None:
             ctx = Context.default()
-            cls._bar = BarProfiler(ctx.service)
+            cls._bar = BarProfiler(ctx.svc)
 
         return cls._bar

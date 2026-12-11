@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from avin.app.context import UiContext
+from avin.app.ui_context import UiContext
 from avin.app.widget.account.widget import AccountWidget
 from avin.app.widget.watchlist.widget import WatchlistWidget
 from avin.core.bus import Bus

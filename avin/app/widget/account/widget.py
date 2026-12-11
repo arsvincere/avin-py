@@ -15,7 +15,7 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QTabWidget, QWidget
 
-from avin.app.context import UiContext
+from avin.app.ui_context import UiContext
 from avin.app.widget.account.balance_tree import BalanceTree
 from avin.app.widget.account.order_tree import OrderTree
 from avin.app.widget.account.position_tree import PositionTree

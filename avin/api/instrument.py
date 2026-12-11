@@ -39,7 +39,7 @@ class Instrument:
                 "Specify 'provider' explicitly or set default in config"
             )
 
-        return ctx.service.instruments.get_instrument(provider, iid)
+        return ctx.svc.instruments.get_instrument(provider, iid)
 
     @classmethod
     def search(
@@ -53,7 +53,7 @@ class Instrument:
         if ctx is None:
             ctx = Context.default()
 
-        return ctx.service.instruments.search(
+        return ctx.svc.instruments.search(
             query=query,
             provider=provider,
             exchange=exchange,

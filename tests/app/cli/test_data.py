@@ -32,22 +32,22 @@ def _use_tmp_workspace(tmp_workspace: object) -> None:
 
 @pytest.fixture
 def mock_data_service(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
-    service = MagicMock()
-    service.info.return_value.report.return_value = "INFO REPORT"
-    service.download.return_value.report.return_value = "DOWNLOAD REPORT"
-    service.convert.return_value.report.return_value = "CONVERT REPORT"
-    service.update.return_value.report.return_value = "UPDATE REPORT"
-    service.delete.return_value.report.return_value = "DELETE REPORT"
-    service.sync.return_value.report.return_value = "SYNC REPORT"
-    service.prune.return_value.report.return_value = "PRUNE REPORT"
+    svc = MagicMock()
+    svc.info.return_value.report.return_value = "INFO REPORT"
+    svc.download.return_value.report.return_value = "DOWNLOAD REPORT"
+    svc.convert.return_value.report.return_value = "CONVERT REPORT"
+    svc.update.return_value.report.return_value = "UPDATE REPORT"
+    svc.delete.return_value.report.return_value = "DELETE REPORT"
+    svc.sync.return_value.report.return_value = "SYNC REPORT"
+    svc.prune.return_value.report.return_value = "PRUNE REPORT"
 
-    facade_mock = MagicMock(data=service)
+    facade_mock = MagicMock(data=svc)
     monkeypatch.setattr(
         main_mod,
         "Context",
-        lambda ws: MagicMock(wsp=ws, service=facade_mock),
+        lambda ws: MagicMock(wsp=ws, svc=facade_mock),
     )
-    return service
+    return svc
 
 
 @pytest.fixture

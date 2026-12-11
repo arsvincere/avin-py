@@ -43,7 +43,7 @@ def data() -> None:
 def info(ctx: Context, provider: Provider | None) -> None:
     """Show summary of cached market data."""
 
-    result = ctx.service.data.info(provider)
+    result = ctx.svc.data.info(provider)
     click.echo(result.report())
 
 
@@ -88,7 +88,7 @@ def download(
     """Download historical market data."""
 
     click.echo(f"Downloading {md} for {instrument} ({provider})...")
-    result = ctx.service.data.download(provider, instrument, md, year)
+    result = ctx.svc.data.download(provider, instrument, md, year)
     click.echo(result.report())
 
 
@@ -143,9 +143,7 @@ def convert(
     click.echo(
         f"Converting {source} -> {target} for {instrument} ({provider})..."
     )
-    result = ctx.service.data.convert(
-        provider, instrument, source, target, year
-    )
+    result = ctx.svc.data.convert(provider, instrument, source, target, year)
     click.echo(result.report())
 
 
@@ -193,7 +191,7 @@ def update(
     prefix = (
         DataKey(provider, instrument, md) if provider is not None else None
     )
-    result = ctx.service.data.update(prefix)
+    result = ctx.svc.data.update(prefix)
     click.echo(result.report())
 
 
@@ -262,7 +260,7 @@ def delete(
         key = DataKey(provider, instrument, md, year)
         if not yes:
             click.confirm(f"Delete market data '{key}'?", abort=True)
-        result = ctx.service.data.delete(key)
+        result = ctx.svc.data.delete(key)
         click.echo(result.report())
         return
 
@@ -270,7 +268,7 @@ def delete(
         click.confirm("Delete market data for ALL providers?", abort=True)
 
     for item in Provider:
-        result = ctx.service.data.delete(DataKey(item))
+        result = ctx.svc.data.delete(DataKey(item))
         click.echo(result.report())
 
 
@@ -297,7 +295,7 @@ def sync(
 
     for i in _ATTEMPTS:
         try:
-            result = ctx.service.data.sync(
+            result = ctx.svc.data.sync(
                 ctx.wsp.data, force=force, status=status
             )
             click.echo(result.report())
@@ -313,5 +311,5 @@ def sync(
 def prune(ctx: Context) -> None:
     """Remove cached market data not listed in data.toml."""
 
-    result = ctx.service.data.prune(ctx.wsp.data)
+    result = ctx.svc.data.prune(ctx.wsp.data)
     click.echo(result.report())

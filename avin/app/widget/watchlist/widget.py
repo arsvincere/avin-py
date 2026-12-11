@@ -12,7 +12,7 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
-from avin.app.context import UiContext
+from avin.app.ui_context import UiContext
 from avin.app.widget.watchlist.toolbar import WatchlistToolBar
 from avin.app.widget.watchlist.tree import WatchlistTree
 from avin.domain.event.instrument import WatchlistChanged

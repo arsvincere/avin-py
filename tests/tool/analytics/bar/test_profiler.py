@@ -56,7 +56,7 @@ def populated_ctx(tmp_ctx: Context) -> Context:
 
 
 def test_bar_profiler_validation_errors(tmp_ctx: Context) -> None:
-    profiler = BarProfiler(tmp_ctx.service)
+    profiler = BarProfiler(tmp_ctx.svc)
     asset = Perpetual(btcusdt.PERPETUAL_INFO)
 
     with pytest.raises(ValueError, match="'assets' must not be empty"):
@@ -72,7 +72,7 @@ def test_bar_profiler_validation_errors(tmp_ctx: Context) -> None:
 def test_bar_profiler_run_query_and_zero_volume_branch(
     populated_ctx: Context,
 ) -> None:
-    profiler = BarProfiler(populated_ctx.service)
+    profiler = BarProfiler(populated_ctx.svc)
     profiler.clear_cache()
 
     asset = Asset.perpetual(btcusdt.PERPETUAL_IID)

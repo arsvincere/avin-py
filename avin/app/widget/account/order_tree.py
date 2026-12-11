@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from avin.app.context import UiContext
+from avin.app.ui_context import UiContext
 from avin.app.widget.account.order_item import OrderItem
 from avin.domain.command.order import CancelOrder
 from avin.domain.order.order import AnyOrder

@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from avin.app.context import UiContext
+from avin.app.ui_context import UiContext
 from avin.app.widget.account.position_item import PositionItem
 from avin.domain.account.position import Position
 from avin.domain.command.position import ClosePosition

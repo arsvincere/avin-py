@@ -27,7 +27,7 @@ class Asset:
         if ctx is None:
             ctx = Context.default()
         info = Instrument.get(iid, provider)
-        loader = ctx.service.data.loader(info, ctx.wsp.cfg.default.bars_count)
+        loader = ctx.svc.data.loader(info, ctx.wsp.cfg.default.bars_count)
 
         match info.category:
             case Category.SPOT:
@@ -50,7 +50,7 @@ class Asset:
             ctx = Context.default()
 
         info = Instrument.get(iid, provider)
-        loader = ctx.service.data.loader(info, ctx.wsp.cfg.default.bars_count)
+        loader = ctx.svc.data.loader(info, ctx.wsp.cfg.default.bars_count)
 
         return Spot(info, loader)
 
@@ -65,6 +65,6 @@ class Asset:
             ctx = Context.default()
 
         info = Instrument.get(iid, provider)
-        loader = ctx.service.data.loader(info, ctx.wsp.cfg.default.bars_count)
+        loader = ctx.svc.data.loader(info, ctx.wsp.cfg.default.bars_count)
 
         return Perpetual(info, loader)

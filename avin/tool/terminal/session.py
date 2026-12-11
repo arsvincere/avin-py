@@ -75,10 +75,10 @@ class TerminalSession:
         flush: Callable[[], None],
     ) -> TerminalSession:
         wl: Watchlist | None = None
-        if data.watchlist is not None and ctx.service.watchlist.is_exist(
+        if data.watchlist is not None and ctx.svc.watchlist.is_exist(
             data.watchlist
         ):
-            wl = ctx.service.watchlist.load(data.watchlist)
+            wl = ctx.svc.watchlist.load(data.watchlist)
 
         iid = data.iid
         if iid is None and wl is not None and not wl.is_empty:
@@ -223,7 +223,7 @@ class TerminalSession:
         if self._watchlist is not None and cmd.name == self._watchlist.name:
             return
 
-        wl = self._ctx.service.watchlist.load(cmd.name)
+        wl = self._ctx.svc.watchlist.load(cmd.name)
         self._watchlist = wl
         self._bus.publish(WatchlistChanged(wl))
 

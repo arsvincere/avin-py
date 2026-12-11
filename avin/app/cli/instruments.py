@@ -44,7 +44,7 @@ def cache(ctx: Context, provider: Provider | None) -> None:
     for item in providers:
         click.echo(f"Caching instruments for {item}...")
         try:
-            result = ctx.service.instruments.cache(item)
+            result = ctx.svc.instruments.cache(item)
         except Exception as exc:
             has_errors = True
             click.secho(f"Error: {exc}", fg="red", err=True)
@@ -60,7 +60,7 @@ def cache(ctx: Context, provider: Provider | None) -> None:
 def info(ctx: Context) -> None:
     """Show summary of cached instruments."""
 
-    result = ctx.service.instruments.info()
+    result = ctx.svc.instruments.info()
     click.echo(result.report())
 
 
@@ -104,7 +104,7 @@ def list_(
 ) -> None:
     """List cached instrument IDs."""
 
-    found = ctx.service.instruments.get_list(
+    found = ctx.svc.instruments.get_list(
         provider, exchange=exchange, category=category
     )
     shown = found[:limit] if limit > 0 else found
@@ -158,7 +158,7 @@ def search(
 ) -> None:
     """Search cached instruments by InstrumentId or name."""
 
-    found = ctx.service.instruments.search(
+    found = ctx.svc.instruments.search(
         query,
         provider=provider,
         exchange=exchange,
@@ -186,7 +186,7 @@ def search(
 def prune(ctx: Context) -> None:
     """Remove cached instruments for providers not listed in data.toml."""
 
-    result = ctx.service.instruments.prune(ctx.wsp.data.providers)
+    result = ctx.svc.instruments.prune(ctx.wsp.data.providers)
     click.echo(result.report())
 
 
@@ -218,5 +218,5 @@ def delete(ctx: Context, provider: Provider | None, yes: bool) -> None:
         )
 
     for item in providers:
-        result = ctx.service.instruments.delete(item)
+        result = ctx.svc.instruments.delete(item)
         click.echo(result.report())
