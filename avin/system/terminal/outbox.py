@@ -30,47 +30,47 @@ class TerminalOutbox:
         self._bus = bus
         self._session = session
         self._queue: queue.SimpleQueue[AnyEvent] = queue.SimpleQueue()
-        self._started = False
-        self._closed = False
+        self._closed = True
 
     @property
     def is_empty(self) -> bool:
         return self._queue.empty()
 
+    @property
+    def is_closed(self) -> bool:
+        return self._closed
+
     def start(self) -> None:
-        if self._started:
+        if not self._closed:
             return
 
         for event_type in _DIRECT_TYPES:
-            self._bus.subscribe(event_type, self.emit)
+            self._bus.subscribe(event_type, self.send_event)
 
         for event_type in _CHART_TYPES:
             self._bus.subscribe(event_type, self._on_chart_event)
 
-        self._started = True
         self._closed = False
 
     def stop(self) -> None:
-        if not self._started:
+        if self._closed:
             return
 
         self._closed = True
         for event_type in _DIRECT_TYPES:
             with contextlib.suppress(LookupError):
-                self._bus.unsubscribe(event_type, self.emit)
+                self._bus.unsubscribe(event_type, self.send_event)
 
         for event_type in _CHART_TYPES:
             with contextlib.suppress(LookupError):
                 self._bus.unsubscribe(event_type, self._on_chart_event)
-
-        self._started = False
 
     def clear(self) -> None:
         while not self._queue.empty():
             with contextlib.suppress(queue.Empty):
                 self._queue.get_nowait()
 
-    def emit(self, event: AnyEvent) -> None:
+    def send_event(self, event: AnyEvent) -> None:
         if self._closed:
             return
 
@@ -83,7 +83,7 @@ class TerminalOutbox:
 
     def _on_chart_event(self, event: ChartEvent) -> None:
         if self._session.is_active_chart_event(event):
-            self.emit(event)
+            self.send_event(event)
 
 
 _DIRECT_TYPES: tuple[type[Any], ...] = (
