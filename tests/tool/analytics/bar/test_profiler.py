@@ -23,10 +23,10 @@ from avin.storage.data import DataStorage
 from avin.storage.data_key import DataKey
 from avin.storage.instruments import InstrumentsStorage
 from avin.storage.instruments_key import InstrumentsKey
-from avin.system.analytics.bar.profiler import BarProfiler
-from avin.system.analytics.bar.stat import BarFeat
-from avin.system.analytics.size import Size
-from avin.system.analytics.sz import Sz
+from avin.tool.analytics.bar.profiler import BarProfiler
+from avin.tool.analytics.bar.stat import BarFeat
+from avin.tool.analytics.size import Size
+from avin.tool.analytics.sz import Sz
 from tests._dataset import btcusdt
 
 

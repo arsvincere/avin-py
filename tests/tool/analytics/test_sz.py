@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import polars as pl
 import pytest
-from avin.system.analytics.dist import Dist
-from avin.system.analytics.sz import Sz, SzBins
+from avin.tool.analytics.dist import Dist
+from avin.tool.analytics.sz import Sz, SzBins
 
 
 def test_sz_properties_and_from_cdf() -> None:

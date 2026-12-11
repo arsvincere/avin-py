@@ -13,8 +13,8 @@ from avin.domain.command.protocol import CommandSink
 from avin.domain.event.protocol import EventSource
 from avin.runtime.context import Context
 from avin.runtime.state.facade import State
-from avin.system.terminal.actor import TerminalActor
-from avin.system.terminal.session import TerminalSession
+from avin.tool.terminal.actor import TerminalActor
+from avin.tool.terminal.session import TerminalSession
 from avin.workspace.terminal.session import TerminalSessionData
 
 

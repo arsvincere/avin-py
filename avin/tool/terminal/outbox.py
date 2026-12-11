@@ -22,7 +22,7 @@ from avin.domain.event.instrument import InstrumentEvent
 from avin.domain.event.order import OrderEvent
 from avin.domain.event.position import PositionEvent
 from avin.domain.event.session import SessionEvent
-from avin.system.terminal.session import TerminalSession
+from avin.tool.terminal.session import TerminalSession
 
 
 class TerminalOutbox:

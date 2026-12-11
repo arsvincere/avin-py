@@ -25,9 +25,9 @@ from avin.domain.command.indicator import (
 from avin.runtime.context import Context
 from avin.runtime.kernel import Kernel
 from avin.runtime.state.facade import State
-from avin.system.terminal.inbox import TerminalInbox
-from avin.system.terminal.outbox import TerminalOutbox
-from avin.system.terminal.session import TerminalSession
+from avin.tool.terminal.inbox import TerminalInbox
+from avin.tool.terminal.outbox import TerminalOutbox
+from avin.tool.terminal.session import TerminalSession
 from avin.workspace.terminal.session import TerminalSessionData
 
 
