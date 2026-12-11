@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 from avin.api.instrument import Instrument
-from avin.domain.asset.asset import AnyAsset
+from avin.domain.asset.any import AnyAsset
 from avin.domain.asset.perpetual import Perpetual
 from avin.domain.asset.spot import Spot
 from avin.domain.data.provider import Provider

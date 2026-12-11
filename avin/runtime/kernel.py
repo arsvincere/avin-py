@@ -16,7 +16,7 @@ from typing import Any
 
 from avin.core.bus import Bus
 from avin.domain.account.account import Account
-from avin.domain.asset.asset import AnyAsset
+from avin.domain.asset.any import AnyAsset
 from avin.domain.command.any import AnyCommand
 from avin.domain.command.session import SelectVenue
 from avin.domain.event.any import AnyEvent

@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from avin.core.lru_cache import LruCache
-from avin.domain.asset.asset import AnyAsset
+from avin.domain.asset.any import AnyAsset
 from avin.domain.chart.chart import Chart
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time.timeframe import TimeFrame

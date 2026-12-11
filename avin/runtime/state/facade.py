@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from avin.domain.account.account import Account
-from avin.domain.asset.asset import AnyAsset
+from avin.domain.asset.any import AnyAsset
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.runtime.state.account import AccountState
 from avin.runtime.state.asset import AssetState

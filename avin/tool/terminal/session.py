@@ -12,7 +12,7 @@ from collections.abc import Callable
 from avin.core.bus import Bus
 from avin.domain.account.account import Account
 from avin.domain.account.position import Position
-from avin.domain.asset.asset import AnyAsset
+from avin.domain.asset.any import AnyAsset
 from avin.domain.chart.chart import Chart
 from avin.domain.command.chart import SelectTimeFrame
 from avin.domain.command.instrument import SelectAsset, SelectWatchlist

@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from avin.domain.asset.asset import AnyAsset
+    from avin.domain.asset.any import AnyAsset
     from avin.domain.chart.chart import Chart
     from avin.domain.indicator.protocol import AssetIndicator, ChartIndicator
 
