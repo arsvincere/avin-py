@@ -12,6 +12,9 @@ from collections.abc import Sequence
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QLabel, QTabWidget, QWidget
+
 from avin.app.context import UiContext
 from avin.app.widget.account.balance_tree import BalanceTree
 from avin.app.widget.account.order_tree import OrderTree
@@ -28,8 +31,6 @@ from avin.domain.event.account import (
 from avin.domain.market.currency import Currency
 from avin.domain.market.money import Money
 from avin.domain.order.order import AnyOrder
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QLabel, QTabWidget, QWidget
 
 _POS_TAB = 0
 _ORD_TAB = 1

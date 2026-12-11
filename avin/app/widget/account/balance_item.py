@@ -10,10 +10,11 @@ from __future__ import annotations
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
-from avin.domain.market.money import Money
 from PySide6.QtWidgets import (
     QTreeWidgetItem,
 )
+
+from avin.domain.market.money import Money
 
 
 class BalanceItem(QTreeWidgetItem):

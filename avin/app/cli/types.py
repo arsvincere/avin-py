@@ -11,6 +11,7 @@ from collections.abc import Iterable
 from typing import Protocol, Self, cast
 
 import click
+
 from avin.domain.data.market_data import MarketData
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category

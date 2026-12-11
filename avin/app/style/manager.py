@@ -15,9 +15,10 @@ import msgspec
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
-from avin.app.style.theme import Theme
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication
+
+from avin.app.style.theme import Theme
 
 _QSS_DIR = Path(__file__).resolve().parent / "qss"
 

@@ -10,12 +10,13 @@ from __future__ import annotations
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
+from PySide6.QtWidgets import QTreeWidgetItem
+
 from avin.domain.order.limit import LimitOrder
 from avin.domain.order.market import MarketOrder
 from avin.domain.order.order import AnyOrder
 from avin.domain.order.stop import StopOrder
 from avin.domain.order.stop_limit import StopLimitOrder
-from PySide6.QtWidgets import QTreeWidgetItem
 
 
 class OrderItem(QTreeWidgetItem):

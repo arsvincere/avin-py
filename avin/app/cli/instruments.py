@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 
 import click
+
 from avin.app.cli.types import CATEGORY, EXCHANGE, PROVIDER
 from avin.domain.data.provider import Provider
 from avin.domain.instrument.category import Category

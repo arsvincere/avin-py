@@ -12,12 +12,6 @@ from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
 import logging
 
-from avin.app.context import UiContext
-from avin.app.widget.account.widget import AccountWidget
-from avin.app.widget.watchlist.widget import WatchlistWidget
-from avin.core.bus import Bus
-from avin.sdk.context import Context
-from avin.system.terminal.facade import Terminal
 from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
@@ -26,6 +20,13 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QWidget,
 )
+
+from avin.app.context import UiContext
+from avin.app.widget.account.widget import AccountWidget
+from avin.app.widget.watchlist.widget import WatchlistWidget
+from avin.core.bus import Bus
+from avin.sdk.context import Context
+from avin.system.terminal.facade import Terminal
 
 log = logging.getLogger(__name__)
 

@@ -10,9 +10,10 @@ from __future__ import annotations
 import sys
 
 import click
+
 from avin.app.cli.data import data
 from avin.app.cli.instruments import instruments
-from avin.app.terminal.main import run as run_terminal
+from avin.app.cli.terminal import terminal
 from avin.sdk.context import Context
 from avin.workspace.log import setup_logging
 from avin.workspace.root import Workspace
@@ -39,14 +40,7 @@ def cli(click_ctx: click.Context) -> None:
 
 cli.add_command(instruments)
 cli.add_command(data)
-
-
-@cli.command("terminal")
-@click.pass_obj
-def terminal(ctx: Context) -> None:
-    """Launch AVIN trading terminal."""
-
-    sys.exit(run_terminal(ctx))
+cli.add_command(terminal)
 
 
 def main() -> None:

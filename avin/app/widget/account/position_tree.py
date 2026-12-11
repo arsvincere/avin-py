@@ -12,10 +12,6 @@ from collections.abc import Sequence
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
-from avin.app.context import UiContext
-from avin.app.widget.account.position_item import PositionItem
-from avin.domain.account.position import Position
-from avin.domain.command.position import ClosePosition
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
@@ -25,6 +21,11 @@ from PySide6.QtWidgets import (
     QTreeWidget,
     QWidget,
 )
+
+from avin.app.context import UiContext
+from avin.app.widget.account.position_item import PositionItem
+from avin.domain.account.position import Position
+from avin.domain.command.position import ClosePosition
 
 
 class PositionTree(QTreeWidget):

@@ -10,12 +10,13 @@ from __future__ import annotations
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
+from PySide6.QtWidgets import QVBoxLayout, QWidget
+
 from avin.app.context import UiContext
 from avin.app.widget.watchlist.toolbar import WatchlistToolBar
 from avin.app.widget.watchlist.tree import WatchlistTree
 from avin.domain.event.instrument import WatchlistChanged
 from avin.domain.instrument.watchlist import Watchlist
-from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 
 class WatchlistWidget(QWidget):

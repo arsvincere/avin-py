@@ -12,14 +12,15 @@ from collections.abc import Sequence
 import PySide6  # noqa: F401 # isort: skip
 from __feature__ import snake_case  # type: ignore # noqa: F401 # isort: skip
 
-from avin.app.widget.account.balance_item import BalanceItem
-from avin.domain.market.money import Money
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
     QTreeWidget,
     QWidget,
 )
+
+from avin.app.widget.account.balance_item import BalanceItem
+from avin.domain.market.money import Money
 
 
 class BalanceTree(QTreeWidget):
