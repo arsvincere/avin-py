@@ -17,7 +17,6 @@ from avin.domain.market.price_range import PriceRange
 from avin.domain.time.time import Time
 
 
-# @dataclass(frozen=True, slots=True)
 class Bar(msgspec.Struct, frozen=True):
     t: Time
     o: float
