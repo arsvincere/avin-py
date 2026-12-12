@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from avin.domain.time.time import Time
+from avin.domain.time.time import DAY, Time
 from avin.domain.time.year import Year
 
 
@@ -49,6 +49,16 @@ class TimeRange:
     @property
     def is_empty(self) -> bool:
         return self.begin == self.end
+
+    @property
+    def is_single_day(self) -> bool:
+        if self.is_empty:
+            return True
+
+        begin_day = self.begin.ts // DAY
+        end_day = (self.end.ts - 1) // DAY
+
+        return begin_day == end_day
 
     @property
     def is_single_year(self) -> bool:

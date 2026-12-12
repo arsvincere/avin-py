@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from bisect import bisect_left
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterator, Sequence
 
 from avin.domain.chart.bar import Bar
 from avin.domain.instrument.instrument_info import InstrumentInfo
@@ -24,7 +24,7 @@ class BarPack:
         instrument: InstrumentInfo,
         tf: TimeFrame,
         time_range: TimeRange,
-        bars: Iterable[Bar],
+        bars: Sequence[Bar],
     ) -> None:
         if time_range.is_empty:
             raise ValueError("BarPack time_range cannot be empty")
