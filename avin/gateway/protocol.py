@@ -33,6 +33,7 @@ from avin.domain.time.timeframe import TimeFrame
 
 class BaseGate(Protocol):
     async def connect(self) -> None: ...
+
     async def disconnect(self) -> None: ...
 
 
@@ -82,11 +83,13 @@ class StreamGate(BaseGate, Protocol):
     ) -> None: ...
 
     async def sub_ticks(
-        self, subscriptions: Sequence[SubscribeTicks]
+        self,
+        subscriptions: Sequence[SubscribeTicks],
     ) -> None: ...
 
     async def unsub_ticks(
-        self, subscriptions: Sequence[UnsubscribeTicks]
+        self,
+        subscriptions: Sequence[UnsubscribeTicks],
     ) -> None: ...
 
 
