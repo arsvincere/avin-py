@@ -13,10 +13,10 @@ from typing import Protocol
 from avin.domain.account.position import Position
 from avin.domain.chart.bar import Bar
 from avin.domain.command.market import (
-    SubscribeBars,
-    SubscribeTicks,
-    UnsubscribeBars,
-    UnsubscribeTicks,
+    SubBars,
+    SubTicks,
+    UnsubBars,
+    UnsubTicks,
 )
 from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
 from avin.domain.data.market_data import MarketData
@@ -74,22 +74,22 @@ class StreamGate(BaseGate, Protocol):
 
     async def sub_bars(
         self,
-        subscriptions: Sequence[SubscribeBars],
+        subscriptions: Sequence[SubBars],
     ) -> None: ...
 
     async def unsub_bars(
         self,
-        subscriptions: Sequence[UnsubscribeBars],
+        subscriptions: Sequence[UnsubBars],
     ) -> None: ...
 
     async def sub_ticks(
         self,
-        subscriptions: Sequence[SubscribeTicks],
+        subscriptions: Sequence[SubTicks],
     ) -> None: ...
 
     async def unsub_ticks(
         self,
-        subscriptions: Sequence[UnsubscribeTicks],
+        subscriptions: Sequence[UnsubTicks],
     ) -> None: ...
 
 

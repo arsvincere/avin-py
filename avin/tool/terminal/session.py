@@ -16,7 +16,7 @@ from avin.domain.asset.any import AnyAsset
 from avin.domain.chart.chart import Chart
 from avin.domain.command.chart import SelectTimeFrame
 from avin.domain.command.instrument import SelectAsset, SelectWatchlist
-from avin.domain.command.market import SubscribeBars
+from avin.domain.command.market import SubBars
 from avin.domain.event.account import AccountChanged
 from avin.domain.event.chart import ChartChanged, ChartEvent
 from avin.domain.event.instrument import AssetChanged, WatchlistChanged
@@ -271,4 +271,4 @@ class TerminalSession:
             self._bus.publish(ChartChanged(chart))
             self._flush()
 
-        await self._data_engine.subscribe((SubscribeBars(iid, tf),))
+        await self._data_engine.subscribe((SubBars(iid, tf),))

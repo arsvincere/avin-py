@@ -10,7 +10,7 @@ from __future__ import annotations
 import msgspec
 
 
-class WsKlineItem(msgspec.Struct, frozen=True):
+class BarItem(msgspec.Struct, frozen=True):
     start: int  # время открытия свечи (мс)
     end: int  # время закрытия свечи (мс)
     interval: str  # таймфрейм ("1", "5", "60", "D", "W", "M")
@@ -24,11 +24,26 @@ class WsKlineItem(msgspec.Struct, frozen=True):
     timestamp: int  # время генерации снимка свечи движком (мс)
 
 
-class WsKlineMsg(msgspec.Struct, frozen=True):
+class BarMsg(msgspec.Struct, frozen=True):
     topic: str  # имя топика (например "kline.1.BTCUSDT")
     type: str  # тип пакета ("snapshot")
     ts: int  # время отправки пакета сервером (мс)
-    data: list[WsKlineItem]  # список обновлений свечей
+    data: list[BarItem]  # список обновлений свечей
+
+
+class TickItem(msgspec.Struct, frozen=True):
+    time: int = msgspec.field(name="T")  # время сделки (мс)
+    symbol: str = msgspec.field(name="s")  # тикер инструмента ("BTCUSDT")
+    side: str = msgspec.field(name="S")  # направление ("Buy" / "Sell")
+    qty: str = msgspec.field(name="v")  # объём в базовой валюте
+    price: str = msgspec.field(name="p")  # цена сделки
+
+
+class TickMsg(msgspec.Struct, frozen=True):
+    topic: str  # имя топика (например "publicTrade.BTCUSDT")
+    type: str  # тип пакета ("snapshot")
+    ts: int  # время отправки пакета сервером (мс)
+    data: list[TickItem]  # список сделок
 
 
 class OrderItem(msgspec.Struct, frozen=True):
@@ -50,12 +65,12 @@ class OrderItem(msgspec.Struct, frozen=True):
     category: str = ""  # категория рынка ("linear", "spot", "inverse")
 
 
-class WsOrderMsg(msgspec.Struct, frozen=True):
+class OrderMsg(msgspec.Struct, frozen=True):
     topic: str  # имя топика ("order")
     data: list[OrderItem]  # список обновлений по ордерам
 
 
-class ExecutionItem(msgspec.Struct, frozen=True):
+class FillItem(msgspec.Struct, frozen=True):
     category: str  # категория рынка ("linear", "spot", "inverse")
     symbol: str  # тикер инструмента
     orderId: str  # биржевой ID родительского ордера
@@ -69,12 +84,12 @@ class ExecutionItem(msgspec.Struct, frozen=True):
     execTime: str  # время исполнения сделки (мс в виде строки)
 
 
-class WsExecutionMsg(msgspec.Struct, frozen=True):
+class FillMsg(msgspec.Struct, frozen=True):
     topic: str  # имя топика ("execution")
-    data: list[ExecutionItem]  # список исполнений (fills)
+    data: list[FillItem]  # список исполнений (fills)
 
 
-class CoinBalanceItem(msgspec.Struct, frozen=True):
+class BalanceItem(msgspec.Struct, frozen=True):
     coin: str  # код монеты ("USDT", "BTC", "SOL")
     walletBalance: str  # баланс кошелька без учёта нереализованного PnL
     equity: str  # собственные средства (walletBalance + unrealisedPnl)
@@ -82,14 +97,9 @@ class CoinBalanceItem(msgspec.Struct, frozen=True):
     unrealisedPnl: str  # нереализованная прибыль/убыток по позициям
 
 
-class AccountBalanceItem(msgspec.Struct, frozen=True):
+class BalanceMsg(msgspec.Struct, frozen=True):
     accountType: str  # тип аккаунта ("UNIFIED")
-    coin: list[CoinBalanceItem]  # балансы по отдельным монетам
-
-
-class OrderActionResult(msgspec.Struct, frozen=True):
-    orderId: str  # биржевой ID ордера
-    orderLinkId: str  # наш доменный ID ордера
+    coin: list[BalanceItem]  # балансы по отдельным монетам
 
 
 class PositionItem(msgspec.Struct, frozen=True):
@@ -100,6 +110,6 @@ class PositionItem(msgspec.Struct, frozen=True):
     category: str = ""  # категория рынка ("linear", "inverse")
 
 
-class WsPositionMsg(msgspec.Struct, frozen=True):
+class PositionMsg(msgspec.Struct, frozen=True):
     topic: str  # имя топика ("position")
     data: list[PositionItem]  # список обновлений по позициям

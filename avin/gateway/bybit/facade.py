@@ -14,7 +14,7 @@ from typing import Any
 
 from avin.domain.account.position import Position
 from avin.domain.chart.bar import Bar
-from avin.domain.command.market import SubscribeBars, UnsubscribeBars
+from avin.domain.command.market import SubBars, UnsubBars
 from avin.domain.command.order import AmendOrder, CancelOrder, PostOrder
 from avin.domain.data.provider import Provider
 from avin.domain.event.protocol import EventSink
@@ -108,7 +108,7 @@ class BybitGateway:
 
     async def sub_bars(
         self,
-        subscriptions: Sequence[SubscribeBars],
+        subscriptions: Sequence[SubBars],
     ) -> None:
         grouped: dict[str, list[str]] = defaultdict(list)
         for sub in subscriptions:
@@ -121,7 +121,7 @@ class BybitGateway:
 
     async def unsub_bars(
         self,
-        subscriptions: Sequence[UnsubscribeBars],
+        subscriptions: Sequence[UnsubBars],
     ) -> None:
         grouped: dict[str, list[str]] = defaultdict(list)
         for sub in subscriptions:

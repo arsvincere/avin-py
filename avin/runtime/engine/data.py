@@ -18,7 +18,7 @@ from avin.core.bus import Bus
 from avin.domain.asset.any import AnyAsset
 from avin.domain.chart.chart import BarAddResult, Chart
 from avin.domain.command.chart import BackFillBars
-from avin.domain.command.market import SubscribeBars, UnsubscribeBars
+from avin.domain.command.market import SubBars, UnsubBars
 from avin.domain.event.chart import (
     ChartBackFilled,
     ChartNewBar,
@@ -118,7 +118,7 @@ class DataEngine:
         finally:
             self._inflight.pop(key, None)
 
-    async def subscribe(self, cmds: Sequence[SubscribeBars]) -> None:
+    async def subscribe(self, cmds: Sequence[SubBars]) -> None:
         if self._gw is None:
             # TODO: продумать поведение при self._gw is None
             return
@@ -133,7 +133,7 @@ class DataEngine:
         for cmd in pending:
             self._subscriptions.add(cmd.key())
 
-    async def unsubscribe(self, cmds: Sequence[UnsubscribeBars]) -> None:
+    async def unsubscribe(self, cmds: Sequence[UnsubBars]) -> None:
         active = [cmd for cmd in cmds if cmd.key() in self._subscriptions]
         if not active:
             return
@@ -184,7 +184,7 @@ class DataEngine:
 
     def on_asset_evicted(self, iid: InstrumentId, asset: AnyAsset) -> None:
         stale_cmds = [
-            UnsubscribeBars(iid, tf)
+            UnsubBars(iid, tf)
             for tf in asset.charts
             if (iid, tf) in self._subscriptions
         ]
@@ -192,15 +192,15 @@ class DataEngine:
             self._spawn(self.unsubscribe(stale_cmds))
 
     def _register_handlers(self) -> None:
-        self._bus.register(SubscribeBars, self._on_subscribe_bars)
-        self._bus.register(UnsubscribeBars, self._on_unsubscribe_bars)
+        self._bus.register(SubBars, self._on_subscribe_bars)
+        self._bus.register(UnsubBars, self._on_unsubscribe_bars)
         self._bus.register(BackFillBars, self._on_backfill_bars)
         self._bus.register(BarEvent, self._on_bar_event)
 
-    def _on_subscribe_bars(self, cmd: SubscribeBars) -> None:
+    def _on_subscribe_bars(self, cmd: SubBars) -> None:
         self._spawn(self.subscribe((cmd,)))
 
-    def _on_unsubscribe_bars(self, cmd: UnsubscribeBars) -> None:
+    def _on_unsubscribe_bars(self, cmd: UnsubBars) -> None:
         self._spawn(self.unsubscribe((cmd,)))
 
     def _on_backfill_bars(self, cmd: BackFillBars) -> None:
@@ -219,7 +219,7 @@ class DataEngine:
             log.warning(
                 f"Received bar for unsubscribed {iid} ({tf}), unsubscribing"
             )
-            self._spawn(self._gw.unsub_bars((UnsubscribeBars(iid, tf),)))
+            self._spawn(self._gw.unsub_bars((UnsubBars(iid, tf),)))
             return
 
         chart = self._state.asset.chart(iid, tf)
@@ -228,7 +228,7 @@ class DataEngine:
                 f"Subscribed chart {iid} ({tf}) missing in state, "
                 "dropping subscription"
             )
-            self._spawn(self.unsubscribe((UnsubscribeBars(iid, tf),)))
+            self._spawn(self.unsubscribe((UnsubBars(iid, tf),)))
             return
 
         match chart.add(event.bar):
