@@ -31,7 +31,12 @@ from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 
 
-class HistoryGate(Protocol):
+class BaseGate(Protocol):
+    async def connect(self) -> None: ...
+    async def disconnect(self) -> None: ...
+
+
+class HistoryGate(BaseGate, Protocol):
     @property
     def provider(self) -> Provider: ...
 
@@ -59,33 +64,33 @@ class HistoryGate(Protocol):
     ) -> list[Tick]: ...
 
 
-class StreamGate(Protocol):
+class StreamGate(BaseGate, Protocol):
     @property
     def venue(self) -> Venue: ...
 
     @property
     def provider(self) -> Provider: ...
 
-    async def subscribe_bars(
+    async def sub_bars(
         self,
         subscriptions: Sequence[SubscribeBars],
     ) -> None: ...
 
-    async def unsubscribe_bars(
+    async def unsub_bars(
         self,
         subscriptions: Sequence[UnsubscribeBars],
     ) -> None: ...
 
-    async def subscribe_ticks(
+    async def sub_ticks(
         self, subscriptions: Sequence[SubscribeTicks]
     ) -> None: ...
 
-    async def unsubscribe_ticks(
+    async def unsub_ticks(
         self, subscriptions: Sequence[UnsubscribeTicks]
     ) -> None: ...
 
 
-class ExecGate(Protocol):
+class ExecGate(BaseGate, Protocol):
     @property
     def venue(self) -> Venue: ...
 
@@ -102,7 +107,4 @@ class ExecGate(Protocol):
     async def fetch_positions(self) -> list[Position]: ...
 
 
-class Gateway(HistoryGate, StreamGate, ExecGate, Protocol):
-    async def connect(self) -> None: ...
-
-    async def disconnect(self) -> None: ...
+class Gateway(HistoryGate, StreamGate, ExecGate, Protocol): ...

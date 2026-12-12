@@ -129,7 +129,7 @@ class DataEngine:
         if not pending:
             return
 
-        await self._gw.subscribe_bars(pending)
+        await self._gw.sub_bars(pending)
         for cmd in pending:
             self._subscriptions.add(cmd.key())
 
@@ -141,7 +141,7 @@ class DataEngine:
         try:
             if self._gw is not None:
                 # TODO: продумать поведение при self._gw is None
-                await self._gw.unsubscribe_bars(active)
+                await self._gw.unsub_bars(active)
         finally:
             for cmd in active:
                 self._subscriptions.discard(cmd.key())
@@ -219,9 +219,7 @@ class DataEngine:
             log.warning(
                 f"Received bar for unsubscribed {iid} ({tf}), unsubscribing"
             )
-            self._spawn(
-                self._gw.unsubscribe_bars((UnsubscribeBars(iid, tf),))
-            )
+            self._spawn(self._gw.unsub_bars((UnsubscribeBars(iid, tf),)))
             return
 
         chart = self._state.asset.chart(iid, tf)

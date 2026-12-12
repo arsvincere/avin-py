@@ -106,7 +106,7 @@ class BybitGateway:
 
         return Mapper.from_bybit_raw_bars(raw_bars)
 
-    async def subscribe_bars(
+    async def sub_bars(
         self,
         subscriptions: Sequence[SubscribeBars],
     ) -> None:
@@ -119,7 +119,7 @@ class BybitGateway:
         for category, topics in grouped.items():
             await self._ws.subscribe_public(category, topics)
 
-    async def unsubscribe_bars(
+    async def unsub_bars(
         self,
         subscriptions: Sequence[UnsubscribeBars],
     ) -> None:
