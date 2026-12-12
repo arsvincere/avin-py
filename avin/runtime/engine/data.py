@@ -29,7 +29,7 @@ from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.time.time import Time
 from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
-from avin.gateway.protocol import MarketDataGateway
+from avin.gateway.protocol import StreamGate
 from avin.runtime.context import Context
 from avin.runtime.state.facade import State
 
@@ -49,7 +49,7 @@ class DataEngine:
         bus: Bus,
         state: State,
         spawn: Spawner,
-        gateway: MarketDataGateway | None,
+        gateway: StreamGate | None,
     ) -> None:
         self._ctx = ctx
         self._bus = bus
@@ -63,7 +63,7 @@ class DataEngine:
 
         self._register_handlers()
 
-    def set_gateway(self, gateway: MarketDataGateway | None) -> None:
+    def set_gateway(self, gateway: StreamGate | None) -> None:
         self._gw = gateway
 
     def reset(self) -> None:

@@ -58,7 +58,7 @@ from avin.domain.order.limit import LimitOrder
 from avin.domain.order.order import AnyOrder, Order
 from avin.domain.order.stop import StopOrder
 from avin.domain.order.stop_limit import StopLimitOrder
-from avin.gateway.protocol import ExecutionGateway
+from avin.gateway.protocol import ExecGate
 from avin.runtime.state.facade import State
 
 log = logging.getLogger(__name__)
@@ -72,7 +72,7 @@ class ExecEngine:
         bus: Bus,
         state: State,
         spawn: Spawner,
-        gateway: ExecutionGateway | None,
+        gateway: ExecGate | None,
     ) -> None:
         self._bus = bus
         self._state = state
@@ -82,7 +82,7 @@ class ExecEngine:
 
         self._register_handlers()
 
-    def set_gateway(self, gateway: ExecutionGateway | None) -> None:
+    def set_gateway(self, gateway: ExecGate | None) -> None:
         self._gw = gateway
 
     def reset(self) -> None:
