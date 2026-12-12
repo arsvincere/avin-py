@@ -57,7 +57,7 @@ from avin.domain.order.stop import StopOrder
 from avin.domain.order.stop_limit import StopLimitOrder
 from avin.domain.order.time_in_force import TimeInForce
 from avin.domain.time.timeframe import TimeFrame
-from avin.gateway.bybit.schema import (
+from avin.gateway.bybit.mapper.schema import (
     AccountBalanceItem,
     ExecutionItem,
     OrderItem,

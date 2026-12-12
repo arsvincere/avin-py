@@ -39,7 +39,7 @@ def test_service_with_workspace_caches_subservices(
     data_second = service.data
     assert isinstance(data_first, DataService)
     assert data_first is data_second
-    assert data_first._instruments is inst_first
+    assert data_first._instr_svc is inst_first
 
     analytics_first = service.analytics
     analytics_second = service.analytics

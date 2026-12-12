@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from avin.gateway.bybit.channel import BybitChannel
+from avin.gateway.bybit.gate.channel import BybitChannel
 from avin.gateway.bybit.error import BybitWsError
 
 _WS_PUBLIC_URLS: dict[str, str] = {

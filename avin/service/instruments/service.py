@@ -14,6 +14,7 @@ from avin.domain.instrument.category import Category
 from avin.domain.instrument.exchange import Exchange
 from avin.domain.instrument.instrument_id import InstrumentId
 from avin.domain.instrument.instrument_info import InstrumentInfo
+from avin.service.gateway.service import GatewayService
 from avin.service.instruments.result import (
     InstrumentCacheResult,
     InstrumentDeleteResult,
@@ -26,8 +27,13 @@ from avin.storage.instruments_key import InstrumentsKey
 
 
 class InstrumentsService:
-    def __init__(self, storage: InstrumentsStorage) -> None:
+    def __init__(
+        self,
+        storage: InstrumentsStorage,
+        gateway_service: GatewayService,
+    ) -> None:
         self._storage = storage
+        self._gate_svc = gateway_service
         self._cache: dict[
             InstrumentsKey, dict[InstrumentId, InstrumentInfo]
         ] = {}

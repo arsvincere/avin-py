@@ -38,6 +38,7 @@ from avin.service.data.result import (
 from avin.service.data.syncer.result import DataSyncResult
 from avin.service.data.syncer.syncer import DataSyncer
 from avin.service.data.updater import DataUpdater
+from avin.service.gateway.service import GatewayService
 from avin.service.instruments.service import InstrumentsService
 from avin.service.provider import DataProvider
 from avin.storage.data import DataStorage
@@ -50,9 +51,11 @@ class DataService:
         self,
         storage: DataStorage,
         instruments_service: InstrumentsService,
+        gateway_service: GatewayService,
     ) -> None:
         self._storage = storage
-        self._instruments = instruments_service
+        self._instr_svc = instruments_service
+        self._gate_svc = gateway_service
 
     def info(self, provider: Provider | None = None) -> DataInfoResult:
         prefix = DataKey(provider) if provider is not None else None
@@ -73,7 +76,7 @@ class DataService:
         if md not in DataProvider.available_market_data(provider):
             raise ValueError(f"{provider} does not support {md}")
 
-        downloader = DataDownloader(self._storage, self._instruments)
+        downloader = DataDownloader(self._storage, self._instr_svc)
 
         return downloader.download(provider, iid, md, year)
 
@@ -85,7 +88,7 @@ class DataService:
         target: MarketData,
         year: Year | None = None,
     ) -> DataConvertResult:
-        converter = DataConverter(self._storage, self._instruments)
+        converter = DataConverter(self._storage, self._instr_svc)
 
         return converter.convert(provider, iid, source, target, year)
 
@@ -98,7 +101,7 @@ class DataService:
                     f"Expected directory DataKey, got '{prefix}'"
                 )
 
-        updater = DataUpdater(self._storage, self._instruments)
+        updater = DataUpdater(self._storage, self._instr_svc)
         return updater.update(prefix)
 
     def delete(self, key: DataKey) -> DataDeleteResult:
@@ -115,7 +118,7 @@ class DataService:
         force: bool = False,
         status: bool = False,
     ) -> DataSyncResult:
-        syncer = DataSyncer(self._storage, self._instruments)
+        syncer = DataSyncer(self._storage, self._instr_svc)
 
         return syncer.sync(manifest, force, status)
 
