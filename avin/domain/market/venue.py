@@ -12,6 +12,7 @@ import enum
 
 class Venue(enum.Enum):
     BYBIT = "Bybit"
+    TBANK = "T-Bank"
 
     def __str__(self) -> str:
         return self.value
