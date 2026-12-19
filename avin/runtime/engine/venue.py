@@ -22,7 +22,7 @@ from avin.service.gateway.service import GatewayService
 
 log = logging.getLogger(__name__)
 
-type Connection = tuple[Gateway, list[Account]]
+type Connection = tuple[Gateway, tuple[Account, ...]]
 
 
 class VenueEngine:
@@ -95,12 +95,11 @@ class VenueEngine:
 
         try:
             await gateway.connect()
-            accounts = await gateway.fetch_accounts()
         except BaseException:
             await gateway.disconnect()
             raise
 
-        return gateway, accounts
+        return gateway, gateway.accounts
 
     async def _disconnect(self, gateway: Gateway) -> Venue:
         await gateway.disconnect()
@@ -123,7 +122,6 @@ class VenueEngine:
         gateway, accounts = task.result()
 
         self._state.venue.set_gateway(gateway)
-        self._state.venue.set_accounts(accounts)
 
         self._bus.publish(VenueConnected(gateway.venue))
         for account in accounts:

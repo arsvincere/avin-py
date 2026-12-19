@@ -65,7 +65,7 @@ class Trend(msgspec.Struct, frozen=True):
     def price_range(self) -> PriceRange:
         low = min(self.begin.price, self.end.price)
         high = max(self.begin.price, self.end.price)
-        return PriceRange(Price(low), Price(high))
+        return PriceRange(Price.from_float(low), Price.from_float(high))
 
     @property
     def time_range(self) -> TimeRange:
