@@ -20,7 +20,6 @@ from avin.app.widget.account.position_tree import PositionTree
 from avin.domain.account.account import Account
 from avin.domain.account.position import Position
 from avin.domain.event.account import (
-    AccountChanged,
     AccountSynced,
     BalancesSynced,
     OrdersSynced,
@@ -49,9 +48,9 @@ class AccountWidget(QTabWidget):
         self._subscribe()
 
     def set_account(self, account: Account) -> None:
-        self.set_balances(tuple(account.balances.values()))
-        self.set_positions(tuple(account.positions.values()))
-        self.set_orders(tuple(account.orders.values()))
+        self.set_balances(account.balances)
+        self.set_positions(account.positions)
+        self.set_orders(account.orders)
 
     def set_balances(self, balances: Sequence[Money]) -> None:
         self._balance_tree.set(balances)
@@ -86,26 +85,22 @@ class AccountWidget(QTabWidget):
         )
 
     def _subscribe(self) -> None:
-        self._ui.bus.subscribe(AccountChanged, self._on_account_changed)
         self._ui.bus.subscribe(AccountSynced, self._on_account_synced)
         self._ui.bus.subscribe(BalancesSynced, self._on_balances_synced)
         self._ui.bus.subscribe(OrdersSynced, self._on_orders_synced)
         self._ui.bus.subscribe(PositionsSynced, self._on_positions_synced)
 
-    def _on_account_changed(self, event: AccountChanged) -> None:
-        self.set_account(event.account)
-
     def _on_account_synced(self, event: AccountSynced) -> None:
         self.set_account(event.account)
 
     def _on_balances_synced(self, event: BalancesSynced) -> None:
-        self.set_balances(event.balances)
+        self.set_balances(event.account.balances)
 
     def _on_orders_synced(self, event: OrdersSynced) -> None:
-        self.set_orders(event.orders)
+        self.set_orders(event.account.orders)
 
     def _on_positions_synced(self, event: PositionsSynced) -> None:
-        self.set_positions(event.positions)
+        self.set_positions(event.account.positions)
 
 
 def _format_corner_balance(balances: Sequence[Money]) -> str:
