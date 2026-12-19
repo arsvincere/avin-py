@@ -27,7 +27,6 @@ class WatchlistToolBar(QToolBar):
         self._ui = ui
         self._current_name: str = ""
         self._setup_ui()
-        self.set_watchlists(self._ui.ctx.svc.watchlist.names())
 
     def set_watchlists(self, names: Sequence[str]) -> None:
         self._menu.clear()

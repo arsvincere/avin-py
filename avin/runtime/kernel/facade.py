@@ -7,6 +7,7 @@
 
 import asyncio
 import enum
+import logging
 from collections.abc import Callable, Coroutine
 from typing import Any
 
@@ -18,6 +19,8 @@ from avin.runtime.engine.venue import VenueEngine
 from avin.runtime.engine.watchlist import WatchlistEngine
 from avin.runtime.kernel.task import TaskManager
 from avin.runtime.state.facade import State
+
+log = logging.getLogger(__name__)
 
 
 class KernelStatus(enum.Enum):
@@ -90,6 +93,8 @@ class Kernel:
         on_ready_callback: Callable[[], None],
         on_step_callback: Callable[[], None],
     ) -> None:
+        log.debug("called Kernel.run(...)")
+
         if self._status is not KernelStatus.CREATED:
             raise RuntimeError("Kernel has already been started")
 
@@ -104,12 +109,18 @@ class Kernel:
             raise
 
     def stop(self) -> None:
+        log.debug("called Kernel.stop()")
+
         if self._status is not KernelStatus.RUNNING:
             raise RuntimeError("Kernel is not running")
 
         self._status = KernelStatus.STOPPING
+        self._queue.shutdown(immediate=True)
+        log.debug(f"Kernel status: {self._status}")
 
     async def shutdown(self) -> None:
+        log.debug("called Kernel.shutdown()")
+
         if self._status not in (
             KernelStatus.CREATED,
             KernelStatus.STOPPING,
@@ -138,11 +149,18 @@ class Kernel:
         )
 
     async def _main_loop(self, on_step_callback: Callable[[], None]) -> None:
+        log.debug("called Kernel._main_loop(...)")
         while self._status is KernelStatus.RUNNING:
-            msg = await self._queue.get()
+            try:
+                msg = await self._queue.get()
+            except asyncio.queues.QueueShutDown:
+                log.debug("Kernel main_loop exit")
+                return
 
             self._bus.send(msg)
             self._queue.task_done()
             on_step_callback()
 
             await asyncio.sleep(0)
+
+        log.debug("Kernel main_loop exit")

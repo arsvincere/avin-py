@@ -39,11 +39,8 @@ class LiveMainWindow(QMainWindow):
         super().__init__(parent)
 
         self._host = LiveHost(ctx)
-        self._ui = UiContext(
-            ctx=ctx,
-            bus=Bus(),
-            sink=self._host.inbox,
-        )
+        self._host.start(self._wakeup.emit)
+        self._ui = UiContext(ctx=ctx, bus=Bus(), sink=self._host.inbox)
 
         self._setup_window()
         self._setup_dock_options()
@@ -52,8 +49,6 @@ class LiveMainWindow(QMainWindow):
         self._setup_account_dock()
         self._setup_right_dock()
         self._connect_signals()
-
-        self._host.start(self._wakeup.emit)
 
     def _setup_window(self) -> None:
         self.set_window_title("AVIN Terminal")

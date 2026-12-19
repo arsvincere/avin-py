@@ -13,7 +13,8 @@ from PySide6.QtWidgets import QVBoxLayout, QWidget
 from avin.app.ui_context import UiContext
 from avin.app.widget.watchlist.toolbar import WatchlistToolBar
 from avin.app.widget.watchlist.tree import WatchlistTree
-from avin.domain.event.instrument import WatchlistLoaded
+from avin.domain.command.instrument import LoadUserWatchlists, LoadWatchlist
+from avin.domain.event.instrument import UserWatchlistsLoaded, WatchlistLoaded
 from avin.domain.instrument.watchlist import Watchlist
 
 
@@ -27,11 +28,13 @@ class WatchlistWidget(QWidget):
         self._ui = ui
 
         self._setup_ui()
-        self._subscribe_events()
+        self._subscribe_bus()
+
+        self._ui.sink.send_command(LoadUserWatchlists())
 
     def set_current(self, watchlist: Watchlist) -> None:
         self._toolbar.set_current(watchlist.name)
-        self._tree.set(watchlist)
+        self._tree.set_watchlist(watchlist)
 
     def _setup_ui(self) -> None:
         self._toolbar = WatchlistToolBar(self._ui, parent=self)
@@ -43,8 +46,15 @@ class WatchlistWidget(QWidget):
         layout.add_widget(self._toolbar)
         layout.add_widget(self._tree)
 
-    def _subscribe_events(self) -> None:
-        self._ui.bus.subscribe(WatchlistLoaded, self._on_watchlist_changed)
+    def _subscribe_bus(self) -> None:
+        self._ui.bus.subscribe(UserWatchlistsLoaded, self._on_user_watchlists)
+        self._ui.bus.subscribe(WatchlistLoaded, self._on_watchlist_loaded)
 
-    def _on_watchlist_changed(self, event: WatchlistLoaded) -> None:
+    def _on_user_watchlists(self, event: UserWatchlistsLoaded) -> None:
+        names = event.names
+        if len(names) > 0:
+            self._toolbar.set_watchlists(event.names)
+            self._ui.sink.send_command(LoadWatchlist(names[0]))
+
+    def _on_watchlist_loaded(self, event: WatchlistLoaded) -> None:
         self.set_current(event.watchlist)

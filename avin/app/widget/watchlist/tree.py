@@ -40,7 +40,7 @@ class WatchlistTree(QTreeWidget):
         self._subscribe_events()
         self._connect_signals()
 
-    def set(self, watchlist: Watchlist) -> None:
+    def set_watchlist(self, watchlist: Watchlist) -> None:
         self.block_signals(True)
         try:
             self.clear()
