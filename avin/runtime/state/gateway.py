@@ -9,13 +9,10 @@ from avin.domain.order.venue import Venue
 from avin.gateway.protocol import ExecGate, Gateway, HistoryGate, StreamGate
 
 
-class VenueState:
+class GatewayState:
     def __init__(self) -> None:
         self._gateways: dict[Venue, Gateway] = {}
         self._accounts: dict[Id, Account] = {}
-
-    def gateway(self, venue: Venue) -> Gateway:
-        return self._gateways[venue]
 
     def history_gate(self, provider: Provider) -> HistoryGate:
         for _venue, gate in self._gateways.items():
@@ -32,6 +29,9 @@ class VenueState:
         raise LookupError(f"Gateway for {provider} not found")
 
     def exec_gate(self, venue: Venue) -> ExecGate:
+        return self._gateways[venue]
+
+    def gate(self, venue: Venue) -> Gateway:
         return self._gateways[venue]
 
     def account(self, account_id: Id) -> Account:

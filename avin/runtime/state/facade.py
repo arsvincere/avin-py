@@ -2,15 +2,10 @@
 # │  Understand the market before trading it.                                │
 # └────────────────────────────────────────────────────── https://avin.info ─┘
 
-from collections.abc import Callable
-
-from avin.domain.asset.any import AnyAsset
-from avin.domain.instrument.symbol import Symbol
 from avin.runtime.state.asset import AssetState
+from avin.runtime.state.gateway import GatewayState
 from avin.runtime.state.indicator import IndicatorState
-from avin.runtime.state.venue import VenueState
-
-type AssetEvictCallback = Callable[[Symbol, AnyAsset], None]
+from avin.runtime.state.subscription import SubscriptionState
 
 
 class State:
@@ -21,11 +16,8 @@ class State:
     ) -> None:
         self._asset_state = AssetState(max_assets=max_assets)
         self._indicator_state = IndicatorState()
-        self._venue_state = VenueState()
-
-    @property
-    def venue(self) -> VenueState:
-        return self._venue_state
+        self._subscription_state = SubscriptionState()
+        self._gateway_state = GatewayState()
 
     @property
     def asset(self) -> AssetState:
@@ -35,7 +27,16 @@ class State:
     def indicator(self) -> IndicatorState:
         return self._indicator_state
 
+    @property
+    def subscription(self) -> SubscriptionState:
+        return self._subscription_state
+
+    @property
+    def gateway(self) -> GatewayState:
+        return self._gateway_state
+
     def clear(self) -> None:
-        self._venue_state.clear()
+        self._gateway_state.clear()
+        self._subscription_state.clear()
         self._indicator_state.clear()
         self._asset_state.clear()
