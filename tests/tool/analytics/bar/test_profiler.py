@@ -12,10 +12,10 @@ from avin.service.df import DfMapper
 from avin.service.facade import Service
 from avin.storage.data_key import DataKey
 from avin.storage.facade import Storage
-from avin.tool.analytics.bar.profiler import BarProfiler, _bar_feat_value
-from avin.tool.analytics.bar.stat import BarFeat
-from avin.tool.analytics.size import Size
-from avin.tool.analytics.sz import Sz
+from avin.platform.analytics.bar.profiler import BarProfiler, _bar_feat_value
+from avin.platform.analytics.bar.stat import BarFeat
+from avin.platform.analytics.size import Size
+from avin.platform.analytics.sz import Sz
 from avin.workspace.root import Workspace
 from tests._factories.instrument import make_perp_info
 from tests._factories.market import make_bar

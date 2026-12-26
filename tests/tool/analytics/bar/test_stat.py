@@ -6,7 +6,7 @@ import polars as pl
 import pytest
 from avin.domain.instrument.instrument_id import Symbol
 from avin.domain.time.timeframe import TimeFrame
-from avin.tool.analytics.bar.stat import BarFeat, BarStat
+from avin.platform.analytics.bar.stat import BarFeat, BarStat
 
 
 def _sample_bars_df() -> pl.DataFrame:

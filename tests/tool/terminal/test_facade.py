@@ -9,7 +9,7 @@ from avin.domain.command.chart import SelectTimeFrame
 from avin.domain.order.venue import Venue
 from avin.domain.time.timeframe import TimeFrame
 from avin.runtime.context import Context
-from avin.tool.facade import Live
+from avin.platform.facade import Live
 from avin.workspace.terminal.session import TerminalSessionData
 from tests._fixtures.gateway import FakeGateway
 

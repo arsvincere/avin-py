@@ -8,8 +8,8 @@ from enum import IntEnum
 import msgspec
 
 from avin.core.fmt import format_compact, format_table
-from avin.tool.analytics.dist import Dist
-from avin.tool.analytics.sz import Sz
+from avin.platform.analytics.dist import Dist
+from avin.platform.analytics.sz import Sz
 
 
 class Size(IntEnum):

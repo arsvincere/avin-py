@@ -5,8 +5,8 @@
 from collections.abc import Iterator
 
 import pytest
-from avin.tool.analytics.bar.profiler import BarProfiler
-from avin.tool.analytics.facade import Analytics
+from avin.platform.analytics.bar.profiler import BarProfiler
+from avin.platform.analytics.facade import Analytics
 
 
 @pytest.fixture(autouse=True)

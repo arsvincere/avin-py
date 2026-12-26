@@ -21,8 +21,8 @@ from avin.domain.footprint.tick import Tick
 from avin.domain.instrument.instrument_id import Symbol
 from avin.domain.instrument.instrument_info import InstrumentInfo
 from avin.domain.market.money import Money
-from avin.domain.order.venue import Venue
 from avin.domain.order.order import AnyOrder
+from avin.domain.order.venue import Venue
 from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 

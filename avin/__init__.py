@@ -32,8 +32,8 @@ from avin.domain.time.time import Time
 from avin.domain.time.time_range import TimeRange
 from avin.domain.time.timeframe import TimeFrame
 from avin.domain.time.year import Year
-from avin.tool.analytics.bar.stat import BarFeat
-from avin.tool.analytics.facade import Analytics
+from avin.platform.analytics.bar.stat import BarFeat
+from avin.platform.analytics.facade import Analytics
 
 __all__ = [
     "Amount",

@@ -11,7 +11,7 @@ from avin.domain.event.account import AccountChanged
 from avin.domain.order.venue import Venue
 from avin.domain.time.timeframe import TimeFrame
 from avin.runtime.context import Context
-from avin.tool.live import Live
+from avin.platform.live import Live
 from avin.workspace.terminal.session import TerminalSessionData
 from tests._fixtures.gateway import FakeGateway
 

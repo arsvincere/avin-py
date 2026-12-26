@@ -11,7 +11,7 @@ from avin.domain.event.venue import VenueChanged
 from avin.domain.order.venue import Venue
 from avin.domain.time.timeframe import TimeFrame
 from avin.runtime.outbox import Outbox
-from avin.tool.terminal.session import TerminalSession
+from avin.platform.terminal.session import TerminalSession
 from tests._factories.market import make_chart
 
 

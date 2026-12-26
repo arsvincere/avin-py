@@ -3,7 +3,7 @@
 # └────────────────────────────────────────────────────── https://avin.info ─┘
 
 [project]
-name = "avin-platform"
+name = "ArsVincere"
 version = "0.5.1"
 description = "Open source analytical trading platform"
 authors = [{name = "Alex Avin", email = "mr.alexavin@gmail.com"}]
@@ -34,7 +34,7 @@ avin = "avin.app.main:main"
 dev = [
     "basedpyright",
     "deptry",
-    "import-linter[ui]",
+    "import-linter",
     "plotly",
     "pytest",
     "pytest-asyncio",

@@ -4,7 +4,7 @@
 
 import polars as pl
 import pytest
-from avin.tool.analytics.dist import Dist
+from avin.platform.analytics.dist import Dist
 
 
 def test_dist_from_series_and_queries() -> None:

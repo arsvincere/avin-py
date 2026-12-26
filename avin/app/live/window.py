@@ -20,7 +20,7 @@ from avin.app.widget.account.widget import AccountWidget
 from avin.app.widget.watchlist.widget import WatchlistWidget
 from avin.core.bus import Bus
 from avin.runtime.context import Context
-from avin.tool.live import Live
+from avin.platform.live import Live
 
 log = logging.getLogger(__name__)
 

@@ -133,13 +133,6 @@ cov module:
 cov-all:
     uv run pytest --cov=avin --cov-report=term-missing
 
-# ── Bench ───────────────────────────────────────────────────────────────────
-
-# Bench build footprint from ticks
-[group('Bench')]
-bench-footprint:
-    uv run python bench/footprint_builder.py
-
 # ── Project ─────────────────────────────────────────────────────────────────
 
 # Check all code quality
@@ -154,18 +147,21 @@ pre-commit:
     just type
     just test
 
-# Build packatge
+# Build package
+[group('Project')]
 build: pre-commit
     rm -rf dist/
     uv build
 
 # Install release in ~/.local/bin/avin
+[group('Project')]
 install: build
-    uv tool install --from dist/*.whl avin-platform --force --reinstall
+    uv tool install --from dist/*.whl arsvincere --force --reinstall
 
 # Publish package release on PyPI
+[group('Project')]
 publish: build
-    uv publish
+    uv publish --token "$(< ~/.pypirc_token)"
 
 # Remove caches
 [group('Project')]
@@ -190,11 +186,6 @@ clean-all:
 [group('Project')]
 archive:
     git archive --format zip HEAD -o tmp/avin.zip
-
-# Imports graph
-[group('Project')]
-import-graph:
-    uv run import-linter explore avin
 
 # Build code pack for Google Notebook
 [group('Project')]

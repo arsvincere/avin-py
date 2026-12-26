@@ -11,9 +11,9 @@ from avin.core.fmt import format_compact, format_int, format_table
 from avin.domain.instrument.symbol import Symbol
 from avin.domain.time.time import Time
 from avin.domain.time.timeframe import TimeFrame
-from avin.tool.analytics.dist import Dist
-from avin.tool.analytics.size import SizeBins
-from avin.tool.analytics.sz import SzBins
+from avin.platform.analytics.dist import Dist
+from avin.platform.analytics.size import SizeBins
+from avin.platform.analytics.sz import SzBins
 
 
 class BarFeat(StrEnum):

@@ -21,7 +21,7 @@ from avin.gateway.protocol import Gateway
 from avin.runtime.context import Context
 from avin.runtime.engine.data import DataEngine
 from avin.runtime.state.facade import State
-from avin.tool.terminal.session import TerminalSession
+from avin.platform.terminal.session import TerminalSession
 from avin.workspace.terminal.session import TerminalSessionData
 from tests._factories.account import make_account, make_position
 from tests._factories.instrument import (
